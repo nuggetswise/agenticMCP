@@ -561,11 +561,11 @@ function rec207(){
       body:fixTable([
         {act:"c207ship", ok:F.c207ship, undo:true, charge:CH.ship, owner:"Ashby order desk", where:"Supplier ERP",
          what:F.c207ship ? `Ship-to · ${strike("DC 4", "DC 2")}` : `Ship-to on the sales order · DC 4, should be DC 2`},
-        {charge:CH.asn, owner:"Trading Grid", where:"Built from the shipping advice", state:F.wsa ? "Built: 659 cartons" : "Waits on the shipping advice",
+        {charge:CH.asn, owner:"Trading Grid", where:"Checked against the shipping advice", state:F.wsa ? "Checked: 659 cartons" : "Waits on the shipping advice",
          what:F.wsa ? `Ship notice draft · ${strike("660", "659")} cartons` : `Ship notice · 660 cartons on the sales order`},
         {raised:true, charge:CH.short, owner:WH, where:"None: ships short", state:"Raised when Northfield receives", what:"Damaged case · 1 of 400, order item 1"}])
         + cash("NR-460207") + (F.wsa ? "" : nextBtn()),
-      details:ruleList(["build","carton","shipto","shortage","backorder"]) + readList(reads) + whoList([["Found by","Rule · Northfield guide"],["Ship-to fixed by","Ashby order desk"],["Fix confirmed by","Priya Raman"],["Ship notice built by","Trading Grid, from the shipping advice"]])});
+      details:ruleList(["build","carton","shipto","shortage","backorder"]) + readList(reads) + whoList([["Found by","Rule · Northfield guide"],["Ship-to fixed by","Ashby order desk"],["Fix confirmed by","Priya Raman"],["Ship notice check","Shipping advice received by Trading Grid; ship notice checked against it before sending"]])});
   }
   const ready = F.wsa && F.c207ship;
   const act = {id:"rel207", button:"Release ship notice", rows:[{action:"Release ship notice", now:"Held", after:"Sent", goesTo:"Northfield", via:"EDI 856"}],
@@ -656,7 +656,7 @@ async function act(id){
       step(Math.max(S.clock, T(0,17,50)), () => { F.c207ship = true; E.hist(S.clock, "Sales order for PO 460207 corrected · ship-to DC 4 to DC 2 by Ashby order desk", "Supplier ERP", "ERP-COR-207"); E.hist(S.clock, "Ship-to fix on PO 460207 confirmed by Priya Raman", "Person"); }, "Ashby order desk corrected the ship-to for PO 460207 to DC 2. " + money(CH.ship) + " no longer at stake.");
     } else if (id === "next") {
       if (F.wsa) return;
-      step(T(0,18,12), () => { F.wsa = true; E.hist(T(0,18,12), "Warehouse shipping advice on PO 460207 · 659 cartons shipped at 18:00", "3PL warehouse", "945:WSA-460207"); E.hist(T(0,18,12), "Ship notice draft for PO 460207 built from the shipping advice · 659 cartons", "Rule · Trading Grid"); }, "The 3PL warehouse's shipping advice for PO 460207: 659 cartons shipped at 18:00. The ship notice draft now matches the load.");
+      step(T(0,18,12), () => { F.wsa = true; E.hist(T(0,18,12), "Warehouse shipping advice on PO 460207 · 659 cartons shipped at 18:00", "3PL warehouse", "945:WSA-460207"); E.hist(T(0,18,12), "Ship notice draft for PO 460207 checked against the shipping advice · 659 cartons", "Rule · Trading Grid"); }, "The 3PL warehouse's shipping advice for PO 460207: 659 cartons shipped at 18:00. The ship notice draft now matches the load.");
       E.say(F.c207ship ? "PO 460207 is ready for review: release the ship notice." : "PO 460207: the ship-to still reads DC 4.");
     } else if (id === "rcv") {
       await receive();

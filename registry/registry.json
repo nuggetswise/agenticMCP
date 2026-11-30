@@ -62,7 +62,7 @@
    "agency": {
     "verdict": "rule-based",
     "agent": null,
-    "job": "Reuse approved setup and coordinate readiness for Drop-ship",
+    "job": "Reuse approved Drop-ship setup and coordinate readiness for Wholesale",
     "reason": "Each readiness item is a sourced status; no evidence is weighed",
     "would_reverse": "Readiness sources that disagree and need investigation"
    },

@@ -73,23 +73,28 @@ export function anchors(L, W) {
     W.pay.push({ O, invRef: 'INV-7702', amount: 24552, at: day('2026-11-02', '08:00') });
   }
 
-  // ---------- Week 3: Drop-ship and warehouse readiness (P2) ----------
-  ev(L, day('2026-10-12', '09:00'), 'programme.agreed', null, 'Northfield supplier programme', 'NORTHFIELD', 'API', { programme: 'Drop-ship', supplier: 'Ashby Supplier', wholesale_state: 'Live, unchanged', draft_from: 'Wholesale approval, version 1', reuse_rule: 'Same supplier and retailer, Drop-ship draft only: each Wholesale value is classified against Northfield’s Drop-ship requirements (Trading Grid rule)' });
-  // P2 (round plan, 26 November 2026): Priya's Drop-ship entries are the page's starting values; the attribute check, the
-  // 3PL tests (Pipe17 by API, Trading Grid by EDI) and Northfield's tests are separate records; the 13 October test folds in.
-  ev(L, day('2026-10-12', '09:00'), 'programme.setup_entered', null, 'Trading Grid', 'ASHBY', 'API', { programme: 'Drop-ship', by: 'Priya Raman', values: [
-    { field: 'Returns contact', value: 'returns@ashby.example' }, { field: 'Return-to-vendor address', value: 'Kinross Groveport' }, { field: 'Ship methods', value: 'Ground, Two-day' },
-    { field: 'Carrier account', value: 'Northfield’s carrier account' }, { field: 'Labels', value: 'Printed by Kinross' }] });
-  ev(L, day('2026-10-12', '09:00'), 'catalogue.attribute_compliance', null, 'Trading Grid', 'ASHBY', 'API', { programme: 'Drop-ship', sku: 'ASH-MUG-12', requirements: 'Northfield Drop-ship attribute requirements', compliance_pct: 100 });
-  for (const [hm, route, test] of [['10:00', 'Pipe17 · API', 'Drop-ship order'], ['10:20', 'Pipe17 · API', 'Fulfilment, one tracking number per package'], ['10:40', 'Pipe17 · API', 'Inventory'], ['11:00', 'Pipe17 · API', 'Customer cancellation before pick'],
-    ['11:20', 'Trading Grid · EDI 940', 'Warehouse shipping order'], ['11:40', 'Trading Grid · EDI 945', 'Warehouse shipping advice with SSCC per carton and tracking']])
-    ev(L, day('2026-10-13', hm), 'programme.test', null, 'Trading Grid', 'KINROSS', route.endsWith('API') ? 'API' : route.slice(-7), { programme: 'Drop-ship', suite: '3PL tests at Kinross Groveport', route, test, result: 'Passed' });
-  for (const [hm, set, test] of [['13:00', 'EDI 850', 'Purchase order to a test sales order in the Supplier ERP'], ['13:20', 'EDI 855', 'Order acknowledgment inside 24 hours'], ['13:40', 'EDI 856', 'Ship notice with tracking'],
-    ['14:00', 'EDI 846', 'Inventory advice: ASH-MUG-12, 108 cases available at Kinross Groveport (Kinross’s 12:00 reading)'], ['14:20', 'EDI 870', 'Order status with a reason code']])
-    ev(L, day('2026-10-13', hm), 'programme.test', null, 'Trading Grid', 'NORTHFIELD', set, { programme: 'Drop-ship', suite: 'Northfield tests', route: `Trading Grid · ${set}`, test, result: 'Passed' });
-  ev(L, day('2026-10-14', '11:00'), 'programme.submitted', null, 'Trading Grid', 'ASHBY', 'API', { programme: 'Drop-ship', by: 'Priya Raman', to: 'Northfield Retailer' });
-  ev(L, day('2026-10-15', '10:00'), 'programme.approved', null, 'Northfield supplier programme', 'NORTHFIELD', 'API', { programme: 'Drop-ship', approved_by: 'Jordan Ellis' });
-  ev(L, day('2026-10-15', '16:00'), 'programme.activated', null, 'Northfield supplier programme', 'NORTHFIELD', 'API', { programme: 'Drop-ship', activated_by: 'Jordan Ellis' }); // owner decision, 26 November 2026
+  // ---------- Week 3: Wholesale readiness from Drop-ship (P2) ----------
+  // Owner decision, 30 November 2026: P2 runs from Drop-ship to Wholesale. Ashby's earlier Drop-ship approval is out of
+  // scope (no Drop-ship catalogue went through Trading Grid), so the catalogue is a brand-new upload checked against
+  // Northfield's catalogue rules. Dates are unchanged; P4's own Wholesale entry stays as it is.
+  ev(L, day('2026-10-12', '09:00'), 'programme.agreed', null, 'Northfield supplier programme', 'NORTHFIELD', 'API', { programme: 'Wholesale', supplier: 'Ashby Supplier', drop_ship_state: 'Live, unchanged', draft_from: 'Drop-ship approval, version 1', reuse_rule: 'Same supplier and retailer, Wholesale draft only: each Drop-ship value is classified against Northfield’s Wholesale requirements (Trading Grid rule)', classified: { reusable: ['Company', 'Contact', 'Contact email', 'Supplier GLN', 'Item reference'], different: ['Fulfilment origin: parcels to cases at Kinross Groveport'], not_applicable: ['Returns contact', 'Return-to-vendor address', 'Ship methods'], missing: ['Labels', 'Freight', 'DC appointment'] } });
+  ev(L, day('2026-10-12', '09:00'), 'programme.setup_entered', null, 'Trading Grid', 'ASHBY', 'API', { programme: 'Wholesale', by: 'Priya Raman', values: [
+    { field: 'Labels', value: 'GS1-128 carton labels, printed by Kinross' }, { field: 'Freight', value: 'Collect, routing request to Northfield (NF-3.2)' }, { field: 'DC appointment', value: 'DC 2 dock window 06:00 to 14:00' }] });
+  // Owner decision, 30 November: the catalogue step opens empty; Priya uploads a file with Ashby's 2 items, and the napkin's
+  // GTIN in the file fails the GS1 check digit (…133 where the check digit is 2); she corrects it and the check passes.
+  ev(L, day('2026-10-12', '09:00'), 'catalogue.uploaded', null, 'Trading Grid', 'ASHBY', 'API', { programme: 'Wholesale', by: 'Priya Raman', to: 'Northfield Retailer', new_items: true, file: 'Ashby Wholesale catalogue (CSV)',
+    items: [{ sku: 'ASH-MUG-12', gtin: ITEM['ASH-MUG-12'].gtin, product_name: ITEM['ASH-MUG-12'].description, uom: 'CA' }, { sku: 'ASH-NAP-4', gtin: '10614141000133', product_name: ITEM['ASH-NAP-4'].description, uom: 'CA' }],
+    rules: ['GS1-1', 'GS1-2', 'NF-4.14'], result: '1 of 2 items compliant', findings: [{ sku: 'ASH-NAP-4', rule: 'GS1-1', gtin: '10614141000133', finding: 'Check digit is 2, not 3' }] });
+  ev(L, day('2026-10-12', '09:10'), 'catalogue.corrected', null, 'Trading Grid', 'ASHBY', 'API', { programme: 'Wholesale', by: 'Priya Raman', sku: 'ASH-NAP-4', from: '10614141000133', to: ITEM['ASH-NAP-4'].gtin, result: '2 of 2 items compliant' });
+  for (const [hm, route, test] of [['10:00', 'Pipe17 · API', 'Wholesale order'], ['10:20', 'Pipe17 · API', 'Shipment confirmation with an SSCC per carton'], ['10:40', 'Pipe17 · API', 'Inventory'], ['11:00', 'Pipe17 · API', 'Cancellation before pick'],
+    ['11:20', 'Trading Grid · EDI 940', 'Warehouse shipping order'], ['11:40', 'Trading Grid · EDI 945', 'Warehouse shipping advice with an SSCC per carton']])
+    ev(L, day('2026-10-13', hm), 'programme.test', null, 'Trading Grid', 'KINROSS', route.endsWith('API') ? 'API' : route.slice(-7), { programme: 'Wholesale', suite: '3PL tests at Kinross Groveport', route, test, result: 'Passed' });
+  for (const [hm, set, test] of [['13:00', 'EDI 850', 'Purchase order to a test sales order in the Supplier ERP'], ['13:20', 'EDI 855', 'Order acknowledgment inside 24 hours'], ['13:40', 'EDI 856', 'Ship notice with an SSCC on every carton'],
+    ['14:00', 'EDI 846', 'Inventory advice: ASH-MUG-12, 108 cases available at Kinross Groveport (Kinross’s 12:00 reading)'], ['14:20', 'EDI 810', 'Invoice with Northfield’s PO number']])
+    ev(L, day('2026-10-13', hm), 'programme.test', null, 'Trading Grid', 'NORTHFIELD', set, { programme: 'Wholesale', suite: 'Northfield tests', route: `Trading Grid · ${set}`, test, result: 'Passed' });
+  ev(L, day('2026-10-14', '11:00'), 'programme.submitted', null, 'Trading Grid', 'ASHBY', 'API', { programme: 'Wholesale', by: 'Priya Raman', to: 'Northfield Retailer' });
+  ev(L, day('2026-10-15', '10:00'), 'programme.approved', null, 'Northfield supplier programme', 'NORTHFIELD', 'API', { programme: 'Wholesale', approved_by: 'Jordan Ellis' });
+  ev(L, day('2026-10-15', '16:00'), 'programme.activated', null, 'Northfield supplier programme', 'NORTHFIELD', 'API', { programme: 'Wholesale', activated_by: 'Jordan Ellis' });
 
   // ---------- Weeks 4 and 5: store activity to a refill order (P9) ----------
   {

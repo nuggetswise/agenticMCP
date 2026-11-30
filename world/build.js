@@ -34,7 +34,7 @@ const PRIYA = 'Priya Raman', JORDAN = 'Jordan Ellis', BOTH = 'Priya Raman, then 
 // 27 September on Ashby's side, at Jordan's invitation; Ashby accepts (10:20) and sends its catalogue (10:30), and the GS1 check
 // runs on arrival (10:35), so P4 precedes P2 (owner decisions, 26 and 27 November). P15 is named "Rule changes and their cost".
 export const CALENDAR = () => [
-  { id: 'P2', stage: STAGE.req, week: 3, moment: 'Drop-ship and warehouse readiness', seen_by: PRIYA, prototype: 'P2 Programme Readiness', as_of: '2026-10-12T13:00:00.000Z', anchor: 'Drop-ship programme' },
+  { id: 'P2', stage: STAGE.req, week: 3, moment: 'Wholesale readiness from Drop-ship, with a new catalogue upload', seen_by: PRIYA, prototype: 'P2 Programme Readiness', as_of: '2026-10-12T13:00:00.000Z', anchor: 'Drop-ship programme' },
   { id: 'P4', stage: STAGE.req, week: 1, moment: 'Wholesale invitation arrives; Ashby sends its catalogue, the GS1 check runs on arrival, and Northfield approves, activates and sends the first Wholesale order', seen_by: 'Priya Raman, then Jordan Ellis', prototype: 'P4 Marketplace to Wholesale', as_of: '2026-09-27T14:00:00.000Z', anchor: 'Wholesale programme' },
   { id: 'P21', stage: STAGE.req, week: 8, moment: 'Each company sets its own rules and sees the effect of a change before it applies', seen_by: BOTH, prototype: 'P21 Admin and rules', as_of: '2026-11-17T16:00:00.000Z', anchor: "Both companies' rules" },
   { id: 'P15', stage: STAGE.req, week: 14, moment: 'A draft rule replayed against the quarter before publishing', seen_by: JORDAN, prototype: 'P15 Rule changes and their cost', as_of: '2026-12-28T16:00:00.000Z', anchor: 'NFD-1' },

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trading insights</title>
+<title>Trading view</title>
 <style>
 /* Product UI weights and line heights from the design system (bundle.css). */
 :root{--space-16:64px;--space-20:80px}
@@ -317,7 +317,7 @@ E.init = function(cfg){
   document.body.insertAdjacentHTML("afterbegin", `
 <div class="app">
 <header class="top">
-  <div class="mark"><i aria-hidden="true"></i>Trading Grid</div>
+  <div class="mark"><i aria-hidden="true"></i>Trading Grid<span style="font-weight:500"> · Data Platform</span></div>
   <div class="ws" id="ws"></div>
   <div class="sp"></div>
   <div class="clock" id="clock" aria-label="Business clock"></div>
@@ -994,8 +994,8 @@ tr.hl>td{animation:hl calc(var(--ui-dur-settle) * 2) var(--ui-ease) 1}
 @media (prefers-reduced-motion: reduce){tr.hl>td{animation:none;background:var(--action-soft)}}
 </style>`);
 
-const SIDES = [{id:"ashby", person:"Priya Raman", company:"Ashby Supplier", label:"Trading insights", aviator:"ashby"}, {id:"northfield", person:"Jordan Ellis", company:"Northfield Retailer", label:"Trading insights", aviator:"northfield"}];
-E.init({docTitle:"Trading insights", start:17 * 60, days:["Sat","Sun","Mon","Tue","Wed","Thu","Fri"], sides:SIDES});
+const SIDES = [{id:"ashby", person:"Priya Raman", company:"Ashby Supplier", label:"Trading view", aviator:"ashby"}, {id:"northfield", person:"Jordan Ellis", company:"Northfield Retailer", label:"Trading view", aviator:"northfield"}];
+E.init({docTitle:"Trading view", start:17 * 60, days:["Sat","Sun","Mon","Tue","Wed","Thu","Fri"], sides:SIDES});
 E.W = {docs:{}};
 $("#sort").hidden = true;
 

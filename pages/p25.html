@@ -291,7 +291,7 @@ E.shell = function(cfg){
   const ws = cfg.switcher ? `<div class="seg" role="group" aria-label="Workspace">${cfg.switcher.map(w => `<button data-ws="${w.id}" aria-pressed="false">${esc(w.label)}</button>`).join("")}</div>` : "";
   document.body.insertAdjacentHTML("afterbegin", `
 <div class="top" role="banner">
-  <div class="mark"><i aria-hidden="true"></i>Trading Grid</div>
+  <div class="mark"><i aria-hidden="true"></i>Trading Grid<span style="font-weight:500"> · Intelligence</span></div>
   ${ws}
   <div class="sp"></div>
   <div class="clock" id="clock" aria-label="Business clock"></div>

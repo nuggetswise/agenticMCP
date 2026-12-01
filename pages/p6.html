@@ -638,16 +638,16 @@ const W = E.W = {docs:{
     kv:[["Paid","$26,848.80"],["Deductions","5 · $586.80"]], items:[["Deduction","Order","Reason","Amount"],["DM-55102","NR-450118 order item 2","1 carton short","−$88.40"],["DM-55140","NR-450415 order item 1","2 cartons short","−$208.00"],["DM-55640","NR-46229 order item 1","1 carton short","−$96.80"],["DM-55655","NR-46237 order item 1","1 carton short","−$96.80"],["DM-55671","NR-46244 order item 1","1 carton short","−$96.80"]]},
   "RCV-DC2-77355": {name:"Receiving advice", ref:"RCV-DC2-77355", iface:"EDI 861", from:"Northfield Retailer", to:"Ashby Supplier", at:T(-22,7,20),
     kv:[["Purchase order","NR-450118"],["Ship notice","ASN-450118-2"],["Received at","Northfield DC 2"],["Not scanned","Carton 006141410000003006"]], items:[["Order item","Item","Received"],["2","ASH-NAP-4","119 of 120 cartons"]]},
-  "LS-450118": {name:"Load scan", ref:"SHP-450118-2", iface:"3PL scan · API", from:"Kinross Logistics", to:"Trading Grid", at:T(-23,17,21),
-    kv:[["Cartons loaded","120 of 120, by SSCC"],["Includes","Carton 006141410000003006"],["Departed","18:00 · Lakeline Freight"],["Held by","Kinross warehouse system"]]},
-  "WSA-450118-2": {name:"Warehouse shipping advice", ref:"WSA-450118-2", iface:"EDI 945", from:"Kinross Logistics", to:"Ashby Supplier", at:T(-23,18,3), kv:[["Cartons shipped","120 of 120, by SSCC"],["Includes","Carton 006141410000003006"],["Bill of lading","BOL-88229"],["Shipped","18:00 · Lakeline Freight"],["Item","ASH-NAP-4"]]},
-  "WSA-46229": {name:"Warehouse shipping advice", ref:"WSA-46229", iface:"EDI 945", from:"Kinross Logistics", to:"Ashby Supplier", at:T(-6,15,26), kv:[["Cartons shipped","6 of 6, by SSCC"],["Item","ASH-HNY-340"]]},
-  "WSA-46237": {name:"Warehouse shipping advice", ref:"WSA-46237", iface:"EDI 945", from:"Kinross Logistics", to:"Ashby Supplier", at:T(-5,15,26), kv:[["Cartons shipped","15 of 15, by SSCC"],["Item","ASH-HNY-340"]]},
-  "WSA-46244": {name:"Warehouse shipping advice", ref:"WSA-46244", iface:"EDI 945", from:"Kinross Logistics", to:"Ashby Supplier", at:T(-4,15,21), kv:[["Cases shipped","6 of 6"],["Cartons by SSCC","Missing"],["Item","ASH-HNY-340"]]},
+  "LS-450118": {name:"Load scan", ref:"SHP-450118-2", iface:"3PL scan · API", from:"Ashby's 3PL warehouse", to:"Trading Grid", at:T(-23,17,21),
+    kv:[["Cartons loaded","120 of 120, by SSCC"],["Includes","Carton 006141410000003006"],["Departed","18:00 · Lakeline Freight"],["Held by","3PL warehouse system"]]},
+  "WSA-450118-2": {name:"Warehouse shipping advice", ref:"WSA-450118-2", iface:"EDI 945", from:"Ashby's 3PL warehouse", to:"Ashby Supplier", at:T(-23,18,3), kv:[["Cartons shipped","120 of 120, by SSCC"],["Includes","Carton 006141410000003006"],["Bill of lading","BOL-88229"],["Shipped","18:00 · Lakeline Freight"],["Item","ASH-NAP-4"]]},
+  "WSA-46229": {name:"Warehouse shipping advice", ref:"WSA-46229", iface:"EDI 945", from:"Ashby's 3PL warehouse", to:"Ashby Supplier", at:T(-6,15,26), kv:[["Cartons shipped","6 of 6, by SSCC"],["Item","ASH-HNY-340"]]},
+  "WSA-46237": {name:"Warehouse shipping advice", ref:"WSA-46237", iface:"EDI 945", from:"Ashby's 3PL warehouse", to:"Ashby Supplier", at:T(-5,15,26), kv:[["Cartons shipped","15 of 15, by SSCC"],["Item","ASH-HNY-340"]]},
+  "WSA-46244": {name:"Warehouse shipping advice", ref:"WSA-46244", iface:"EDI 945", from:"Ashby's 3PL warehouse", to:"Ashby Supplier", at:T(-4,15,21), kv:[["Cases shipped","6 of 6"],["Cartons by SSCC","Missing"],["Item","ASH-HNY-340"]]},
   "BOL-88229": {name:"Bill of lading", ref:"BOL-88229", iface:"Uploaded to the dispute · PDF", from:"Ashby Supplier", to:"Trading Grid", kv:[["Issued by","Lakeline Freight"],["Seal","SL-3302918"],["Terms","Collect; loaded and counted by shipper"]]},
   "POD-450118": {name:"Delivery receipt", ref:"SHP-450118-2", iface:"Uploaded to the dispute · PDF", from:"Ashby Supplier", to:"Trading Grid", kv:[["Issued by","Lakeline Freight"],["Delivered","120 cartons"],["Seal","SL-3302918 intact"],["Exceptions","None"]]},
-  "LS-46229": {name:"Load scan", ref:"SHP-46229", iface:"3PL scan · API", from:"Kinross Logistics", to:"Trading Grid", at:T(-6,14,33), kv:[["Cartons loaded","6 of 6, by SSCC"],["Held by","Kinross warehouse system"]]},
-  "LT-46237": {name:"Load tally by SSCC", ref:"SHP-46237", iface:"3PL scan · API", from:"Kinross Logistics", to:"Trading Grid", at:T(-5,14,39), kv:[["Cartons counted","15, by SSCC"],["Held by","Kinross warehouse system"]]},
+  "LS-46229": {name:"Load scan", ref:"SHP-46229", iface:"3PL scan · API", from:"Ashby's 3PL warehouse", to:"Trading Grid", at:T(-6,14,33), kv:[["Cartons loaded","6 of 6, by SSCC"],["Held by","3PL warehouse system"]]},
+  "LT-46237": {name:"Load tally by SSCC", ref:"SHP-46237", iface:"3PL scan · API", from:"Ashby's 3PL warehouse", to:"Trading Grid", at:T(-5,14,39), kv:[["Cartons counted","15, by SSCC"],["Held by","3PL warehouse system"]]},
   "BOL-46229": {name:"Bill of lading", ref:"BOL-46229", iface:"Uploaded to the dispute · PDF", from:"Ashby Supplier", to:"Trading Grid", kv:[["Issued by","Lakeline Freight"],["Seal","SL-4622977"]]},
   "POD-46229": {name:"Delivery receipt", ref:"SHP-46229", iface:"Uploaded to the dispute · PDF", from:"Ashby Supplier", to:"Trading Grid", kv:[["Issued by","Lakeline Freight"],["Delivered","6 cartons"],["Seal","Intact"]]},
   "BOL-46237": {name:"Bill of lading", ref:"BOL-46237", iface:"Uploaded to the dispute · PDF", from:"Ashby Supplier", to:"Trading Grid", kv:[["Issued by","Lakeline Freight"],["Seal","SL-4623777"]]},
@@ -683,9 +683,9 @@ const R = {
 /* Uploaded documents are read on arrival: values carry the AI reading tag and a confidence */
 Object.keys(W.docs).filter(k => W.docs[k].iface.startsWith("Uploaded")).forEach(k => { W.docs[k].kv = W.docs[k].kv.map(r => r[0] === "Issued by" ? r : [r[0], r[1], "High"]).concat([["Legibility","Readable","High"]]); });
 const C = {
-  "DC-40877":{n:"40877", po:"NR-450118", dm:"DM-55102", amt:88.40, cartons:1, item:2, proof:"scan", from:"Kinross", proofDoc:"LS-450118", wsa:"WSA-450118-2", wsaText:"120 of 120 cartons shipped by SSCC", up:["BOL-88229","POD-450118"], proofText:"120 of 120 cartons loaded by SSCC"},
-  "DC-41102":{n:"41102", po:"NR-46229", dm:"DM-55640", amt:96.80, cartons:1, item:1, proof:"scan", from:"Kinross", proofDoc:"LS-46229", wsa:"WSA-46229", wsaText:"6 of 6 cartons shipped by SSCC", up:["BOL-46229","POD-46229"], proofText:"6 of 6 cartons loaded by SSCC"},
-  "DC-41118":{n:"41118", po:"NR-46237", dm:"DM-55655", amt:96.80, cartons:1, item:1, proof:"tally", from:"Kinross", proofDoc:"LT-46237", wsa:"WSA-46237", wsaText:"15 of 15 cartons shipped by SSCC", up:["BOL-46237","POD-46237"], proofText:"15 cartons counted by SSCC"},
+  "DC-40877":{n:"40877", po:"NR-450118", dm:"DM-55102", amt:88.40, cartons:1, item:2, proof:"scan", from:"Ashby's 3PL warehouse", proofDoc:"LS-450118", wsa:"WSA-450118-2", wsaText:"120 of 120 cartons shipped by SSCC", up:["BOL-88229","POD-450118"], proofText:"120 of 120 cartons loaded by SSCC"},
+  "DC-41102":{n:"41102", po:"NR-46229", dm:"DM-55640", amt:96.80, cartons:1, item:1, proof:"scan", from:"Ashby's 3PL warehouse", proofDoc:"LS-46229", wsa:"WSA-46229", wsaText:"6 of 6 cartons shipped by SSCC", up:["BOL-46229","POD-46229"], proofText:"6 of 6 cartons loaded by SSCC"},
+  "DC-41118":{n:"41118", po:"NR-46237", dm:"DM-55655", amt:96.80, cartons:1, item:1, proof:"tally", from:"Ashby's 3PL warehouse", proofDoc:"LT-46237", wsa:"WSA-46237", wsaText:"15 of 15 cartons shipped by SSCC", up:["BOL-46237","POD-46237"], proofText:"15 cartons counted by SSCC"},
   "DC-41131":{n:"41131", po:"NR-46244", dm:"DM-55671", amt:96.80, cartons:1, item:1, proof:"none", wsa:"WSA-46244", wsaText:"6 cases shipped · <span class=\"st-amber\">no carton SSCCs</span>", up:["BOL-46244","POD-46244"]},
   "DC-40931":{n:"40931", po:"NR-450415", dm:"DM-55140", amt:208.00, cartons:2, item:1, proof:"carrier", up:["BOL-88412","POD-450415"]}
 };
@@ -746,7 +746,7 @@ const TN = [{k:"decide", lab:"To decide", tone:"warn", f:c => true}, {k:"ver", l
 const toDecide = () => all().filter(([, c]) => c.dsp && !c.dec && !c.won);
 
 /* ---------- Ashby side ---------- */
-const PROOF = {scan:c => `Load scan at ${c.from === "Kinross" ? "Ashby's 3PL warehouse" : c.from}`, tally:() => "Load tally at Ashby's 3PL warehouse", none:() => "No load scan or tally on record", carrier:() => "2 cartons crushed in transit · prepaid freight"};
+const PROOF = {scan:c => `Load scan at ${c.from === "Ashby's 3PL warehouse" ? "Ashby's 3PL warehouse" : c.from}`, tally:() => "Load tally at Ashby's 3PL warehouse", none:() => "No load scan or tally on record", carrier:() => "2 cartons crushed in transit · prepaid freight"};
 function stateA(c){
   if (c.repaid) return ["Repaid · matched","brand"];
   if (c.won) return ["Won · confirmed","brand"];

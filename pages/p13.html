@@ -634,9 +634,9 @@ window.TG_AVIATOR.context = function () { var id = E.S.sel[E.S.side]; return id 
    acknowledgment $100 per order (NF-1.4), ship notice $7.50 a carton with a $50 minimum per order (NF-4.2), invoice
    $100 per invoice (NF-7.9); each rule charges a missing or late document.
    Changed evidence (its own scenario, added 23 November, Bucket 3): PO 46302 at Thursday 19 November 16:00 ET, the moment
-   the rules read it (watch preset early_fulfilment_46302): the Supplier ERP posted fulfilment at 14:10, Kinross has no load or
-   departure scan, so the ship notice draft is held, owner Kinross. Its records are the world's: load scan 17:33 (10 of 10 by
-   SSCC), departure 18:00, Kinross shipping advice 18:06, ship notice 18:20, receiving advice Friday 09:00 (10 of 10). It shares
+   the rules read it (watch preset early_fulfilment_46302): the Supplier ERP posted fulfilment at 14:10, Ashby's 3PL warehouse has no load or
+   departure scan, so the ship notice draft is held, owner Ashby's 3PL warehouse. Its records are the world's: load scan 17:33 (10 of 10 by
+   SSCC), departure 18:00, 3PL shipping advice 18:06, ship notice 18:20, receiving advice Friday 09:00 (10 of 10). It shares
    no clock, list state or history with the morning check.
    t = minutes from 00:00 ET Wednesday 18 November 2026. */
 (function(){
@@ -656,31 +656,31 @@ const W = E.W = {docs:{
   "SO-46210":{name:"Sales order", ref:"NR-46210", iface:"Supplier ERP · API", from:"Supplier ERP", to:"Trading Grid", kv:[["Matches the purchase order","Every order item"]], items:[["Order item","Item","Cases","Price"],["1","ASH-MUG-12","12","$54.00"],["2","ASH-NAP-4","4","$38.40"]]},
   "855-46210":{name:"Order acknowledgment", ref:"ACK-46210", iface:"EDI 855", from:"Ashby Supplier", to:"Northfield Retailer", kv:[["Answers","Purchase order NR-46210"],["Acknowledgment","Accepted as ordered · 16 cases · $801.60"]]},
   "850-46215":{name:"Purchase order", ref:"NR-46215", iface:"EDI 850", from:"Northfield Retailer", to:"Ashby Supplier", at:D(-3,10,0), kv:[["Ship to","Northfield DC 2"],["Delivery due","Wednesday"]], items:[["Order item","Item","Cases","Price"],["1","ASH-HNY-340","6","$46.80"]]},
-  "ERP-46215":{name:"Shipment records", ref:"SHP-46215", iface:"Supplier ERP · API", from:"Supplier ERP", to:"Trading Grid", at:D(-1,18,0), kv:[["Fulfilment posted","Tue 17:30 · 6 cartons"],["Load scan","Tue 17:33 · 6 of 6 cartons by SSCC"],["Departure scan","Tue 18:00"],["Ship from","Ashby warehouse"],["Carrier","Lakeline Freight"]]},
+  "ERP-46215":{name:"Shipment records", ref:"SHP-46215", iface:"EDI 856 draft", from:"Supplier ERP", to:"Trading Grid", at:D(-1,18,0), kv:[["Fulfilment posted","Tue 17:30 · 6 cartons"],["Load scan","Tue 17:33 · 6 of 6 cartons by SSCC"],["Departure scan","Tue 18:00"],["Ship from","Ashby warehouse"],["Carrier","Lakeline Freight"]]},
   "214-46215":{name:"Carrier status", ref:"PRO-46215", iface:"EDI 214", from:"Lakeline Freight", to:"Ashby Supplier", at:D(-1,18,15), kv:[["Arrived at pickup","Tue 16:53"],["Departed pickup","Tue 18:00"]]},
   "856-46215":{name:"Ship notice", ref:"ASN-46215", iface:"EDI 856", from:"Ashby Supplier", to:"Northfield Retailer", kv:[["Shipped","Tue 18:00 from Ashby warehouse"],["Ship to","Northfield DC 2"],["Cartons","6, each with its SSCC"],["Carrier","Lakeline Freight"]]},
   "861-46215":{name:"Receiving advice", ref:"RCV-46215", iface:"EDI 861", from:"Northfield Retailer", to:"Ashby Supplier", at:D(0,11,30), kv:[["Ship notice","ASN-46215"],["Received at","Northfield DC 2"],["Received","6 of 6 cases · none short"]]},
   "850-46226":{name:"Purchase order", ref:"NR-46226", iface:"EDI 850", from:"Northfield Retailer", to:"Ashby Supplier", at:D(-4,9,0), kv:[["Ship to","Northfield DC 2"]], items:[["Order item","Item","Cases","Price"],["1","ASH-NAP-4","8","$38.40"],["2","ASH-HNY-340","4","$46.80"]]},
   "856-46226":{name:"Ship notice", ref:"ASN-46226", iface:"EDI 856", from:"Ashby Supplier", to:"Northfield Retailer", at:D(-1,9,20), kv:[["Shipped","Tue 09:00"],["Cartons","12"]]},
   "861-46226":{name:"Receiving advice", ref:"RCV-46226", iface:"EDI 861", from:"Northfield Retailer", to:"Ashby Supplier", at:D(0,7,40), kv:[["Received","12 of 12 cases at DC 2"]]},
-  "ERPINV-46226":{name:"Invoice record", ref:"INV-46226", iface:"Supplier ERP · API", from:"Supplier ERP", to:"Trading Grid", kv:[["Created by","Ashby billing"],["Total","12 cases · $494.40"]], items:[["Order item","Item","Cases","Price"],["1","ASH-NAP-4","8","$38.40"],["2","ASH-HNY-340","4","$46.80"]]},
+  "ERPINV-46226":{name:"Invoice record", ref:"INV-46226", iface:"EDI 810 draft", from:"Supplier ERP", to:"Trading Grid", kv:[["Created by","Ashby billing"],["Total","12 cases · $494.40"]], items:[["Order item","Item","Cases","Price"],["1","ASH-NAP-4","8","$38.40"],["2","ASH-HNY-340","4","$46.80"]]},
   "810-46226":{name:"Invoice", ref:"INV-46226", iface:"EDI 810", from:"Ashby Supplier", to:"Northfield Retailer", kv:[["Purchase order","NR-46226"],["Total","12 cases · $494.40"]]},
   "850-46220":{name:"Purchase order", ref:"NR-46220", iface:"EDI 850", from:"Northfield Retailer", to:"Ashby Supplier", at:D(-3,15,0), kv:[["Ship to","Northfield DC 2"],["Delivery due","Wednesday"]], items:[["Order item","Item","Cases","Price"],["1","ASH-NAP-4","57","$38.40"]]},
-  "940-46220":{name:"Warehouse shipping order", ref:"WSO-46220", iface:"EDI 940", from:"Ashby Supplier", to:"Kinross Logistics", at:D(-2,21,0), kv:[["Ship from","Kinross Logistics, Joliet"],["Ship to","Northfield DC 2"],["Cases","57"]]},
-  "ERPF-46220":{name:"Fulfilment", ref:"SHP-46220", iface:"Supplier ERP · API", from:"Supplier ERP", to:"Trading Grid", at:D(0,10,32), kv:[["Fulfilment posted","10:32 · 57 cartons"],["Ship from","Kinross Logistics, Joliet"]]},
-  "KIN-46220":{name:"Warehouse scans", ref:"SHP-46220", iface:"Kinross scan · API", from:"Kinross Logistics", to:"Trading Grid", at:D(0,11,0), kv:[["Load scan","10:33 · 57 of 57 cartons by SSCC"],["Departure scan","11:00"],["Carrier","Lakeline Freight"]]},
-  "945-46220":{name:"Warehouse shipping advice", ref:"WSA-46220", iface:"EDI 945", from:"Kinross Logistics", to:"Ashby Supplier", at:D(0,11,40), kv:[["Warehouse order","WSO-46220"],["Shipped","11:00 · 57 of 57 cases"]]},
-  "856-46220":{name:"Ship notice", ref:"ASN-46220", iface:"EDI 856", from:"Ashby Supplier", to:"Northfield Retailer", kv:[["Shipped","11:00 from Kinross Logistics, Joliet"],["Ship to","Northfield DC 2"],["Cartons","57, each with its SSCC"]]},
+  "940-46220":{name:"Warehouse shipping order", ref:"WSO-46220", iface:"EDI 940", from:"Ashby Supplier", to:"Ashby's 3PL warehouse", at:D(-2,21,0), kv:[["Ship from","Joliet warehouse"],["Ship to","Northfield DC 2"],["Cases","57"]]},
+  "ERPF-46220":{name:"Fulfilment", ref:"SHP-46220", iface:"EDI 856 draft", from:"Supplier ERP", to:"Trading Grid", at:D(0,10,32), kv:[["Fulfilment posted","10:32 · 57 cartons"],["Ship from","Joliet warehouse"]]},
+  "KIN-46220":{name:"Warehouse scans", ref:"SHP-46220", iface:"Load scan · API", from:"Ashby's 3PL warehouse", to:"Trading Grid", at:D(0,11,0), kv:[["Load scan","10:33 · 57 of 57 cartons by SSCC"],["Departure scan","11:00"],["Carrier","Lakeline Freight"]]},
+  "945-46220":{name:"Warehouse shipping advice", ref:"WSA-46220", iface:"EDI 945", from:"Ashby's 3PL warehouse", to:"Ashby Supplier", at:D(0,11,40), kv:[["Warehouse order","WSO-46220"],["Shipped","11:00 · 57 of 57 cases"]]},
+  "856-46220":{name:"Ship notice", ref:"ASN-46220", iface:"EDI 856", from:"Ashby Supplier", to:"Northfield Retailer", kv:[["Shipped","11:00 from Joliet warehouse"],["Ship to","Northfield DC 2"],["Cartons","57, each with its SSCC"]]},
   "850-46231":{name:"Purchase order", ref:"NR-46231", iface:"EDI 850", from:"Northfield Retailer", to:"Ashby Supplier", at:D(-2,9,0), kv:[["Ship to","Northfield DC 2"]], items:[["Order item","Item","Cases","Price"],["1","ASH-MUG-12","15","$54.00"]]},
   "860-46231":{name:"Order change", ref:"NR-46231 Change 1", iface:"EDI 860", from:"Northfield Retailer", to:"Ashby Supplier", at:D(-1,11,30), kv:[["Change","Order item 1 · 15 to 12 cases"]]},
   "865-46231":{name:"Change acknowledgment", ref:"CHA-46231", iface:"EDI 865", from:"Ashby Supplier", to:"Northfield Retailer", at:D(-1,15,0), kv:[["Answers","Order change 1"],["Accepted","12 cases"]]},
   "997-46231":{name:"Technical acknowledgment", ref:"FA-N1639", iface:"EDI 997", from:"Northfield Retailer", to:"Ashby Supplier", at:D(-1,15,4), kv:[["For","Change acknowledgment CHA-46231"],["Result","Technically acknowledged"]]},
   "850-46302":{name:"Purchase order", ref:"NR-46302", iface:"EDI 850", from:"Northfield Retailer", to:"Ashby Supplier", at:D(-1,14,0), kv:[["Ship to","Northfield DC 2"],["Delivery due","Friday"]], items:[["Order item","Item","Cases","Price"],["1","ASH-MUG-12","10","$54.00"]]},
-  "940-46302":{name:"Warehouse shipping order", ref:"WSO-46302", iface:"EDI 940", from:"Ashby Supplier", to:"Kinross Logistics", at:D(1,4,16), kv:[["Ship from","Kinross Logistics, Joliet"],["Ship to","Northfield DC 2"],["Cases","10"]]},
-  "ERPF-46302":{name:"Fulfilment", ref:"SHP-46302", iface:"Supplier ERP · API", from:"Supplier ERP", to:"Trading Grid", at:D(1,14,10), kv:[["Fulfilment posted","Thu 14:10 · 10 cartons"],["Planned departure","Thu 18:00"],["Ship from","Kinross Logistics, Joliet"],["Carrier","Lakeline Freight"]]},
-  "KIN-46302":{name:"Warehouse scans", ref:"SHP-46302", iface:"Kinross scan · API", from:"Kinross Logistics", to:"Trading Grid", at:D(1,18,0), kv:[["Load scan","Thu 17:33 · 10 of 10 cartons by SSCC"],["Departure scan","Thu 18:00"],["Carrier","Lakeline Freight"]]},
-  "945-46302":{name:"Warehouse shipping advice", ref:"WSA-46302", iface:"EDI 945", from:"Kinross Logistics", to:"Ashby Supplier", at:D(1,18,6), kv:[["Warehouse order","WSO-46302"],["Shipped","Thu 18:00 · 10 of 10 cases"]]},
-  "856-46302":{name:"Ship notice", ref:"ASN-46302", iface:"EDI 856", from:"Ashby Supplier", to:"Northfield Retailer", kv:[["Shipped","Thu 18:00 from Kinross Logistics, Joliet"],["Ship to","Northfield DC 2"],["Cartons","10, each with its SSCC"],["Carrier","Lakeline Freight"]]},
+  "940-46302":{name:"Warehouse shipping order", ref:"WSO-46302", iface:"EDI 940", from:"Ashby Supplier", to:"Ashby's 3PL warehouse", at:D(1,4,16), kv:[["Ship from","Joliet warehouse"],["Ship to","Northfield DC 2"],["Cases","10"]]},
+  "ERPF-46302":{name:"Fulfilment", ref:"SHP-46302", iface:"EDI 856 draft", from:"Supplier ERP", to:"Trading Grid", at:D(1,14,10), kv:[["Fulfilment posted","Thu 14:10 · 10 cartons"],["Planned departure","Thu 18:00"],["Ship from","Joliet warehouse"],["Carrier","Lakeline Freight"]]},
+  "KIN-46302":{name:"Warehouse scans", ref:"SHP-46302", iface:"Load scan · API", from:"Ashby's 3PL warehouse", to:"Trading Grid", at:D(1,18,0), kv:[["Load scan","Thu 17:33 · 10 of 10 cartons by SSCC"],["Departure scan","Thu 18:00"],["Carrier","Lakeline Freight"]]},
+  "945-46302":{name:"Warehouse shipping advice", ref:"WSA-46302", iface:"EDI 945", from:"Ashby's 3PL warehouse", to:"Ashby Supplier", at:D(1,18,6), kv:[["Warehouse order","WSO-46302"],["Shipped","Thu 18:00 · 10 of 10 cases"]]},
+  "856-46302":{name:"Ship notice", ref:"ASN-46302", iface:"EDI 856", from:"Ashby Supplier", to:"Northfield Retailer", kv:[["Shipped","Thu 18:00 from Joliet warehouse"],["Ship to","Northfield DC 2"],["Cartons","10, each with its SSCC"],["Carrier","Lakeline Freight"]]},
   "861-46302":{name:"Receiving advice", ref:"RCV-46302", iface:"EDI 861", from:"Northfield Retailer", to:"Ashby Supplier", at:D(2,9,0), kv:[["Ship notice","ASN-46302"],["Received at","Northfield DC 2"],["Received","10 of 10 cases · none short"]]}
 }};
 const R = {
@@ -688,13 +688,13 @@ const R = {
   asn:{text:"Send the ship notice within 1 hour of departure; a missing or late ship notice is charged $7.50 a carton, $50 minimum per order.", src:"Northfield guide"},
   inv:{text:"Send the invoice within 2 days of shipment; a missing or late invoice is charged $100 per invoice.", src:"Northfield guide"},
   tech:{text:"Northfield returns a technical acknowledgment to an acknowledgment or change response and sends no business acceptance.", src:"Northfield guide"},
-  kx48:{text:"Kinross returns its shipping advice within 48 hours of Ashby's warehouse shipping order.", src:"Ashby rule"},
-  kx24:{text:"A Kinross order is flagged when its shipping advice is not back within 24 hours of the warehouse shipping order.", src:"Ashby rule"},
+  kx48:{text:"Ashby's 3PL warehouse returns its shipping advice within 48 hours of Ashby's warehouse shipping order.", src:"Ashby rule"},
+  kx24:{text:"A 3PL warehouse order is flagged when its shipping advice is not back within 24 hours of the warehouse shipping order.", src:"Ashby rule"},
   flag2:{text:"A required document still missing with 2 hours left before its deadline is flagged.", src:"Ashby rule"},
   agree:{text:"A ship notice is drafted only when the fulfilment, the shipping advice and the departure agree.", src:"Trading Grid"},
   late:{text:"A late document stays Late after it is sent.", src:"Trading Grid"},
   send:{text:"Drafts go to Northfield only when Priya Raman presses Send.", src:"Ashby rule"},
-  early:{text:"A fulfilment posted before the trailer departs holds the ship notice draft and is flagged; Kinross owns the load and the departure.", src:"Ashby rule"}
+  early:{text:"A fulfilment posted before the trailer departs holds the ship notice draft and is flagged; Ashby's 3PL warehouse owns the load and the departure.", src:"Ashby rule"}
 };
 const ruleList = keys => keys.map(k => `<p>${esc(R[k].text)} <span class="k">· ${esc(R[k].src)}</span></p>`).join("");
 
@@ -703,9 +703,9 @@ const O = {
   "NR-46210":{n:"46210", doc:"Order acknowledgment", iface:"EDI 855", charge:100, due:D(0,13,0), at:D(0,9,20), sent:false, meta:"DC 2 · 2 order items · 16 cases · $801.60"},
   "NR-46215":{n:"46215", doc:"Ship notice", iface:"EDI 856", charge:50, due:D(-1,19,0), at:D(0,9,30), sent:false, meta:"Ashby warehouse to DC 2 · 6 cartons · $280.80"},
   "NR-46226":{n:"46226", doc:"Invoice", iface:"EDI 810", charge:100, due:D(1,9,0), at:D(0,9,45), sent:false, fixed:false, arrived:false, meta:"DC 2 · shipped Tuesday 09:00 · 12 cases · $494.40"},
-  "NR-46220":{n:"46220", doc:"Ship notice", iface:"EDI 856", charge:427.5, due:null, at:D(0,11,46), sent:false, fixed:false, arrived:false, meta:"Kinross Logistics to DC 2 · 57 cartons · $2,188.80"},
+  "NR-46220":{n:"46220", doc:"Ship notice", iface:"EDI 856", charge:427.5, due:null, at:D(0,11,46), sent:false, fixed:false, arrived:false, meta:"Ashby's 3PL warehouse to DC 2 · 57 cartons · $2,188.80"},
   "NR-46231":{n:"46231", meta:"DC 2 · order change 15 to 12 cases accepted"},
-  "NR-46302":{n:"46302", doc:"Ship notice", iface:"EDI 856", charge:75, due:D(1,19,0), at:D(1,18,20), sent:false, fixed:false, arrived:false, rcv:false, meta:"Kinross Logistics to DC 2 · 10 cartons · $540.00"}
+  "NR-46302":{n:"46302", doc:"Ship notice", iface:"EDI 856", charge:75, due:D(1,19,0), at:D(1,18,20), sent:false, fixed:false, arrived:false, rcv:false, meta:"Ashby's 3PL warehouse to DC 2 · 10 cartons · $540.00"}
 };
 /* Changed evidence: its own scenario, clock, history and event line */
 const SCN = {main:{clock:T(0,9,0), ev:null}, s302:{clock:D(1,16,0), ev:null}};
@@ -729,7 +729,7 @@ const H = (t, txt, roles, doc, scn) => { E.hist(t, txt, roles, doc || ""); S.his
  [D(-3,10,0),"Purchase order received · PO 46215 · 6 cases","Northfield","850-46215"],
  [D(-3,15,0),"Purchase order received · PO 46220 · 57 cases","Northfield","850-46220"],
  [D(-2,9,0),"Purchase order received · PO 46231 · 15 cases","Northfield","850-46231"],
- [D(-2,21,0),"Warehouse shipping order sent to Kinross · PO 46220 · 57 cases","Supplier ERP","940-46220"],
+ [D(-2,21,0),"Warehouse shipping order sent to Ashby's 3PL warehouse · PO 46220 · 57 cases","Supplier ERP","940-46220"],
  [D(-1,9,20),"Ship notice delivered · PO 46226 · 12 cartons","Trading Grid","856-46226"],
  [D(-1,11,30),"Order change 1 on PO 46231 · 15 to 12 cases","Northfield","860-46231"],
  [D(-1,13,0),"Purchase order received · PO 46210 · 16 cases","Northfield","850-46210"],
@@ -737,13 +737,13 @@ const H = (t, txt, roles, doc, scn) => { E.hist(t, txt, roles, doc || ""); S.his
  [D(-1,15,4),"Technically acknowledged by Northfield · PO 46231","Northfield","997-46231"],
  [D(-1,18,0),"PO 46215 departed Ashby warehouse · 6 of 6 cartons loaded","Supplier ERP","ERP-46215"],
  [D(-1,19,0),"Ship notice window closed · PO 46215","Rule · Trading Grid"],
- [D(-1,21,0),"Kinross shipping advice overdue · PO 46220 · Ashby's 24-hour window","Rule · Trading Grid"],
+ [D(-1,21,0),"3PL shipping advice overdue · PO 46220 · Ashby's 24-hour window","Rule · Trading Grid"],
  [D(0,7,40),"Receiving advice · PO 46226 · 12 of 12 at DC 2","Northfield","861-46226"],
  [D(0,9,0),"Morning check · 5 open orders read · 4 missing a required document","Rule · Trading Grid"]].forEach(h => H(h[0], h[1], h[2], h[3]));
 [[D(-1,14,0),"Purchase order received · PO 46302 · 10 cases","Northfield","850-46302"],
- [D(1,4,16),"Warehouse shipping order sent to Kinross · PO 46302 · 10 cases","Supplier ERP","940-46302"],
+ [D(1,4,16),"Warehouse shipping order sent to Ashby's 3PL warehouse · PO 46302 · 10 cases","Supplier ERP","940-46302"],
  [D(1,14,10),"Fulfilment posted in Supplier ERP · PO 46302 · 10 cartons","Supplier ERP","ERPF-46302"],
- [D(1,16,0),"Ship notice draft held · fulfilment posted, trailer not departed · owner Kinross","Rule · Trading Grid"]].forEach(h => H(h[0], h[1], h[2], h[3], "s302"));
+ [D(1,16,0),"Ship notice draft held · fulfilment posted, trailer not departed · owner Ashby's 3PL warehouse","Rule · Trading Grid"]].forEach(h => H(h[0], h[1], h[2], h[3], "s302"));
 E.openHistory = () => {
   const items = S.hist.map((h, i) => ({...h, i})).filter(h => h.t <= S.clock && (h.scn || "main") === CUR).sort((a, b) => b.t - a.t || b.i - a.i);
   E.openDrawer("History", `<ul class="hi">${items.map(h => `<li><span class="tm">${esc(E.when(h.t))}</span><span>${h.doc ? `<button class="tag" style="font-size:var(--ui-fs-body);color:var(--text-heading)" type="button" data-doc="${esc(h.doc)}">${esc(h.text)}</button>` : esc(h.text)}<br><span class="by">${esc(h.roles)}</span></span></li>`).join("")}</ul>`);
@@ -759,14 +759,14 @@ function chip(id){ const o = O[id];
   if (id === "NR-46215" && S.rcv215) return ["Received at DC 2", "brand"];
   if (o.sent) return id === "NR-46215" ? ["Sent · Late", "red"] : ["Sent", ""];
   if (id === "NR-46226" && !o.arrived) return o.fixed ? ["Invoice record due", "amber"] : ["Waiting on Ashby billing", "amber"];
-  if (id === "NR-46220" && !o.arrived) return o.fixed ? ["Shipping advice due", "amber"] : ["Waiting on Kinross", "amber"];
+  if (id === "NR-46220" && !o.arrived) return o.fixed ? ["Shipping advice due", "amber"] : ["Waiting on Ashby's 3PL warehouse", "amber"];
   return ["Ready to send", "live"]; }
 function rowLine(id){ const o = O[id];
   if (id === "NR-46231") return "Change acknowledgment technically acknowledged";
   if (id === "NR-46302") return o.sent ? "Ship notice sent" : o.arrived ? "Ship notice drafted from the load scan" : "Ship notice held · fulfilment posted, trailer not departed";
   if (o.sent) return `${o.doc} sent${id === "NR-46215" ? " · Late" : ""}`;
   if (id === "NR-46226" && !o.arrived) return "Invoice Missing · not in Supplier ERP";
-  if (id === "NR-46220" && !o.arrived) return "Kinross shipping advice Missing";
+  if (id === "NR-46220" && !o.arrived) return "3PL shipping advice Missing";
   return `${o.doc} Missing · drafted`; }
 function rowSub(id){ const o = O[id]; if (id === "NR-46231") return "";
   if (id === "NR-46302") return o.sent ? "No charge" : o.arrived ? `${money(o.charge)} at stake · ${left(o.due, "s302")}` : `${money(o.charge)} at stake if not sent within 1 hour of departure`;
@@ -803,7 +803,7 @@ function rec(id){
     if (!o.sent) action = {says:"Sends the order acknowledgment to Northfield by EDI 855: both order items accepted as ordered, 16 cases, $801.60. The sales order stays as it is.", buttons:[{id:"send:" + id, label:"Send acknowledgment", busyLabel:"Sending"}], ruleTag:"Within 24 hours", nod:"If nobody sends it by 13:00, the acknowledgment is late and Northfield charges $100."};
   }
   if (id === "NR-46215") {
-    body = facts([{v:`<b>Ship notice</b> · ${o.sent ? '<span class="st-red">Sent late</span>' : '<span class="st-red">Missing</span> · drafted'} · was due Tuesday 19:00`, tags:[["EDI 856","856-46215"]]}, {v:"<b>Shipment</b> · fulfilment, load scan 6 of 6 and departure Tuesday 18:00 agree", tags:[["Supplier ERP · API","ERP-46215"],["EDI 214","214-46215"]]}])
+    body = facts([{v:`<b>Ship notice</b> · ${o.sent ? '<span class="st-red">Sent late</span>' : '<span class="st-red">Missing</span> · drafted'} · was due Tuesday 19:00`, tags:[["EDI 856","856-46215"]]}, {v:"<b>Shipment</b> · fulfilment, load scan 6 of 6 and departure Tuesday 18:00 agree", tags:[["Ship notice · EDI 856 draft","ERP-46215"],["EDI 214","214-46215"]]}])
       + moneyCard(id)
       + (S.rcv215 ? `<div class="banner"><div class="bt">Received at DC 2 · matches the ship notice</div><p>Northfield's receiving advice: 6 of 6 cases, none short. The $50.00 charge for the late ship notice stands.</p></div>` : "")
       + (o.sent ? (S.rcv215 ? "" : `<div class="p13box"><div class="th"><span class="tt">Ship notice delivered to Northfield, recorded Late</span></div><p class="vals">Sent 09:30 · technically acknowledged · closes on Northfield's receiving advice</p></div>`)
@@ -812,7 +812,7 @@ function rec(id){
     if (!o.sent) action = {says:"Sends the ship notice to Northfield by EDI 856: 6 cartons from the Ashby warehouse to DC 2, shipped Tuesday 18:00. It is recorded Late.", buttons:[{id:"send:" + id, label:"Send ship notice", busyLabel:"Sending"}], ruleTag:"Stays Late once sent", nod:"If nobody sends it, DC 2 receives the goods with no ship notice."};
   }
   if (id === "NR-46226") {
-    body = facts([{v:`<b>Invoice</b> · ${o.sent ? "Sent" : o.arrived ? "Invoice record in Supplier ERP · $494.40" : '<span class="st-amber">Missing</span> · not in Supplier ERP'} · due Thursday 09:00`, tags:o.arrived ? [["Supplier ERP · API","ERPINV-46226"]].concat(o.sent ? [["EDI 810","810-46226"]] : []) : []}, {v:"<b>Shipment</b> · 12 of 12 cases received at DC 2", tags:[["EDI 856","856-46226"],["EDI 861","861-46226"]]}])
+    body = facts([{v:`<b>Invoice</b> · ${o.sent ? "Sent" : o.arrived ? "Invoice record in Supplier ERP · $494.40" : '<span class="st-amber">Missing</span> · not in Supplier ERP'} · due Thursday 09:00`, tags:o.arrived ? [["Invoice · EDI 810 draft","ERPINV-46226"]].concat(o.sent ? [["EDI 810","810-46226"]] : []) : []}, {v:"<b>Shipment</b> · 12 of 12 cases received at DC 2", tags:[["EDI 856","856-46226"],["EDI 861","861-46226"]]}])
       + moneyCard(id);
     if (!o.arrived) {
       body += `<div class="p13box amber"><div class="th"><span class="tt">Create the invoice</span>${E.chip(o.fixed ? "Invoice record due" : "Waiting on Ashby billing","amber")}</div><table class="ow"><thead><tr><th>What is missing</th><th>State</th><th>Owner</th><th>Where it is fixed</th></tr></thead><tbody><tr><td>Invoice for the shipped 12 cases</td><td>${o.fixed ? `<s class="was">Missing</s> <b>Created</b>` : "Missing"}</td><td>Ashby billing</td><td>Supplier ERP</td></tr></tbody></table>${confirmBlock(id, "Ashby billing", "the Supplier ERP")}</div>`;
@@ -826,38 +826,38 @@ function rec(id){
   }
   if (id === "NR-46220") {
     const status = o.arrived ? "Departed 11:00 · 57 of 57 loaded" : "Unknown";
-    body = facts([{v:`<b>Kinross shipping advice</b> · ${o.arrived ? "Received 11:40 · 57 of 57 shipped" : `<span class="st-red">Missing</span> · ${dur(S.clock - D(-2,21,0))} after the warehouse order`}`, tags:o.arrived ? [["EDI 945","945-46220"]] : [["EDI 940","940-46220"]]},
-      {v:`<b>Warehouse status</b> · ${esc(status)}`, tags:o.arrived ? [["Supplier ERP · API","ERPF-46220"],["Kinross scan · API","KIN-46220"]] : []},
+    body = facts([{v:`<b>3PL shipping advice</b> · ${o.arrived ? "Received 11:40 · 57 of 57 shipped" : `<span class="st-red">Missing</span> · ${dur(S.clock - D(-2,21,0))} after the warehouse order`}`, tags:o.arrived ? [["EDI 945","945-46220"]] : [["EDI 940","940-46220"]]},
+      {v:`<b>Warehouse status</b> · ${esc(status)}`, tags:o.arrived ? [["Ship notice · EDI 856 draft","ERPF-46220"],["Load scan · API","KIN-46220"]] : []},
       {v:`<b>Ship notice</b> · ${o.sent ? "Sent" : o.arrived ? "Drafted from the load scan · due 12:00" : "Not drafted until the shipping advice arrives"}`, tags:o.arrived ? [["EDI 856","856-46220"]] : []}])
       + moneyCard(id);
     if (!o.arrived) {
-      body += `<div class="p13box amber"><div class="th"><span class="tt">Kinross shipping advice</span>${E.chip(o.fixed ? "Shipping advice due" : "Waiting on Kinross","amber")}</div><table class="ow"><thead><tr><th>What is missing</th><th>State</th><th>Owner</th><th>Where it is fixed</th></tr></thead><tbody><tr><td>Shipping advice for 57 cases</td><td>${o.fixed ? `<s class="was">Missing</s> <b>Fixed by Kinross</b>` : "Missing"}</td><td>Kinross</td><td>Kinross warehouse system</td></tr></tbody></table>${confirmBlock(id, "Kinross", "its warehouse system")}</div>`;
-      if (!o.fixed) action = {says:"Records that Kinross fixed the missing shipping advice in its warehouse system. Sends nothing to Kinross or Northfield.", buttons:[{id:"fix:" + id, label:"Confirm fix"}], ruleTag:"24-hour window", nod:"If nobody confirms it, no ship notice is drafted and the order stays at risk."};
-      else action = {says:"Kinross's scans and shipping advice reach Trading Grid.", buttons:[{id:"next:" + id, label:O["NR-46215"].sent && !S.rcv215 ? "Next: Kinross's shipping advice and DC 2's receiving advice" : "Next: Kinross's shipping advice", primary:false}], nod:"Undo withdraws the confirmation until the shipping advice arrives."};
+      body += `<div class="p13box amber"><div class="th"><span class="tt">3PL shipping advice</span>${E.chip(o.fixed ? "Shipping advice due" : "Waiting on Ashby's 3PL warehouse","amber")}</div><table class="ow"><thead><tr><th>What is missing</th><th>State</th><th>Owner</th><th>Where it is fixed</th></tr></thead><tbody><tr><td>Shipping advice for 57 cases</td><td>${o.fixed ? `<s class="was">Missing</s> <b>Fixed by Ashby's 3PL warehouse</b>` : "Missing"}</td><td>Ashby's 3PL warehouse</td><td>3PL warehouse system</td></tr></tbody></table>${confirmBlock(id, "Ashby's 3PL warehouse", "its warehouse system")}</div>`;
+      if (!o.fixed) action = {says:"Records that Ashby's 3PL warehouse fixed the missing shipping advice in its warehouse system. Sends nothing to Ashby's 3PL warehouse or Northfield.", buttons:[{id:"fix:" + id, label:"Confirm fix"}], ruleTag:"24-hour window", nod:"If nobody confirms it, no ship notice is drafted and the order stays at risk."};
+      else action = {says:"The 3PL warehouse’s scans and shipping advice reach Trading Grid.", buttons:[{id:"next:" + id, label:O["NR-46215"].sent && !S.rcv215 ? "Next: the 3PL warehouse’s shipping advice and DC 2's receiving advice" : "Next: the 3PL warehouse’s shipping advice", primary:false}], nod:"Undo withdraws the confirmation until the shipping advice arrives."};
     } else if (!o.sent) {
-      body += confirmBlock(id, "Kinross", "its warehouse system") + `<div class="p13box amber"><div class="th"><span class="tt">Send ship notice</span>${E.chip("Ready for review","amber")}</div>${nowAfter(id, "Sent · 57 cartons")}<p class="reason"><b>Reason.</b> Fulfilment, Kinross's load scan of 57 of 57, departure at 11:00 and the shipping advice agree.</p></div>`;
-      action = {says:"Sends the ship notice to Northfield by EDI 856: 57 cartons from Kinross Logistics, Joliet to DC 2, shipped 11:00. Kinross's records stay unchanged.", buttons:[{id:"send:" + id, label:"Send ship notice", busyLabel:"Sending"}], ruleTag:"Within 1 hour of departure", nod:"If nobody sends it by 12:00, the ship notice is late and Northfield charges $427.50."};
-    } else body = `<div class="banner"><div class="bt">Kinross's shipping advice arrived and the ship notice reached Northfield before 12:00</div><p>${S.rcv215 ? "PO 46215: Northfield's receiving advice matches its ship notice, 6 of 6 cases. " : ""}This order closes on Northfield's receiving advice at DC 2.</p></div>` + body + confirmBlock(id, "Kinross", "its warehouse system") + `<div class="p13box"><div class="th"><span class="tt">Ship notice delivered to Northfield</span></div><p class="vals">Sent 11:46, 14 minutes before the window closed · technically acknowledged by Northfield</p></div>`;
-    body += E.details("d:" + id, ruleList(["kx24","kx48","agree","asn","flag2","send"]) + who(o.sent ? sentWho : [["Found by","Rule · Ashby rule"],["Fixed by","Kinross, in its warehouse system"]]));
+      body += confirmBlock(id, "Ashby's 3PL warehouse", "its warehouse system") + `<div class="p13box amber"><div class="th"><span class="tt">Send ship notice</span>${E.chip("Ready for review","amber")}</div>${nowAfter(id, "Sent · 57 cartons")}<p class="reason"><b>Reason.</b> Fulfilment, the 3PL warehouse’s load scan of 57 of 57, departure at 11:00 and the shipping advice agree.</p></div>`;
+      action = {says:"Sends the ship notice to Northfield by EDI 856: 57 cartons from Joliet warehouse to DC 2, shipped 11:00. The 3PL warehouse’s records stay unchanged.", buttons:[{id:"send:" + id, label:"Send ship notice", busyLabel:"Sending"}], ruleTag:"Within 1 hour of departure", nod:"If nobody sends it by 12:00, the ship notice is late and Northfield charges $427.50."};
+    } else body = `<div class="banner"><div class="bt">The 3PL warehouse’s shipping advice arrived and the ship notice reached Northfield before 12:00</div><p>${S.rcv215 ? "PO 46215: Northfield's receiving advice matches its ship notice, 6 of 6 cases. " : ""}This order closes on Northfield's receiving advice at DC 2.</p></div>` + body + confirmBlock(id, "Ashby's 3PL warehouse", "its warehouse system") + `<div class="p13box"><div class="th"><span class="tt">Ship notice delivered to Northfield</span></div><p class="vals">Sent 11:46, 14 minutes before the window closed · technically acknowledged by Northfield</p></div>`;
+    body += E.details("d:" + id, ruleList(["kx24","kx48","agree","asn","flag2","send"]) + who(o.sent ? sentWho : [["Found by","Rule · Ashby rule"],["Fixed by","Ashby's 3PL warehouse, in its warehouse system"]]));
   }
   if (id === "NR-46302") {
     body = facts([{v:`<b>Ship notice</b> · ${o.sent ? "Sent" : o.arrived ? "Drafted from the load scan · due 19:00" : '<span class="st-amber">Held</span> · drafted from the fulfilment'}`, tags:o.arrived ? [["EDI 856","856-46302"]] : []},
-      {v:"<b>Fulfilment</b> · posted 14:10 · 10 cartons · planned departure 18:00", tags:[["Supplier ERP · API","ERPF-46302"]]},
-      {v:`<b>Warehouse status</b> · ${o.arrived ? "Loaded 10 of 10 · departed 18:00" : "Unknown · no load scan or departure scan"}`, tags:o.arrived ? [["Kinross scan · API","KIN-46302"],["EDI 945","945-46302"]] : [["Kinross scan · API", null]]}])
+      {v:"<b>Fulfilment</b> · posted 14:10 · 10 cartons · planned departure 18:00", tags:[["Ship notice · EDI 856 draft","ERPF-46302"]]},
+      {v:`<b>Warehouse status</b> · ${o.arrived ? "Loaded 10 of 10 · departed 18:00" : "Unknown · no load scan or departure scan"}`, tags:o.arrived ? [["Load scan · API","KIN-46302"],["EDI 945","945-46302"]] : [["Load scan · API", null]]}])
       + moneyCard(id);
     if (!o.arrived) {
-      body += `<div class="p13box amber"><div class="th"><span class="tt">Fulfilment posted before the trailer left</span>${E.chip(o.fixed ? "Departure scan due" : "Waiting on Kinross","amber")}</div><table class="ow"><thead><tr><th>What is wrong</th><th>State</th><th>Owner</th><th>Where it is fixed</th></tr></thead><tbody><tr><td>Load and departure for 10 cartons</td><td>${o.fixed ? `<s class="was">Not departed</s> <b>Loading for the 18:00 departure</b>` : "Not departed"}</td><td>Kinross</td><td>Kinross warehouse system</td></tr></tbody></table>${confirmBlock(id, "Kinross", "its warehouse system")}</div>`;
-      if (!o.fixed) action = {says:"Records that Kinross loaded the trailer and recorded its departure in its warehouse system. Sends nothing to Kinross or Northfield.", buttons:[{id:"fix:" + id, label:"Confirm fix"}], nod:"If nobody confirms it, the ship notice stays held."};
-      else action = {says:"Kinross's load scan, departure scan and shipping advice reach Trading Grid.", buttons:[{id:"next:" + id, label:"Next: Kinross's load and departure scans", primary:false}], nod:"Undo withdraws the confirmation until the scans arrive."};
+      body += `<div class="p13box amber"><div class="th"><span class="tt">Fulfilment posted before the trailer left</span>${E.chip(o.fixed ? "Departure scan due" : "Waiting on Ashby's 3PL warehouse","amber")}</div><table class="ow"><thead><tr><th>What is wrong</th><th>State</th><th>Owner</th><th>Where it is fixed</th></tr></thead><tbody><tr><td>Load and departure for 10 cartons</td><td>${o.fixed ? `<s class="was">Not departed</s> <b>Loading for the 18:00 departure</b>` : "Not departed"}</td><td>Ashby's 3PL warehouse</td><td>3PL warehouse system</td></tr></tbody></table>${confirmBlock(id, "Ashby's 3PL warehouse", "its warehouse system")}</div>`;
+      if (!o.fixed) action = {says:"Records that Ashby's 3PL warehouse loaded the trailer and recorded its departure in its warehouse system. Sends nothing to Ashby's 3PL warehouse or Northfield.", buttons:[{id:"fix:" + id, label:"Confirm fix"}], nod:"If nobody confirms it, the ship notice stays held."};
+      else action = {says:"The 3PL warehouse’s load scan, departure scan and shipping advice reach Trading Grid.", buttons:[{id:"next:" + id, label:"Next: the 3PL warehouse’s load and departure scans", primary:false}], nod:"Undo withdraws the confirmation until the scans arrive."};
     } else if (!o.sent) {
-      body += confirmBlock(id, "Kinross", "its warehouse system") + `<div class="p13box amber"><div class="th"><span class="tt">Send ship notice</span>${E.chip("Ready for review","amber")}</div>${nowAfter(id, "Sent · 10 cartons")}<p class="reason"><b>Reason.</b> Fulfilment, Kinross's load scan of 10 of 10, departure at 18:00 and the shipping advice agree.</p></div>`;
-      action = {says:"Sends the ship notice to Northfield by EDI 856: 10 cartons from Kinross Logistics, Joliet to DC 2, shipped 18:00. Kinross's records stay unchanged.", buttons:[{id:"send:" + id, label:"Send ship notice", busyLabel:"Sending"}], ruleTag:"Within 1 hour of departure", nod:"If nobody sends it by 19:00, the ship notice is late and Northfield charges $75.00."};
+      body += confirmBlock(id, "Ashby's 3PL warehouse", "its warehouse system") + `<div class="p13box amber"><div class="th"><span class="tt">Send ship notice</span>${E.chip("Ready for review","amber")}</div>${nowAfter(id, "Sent · 10 cartons")}<p class="reason"><b>Reason.</b> Fulfilment, the 3PL warehouse’s load scan of 10 of 10, departure at 18:00 and the shipping advice agree.</p></div>`;
+      action = {says:"Sends the ship notice to Northfield by EDI 856: 10 cartons from Joliet warehouse to DC 2, shipped 18:00. The 3PL warehouse’s records stay unchanged.", buttons:[{id:"send:" + id, label:"Send ship notice", busyLabel:"Sending"}], ruleTag:"Within 1 hour of departure", nod:"If nobody sends it by 19:00, the ship notice is late and Northfield charges $75.00."};
     } else {
-      body = (o.rcv ? `<div class="banner"><div class="bt">Received at DC 2 · matches the ship notice</div><p>Northfield's receiving advice: 10 of 10 cases, none short. No charge.</p></div>` : "") + body + confirmBlock(id, "Kinross", "its warehouse system")
+      body = (o.rcv ? `<div class="banner"><div class="bt">Received at DC 2 · matches the ship notice</div><p>Northfield's receiving advice: 10 of 10 cases, none short. No charge.</p></div>` : "") + body + confirmBlock(id, "Ashby's 3PL warehouse", "its warehouse system")
         + (o.rcv ? "" : `<div class="p13box"><div class="th"><span class="tt">Ship notice delivered to Northfield</span></div><p class="vals">Sent 18:20, 40 minutes before the window closed · technically acknowledged · closes on Northfield's receiving advice</p></div>`);
       if (!o.rcv) action = {says:"Northfield's receiving advice for DC 2 reaches Trading Grid.", buttons:[{id:"next:" + id, label:"Next: DC 2's receiving advice", primary:false}], nod:"The order stays open until DC 2 receives it."};
     }
-    body += E.details("d:" + id, ruleList(["early","agree","asn","send"]) + who(o.sent ? sentWho : [["Found by","Rule · Ashby rule"],["Fixed by","Kinross, in its warehouse system"]]));
+    body += E.details("d:" + id, ruleList(["early","agree","asn","send"]) + who(o.sent ? sentWho : [["Found by","Rule · Ashby rule"],["Fixed by","Ashby's 3PL warehouse, in its warehouse system"]]));
   }
   return {title:"PO " + o.n, chip:chip(id), meta:o.meta, body, action};
 }
@@ -870,22 +870,22 @@ function act(aid){
   const [kind, id] = aid.split(":"); const o = O[id];
   if (kind === "undo") { if (!o.fixed || o.arrived) return null; o.fixed = false; H(S.clock, `Confirmation withdrawn · PO ${o.n}`, "Priya Raman", "", scnOf(id)); E.say(`Confirmation withdrawn on PO ${o.n}`); return "x"; }
   if (kind === "fix") { if (o.fixed) return null; o.fixed = true;
-    H(S.clock, id === "NR-46226" ? `Fix confirmed · Ashby billing created the invoice for PO ${o.n} in Supplier ERP` : id === "NR-46302" ? `Fix confirmed · Kinross loading PO ${o.n} for the 18:00 departure` : `Fix confirmed · Kinross fixed the shipping advice for PO ${o.n}`, `Rule · Priya Raman · ${id === "NR-46226" ? "Ashby billing" : "Kinross"}`, "", scnOf(id));
+    H(S.clock, id === "NR-46226" ? `Fix confirmed · Ashby billing created the invoice for PO ${o.n} in Supplier ERP` : id === "NR-46302" ? `Fix confirmed · 3PL warehouse loading PO ${o.n} for the 18:00 departure` : `Fix confirmed · Ashby's 3PL warehouse fixed the shipping advice for PO ${o.n}`, `Rule · Priya Raman · ${id === "NR-46226" ? "Ashby billing" : "Ashby's 3PL warehouse"}`, "", scnOf(id));
     E.say(`Fix confirmed on PO ${o.n}`); return "x"; }
   if (kind === "next" && id === "NR-46302") {
     if (o.sent && !o.rcv) return E.wait(900).then(() => { setClock(D(2,9,0)); o.rcv = true; H(D(2,9,0), "Receiving advice · PO 46302 · 10 of 10 at DC 2, matches the ship notice", "Northfield", "861-46302", "s302");
       E.event("DC 2's receiving advice arrived: 10 of 10 cases, matching the ship notice.", true); E.say("Receiving advice arrived on PO 46302"); return "banner"; });
     if (!o.fixed || o.arrived) return null;
     return E.wait(900).then(() => { setClock(D(1,18,6)); o.arrived = true;
-      H(D(1,17,33), "Kinross load scan 10 of 10 · PO 46302", "Kinross Logistics", "KIN-46302", "s302"); H(D(1,18,0), "Departed Kinross Logistics, Joliet · PO 46302", "Kinross Logistics", "KIN-46302", "s302"); H(D(1,18,6), "Kinross shipping advice · 10 of 10 shipped", "Kinross Logistics", "945-46302", "s302");
-      E.event("Kinross's scans and shipping advice arrived: 10 of 10 left at 18:00; the ship notice is drafted from the load scan.", true); E.say("Record arrived on PO 46302"); return "x"; }); }
+      H(D(1,17,33), "3PL load scan 10 of 10 · PO 46302", "Ashby's 3PL warehouse", "KIN-46302", "s302"); H(D(1,18,0), "Departed Joliet warehouse · PO 46302", "Ashby's 3PL warehouse", "KIN-46302", "s302"); H(D(1,18,6), "3PL shipping advice · 10 of 10 shipped", "Ashby's 3PL warehouse", "945-46302", "s302");
+      E.event("The 3PL warehouse’s scans and shipping advice arrived: 10 of 10 left at 18:00; the ship notice is drafted from the load scan.", true); E.say("Record arrived on PO 46302"); return "x"; }); }
   if (kind === "next") { if (!o.fixed || o.arrived) return null;
     return E.wait(900).then(() => {
       if (id === "NR-46226") { setClock(D(0,9,45)); o.arrived = true; H(D(0,9,45), "Invoice record from Supplier ERP · PO 46226 · $494.40", "Supplier ERP", "ERPINV-46226"); E.event("Ashby billing's invoice record arrived from the Supplier ERP; the invoice is drafted.", true); }
       else { setClock(D(0,11,40)); o.arrived = true;
-        H(D(0,10,32), "Fulfilment posted · PO 46220 · 57 cartons", "Supplier ERP", "ERPF-46220"); H(D(0,11,0), "Kinross load scan 57 of 57 · departed 11:00", "Kinross Logistics", "KIN-46220"); H(D(0,11,40), "Kinross shipping advice · 57 of 57 shipped", "Kinross Logistics", "945-46220");
+        H(D(0,10,32), "Fulfilment posted · PO 46220 · 57 cartons", "Supplier ERP", "ERPF-46220"); H(D(0,11,0), "3PL load scan 57 of 57 · departed 11:00", "Ashby's 3PL warehouse", "KIN-46220"); H(D(0,11,40), "3PL shipping advice · 57 of 57 shipped", "Ashby's 3PL warehouse", "945-46220");
         if (O["NR-46215"].sent && !S.rcv215) { S.rcv215 = true; H(D(0,11,30), "Receiving advice · PO 46215 · 6 of 6 at DC 2, matches the ship notice", "Northfield", "861-46215"); }
-        E.event("Kinross's scans and shipping advice arrived: 57 of 57 left at 11:00; the ship notice is drafted.", true); }
+        E.event("The 3PL warehouse’s scans and shipping advice arrived: 57 of 57 left at 11:00; the ship notice is drafted.", true); }
       E.say(`Record arrived on PO ${o.n}`); return "x"; }); }
   if (kind === "send") { if (o.sent) return null;
     return E.wait(600).then(() => {
@@ -905,7 +905,7 @@ S.sel = {ashby:"NR-46210"};
 E.page = {
   head:() => { if (CUR === "s302") { const o = O["NR-46302"], st = o.sent ? 0 : o.charge;
       return {title:o.sent ? (o.rcv ? "PO 46302's ship notice left with the trailer and DC 2 received all 10 cartons" : "PO 46302's ship notice reached Northfield inside the hour after departure") : `PO 46302's ship notice is held: the Supplier ERP posted fulfilment before the trailer left · ${money(st)} at stake`,
-        event:"At 16:00 the rules read PO 46302: fulfilment posted at 14:10, no Kinross load or departure scan.", goal:"The ship notice leaves only when the trailer has.",
+        event:"At 16:00 the rules read PO 46302: fulfilment posted at 14:10, no Ashby's 3PL warehouse load or departure scan.", goal:"The ship notice leaves only when the trailer has.",
         figs:[]}; }
     const st = atStake(), m = missing();
     return {title:m ? `${m} Northfield ${m === 1 ? "order is" : "orders are"} missing a required document · ${money(st)} in charges at stake` : `Every required document reached Northfield; ${money(st)} stands on the late ship notice`,
@@ -918,7 +918,7 @@ E.page = {
     {label:"Thursday 16:00 · fulfilment posted before departure", count:"", rows:[{id:"NR-46302", title:"PO 46302", text:"NR-46302 Ship notice held", chip:chip("NR-46302"), line:rowLine("NR-46302"), sub:rowSub("NR-46302")}]}],
   record:rec,
   rules:id => (id === "NR-46302" ? ["early","agree","asn","send"] : id === "NR-46210" ? ["ack","send","flag2"] : id === "NR-46215" ? ["asn","late","send"] : id === "NR-46226" ? ["inv","send"] : id === "NR-46220" ? ["kx24","kx48","agree","asn","flag2"] : ["tech"]).map(k => ({text:R[k].text, src:R[k].src, found:id === "NR-46231" ? "Technical acknowledgment only" : id === "NR-46302" && !O[id].sent ? (O[id].arrived ? `${money(O[id].charge)} at stake` : "Fulfilment posted 14:10, no departure scan") : O[id].sent ? `Sent${id === "NR-46215" ? ", Late" : ""}` : `${money(O[id].charge)} at stake`})),
-  questions:() => ["Why is PO 46215 late?", "What is Kinross missing on PO 46220?"],
+  questions:() => ["Why is PO 46215 late?", "What is Ashby's 3PL warehouse missing on PO 46220?"],
   act
 };
 /* Aviator send cards: a card pressed on the hosted copy records the same send as the page's own button */

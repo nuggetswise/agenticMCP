@@ -333,6 +333,7 @@ body{overflow:hidden}
 .emph{animation:emph 900ms var(--ui-ease) 1}
 @keyframes emph{from{background:var(--action-soft)}to{background:transparent}}
 .done{margin-top:var(--space-2);color:var(--text-muted);font-size:var(--ui-fs-small)}
+.nextch{display:inline-block;margin-top:var(--space-2);font-weight:var(--ui-fw-semibold);color:var(--action-text)}
 .bnr{margin-bottom:var(--space-3);padding:var(--space-3) var(--space-4);border:1px solid var(--border-default);border-left:3px solid var(--color-primary);border-radius:var(--radius-lg)}
 .bnr .bt{font-weight:var(--ui-fw-semibold);color:var(--text-heading)}
 .bnr p{margin:var(--space-1) 0 0}
@@ -573,7 +574,7 @@ const T3 = [
   {route:"Pipe17", tag:"Pipe17 · API", test:"Inventory", at:T(1,10,40), fr:"Ashby's 3PL warehouse", to:"Pipe17", by:"Pipe17 · API"},
   {route:"Pipe17", tag:"Pipe17 · API", test:"Cancellation before pick", at:T(1,11,0), fr:"Pipe17", to:"Ashby's 3PL warehouse", by:"Pipe17 · API"},
   {route:"Trading Grid", tag:"Warehouse shipping order · EDI 940", test:"Warehouse shipping order", at:T(1,11,20), fr:"Ashby Supplier", to:"Ashby's 3PL warehouse", by:"Ashby · EDI 940"},
-  {route:"Trading Grid", tag:"Warehouse shipping advice · EDI 945", test:"Warehouse shipping advice with an SSCC per carton", at:T(1,11,40), fr:"Ashby's 3PL warehouse", to:"Ashby Supplier", by:"Ashby's 3PL warehouse · EDI 945"}];
+  {route:"Trading Grid", tag:"Warehouse shipping advice · EDI 945", test:"Warehouse shipping advice with an SSCC per carton", at:T(1,11,40), fr:"Ashby's 3PL warehouse", to:"Ashby Supplier", by:"Ashby's 3PL warehouse · EDI 945"}].filter(t => t.route !== "Pipe17");
 const TN = [
   {tag:"Purchase order · EDI 850", test:"Purchase order to a test sales order in the Supplier ERP", at:T(1,13,0), fr:"Northfield Retailer", to:"Ashby Supplier", by:"Northfield · EDI 850"},
   {tag:"Order acknowledgment · EDI 855", test:"Order acknowledgment inside 24 hours", at:T(1,13,20), fr:"Ashby Supplier", to:"Northfield Retailer", by:"Ashby · EDI 855"},
@@ -670,7 +671,7 @@ function rows(){
   if (!NF() || F.st >= 6) {
     r.push({k:"setup", n:"Setup", v:F.st >= 2 ? "12 of 12 values" : "5 reusable · 1 different · 3 missing · 3 not applicable", tag:"Drop-ship approval", chip:F.st >= 2 ? ["Confirmed","brand"] : ["3 missing","amber"]});
     r.push({k:"attr", n:"Catalogue", v:F.st >= 3 ? "2 of 2 items compliant" : F.cat === 1 ? "1 of 2 items fails" : "Not uploaded", tag:"Catalogue upload · Item records", chip:F.st >= 3 ? ["Compliant","brand"] : F.cat === 1 ? ["GTIN fails","red"] : null});
-    r.push({k:"t3", n:"3PL tests", v:F.st >= 4 ? "6 of 6 passed · 2 routes" : "6 tests on 2 routes", tag:"Trade testing", chip:F.st >= 4 ? ["Passed","brand"] : null});
+    r.push({k:"t3", n:"3PL tests", v:F.st >= 4 ? "2 of 2 passed" : "2 test documents", tag:"Trade testing", chip:F.st >= 4 ? ["Passed","brand"] : null});
     r.push({k:"tn", n:"Northfield tests", v:F.st >= 5 ? "5 of 5 passed" : "5 test documents", tag:"Trade testing", chip:F.st >= 5 ? ["Passed","brand"] : null});
   }
   r.push({k:"sub", n:"Submission", v:F.st >= 6 ? "Submitted by Priya Raman" : "Not submitted", tag:"Trading Grid", chip:F.st >= 6 ? ["Submitted","brand"] : null});
@@ -704,7 +705,7 @@ function setupTable(all){
     return `<tr><td>${esc(s.f)}</td><td>${wv}</td><td>${s.c === "Reusable" && s.mono ? `<span class="mono">${esc(s.w)}</span>` : dv}</td><td><span class="chip ${conf && s.c === "Missing" ? "brand" : CLS[s.c]}">${esc(s.c === "Missing" ? (conf ? "Entered" : "Missing for Wholesale") : s.c)}</span></td></tr>`; }).join("")}</tbody></table></div>${more}`;
 }
 function testTable(list, done, routes){
-  if (routes) return [["Pipe17 route",0,4],["Trading Grid route",4,6]].map(g => `<p class="lab" style="margin:var(--space-3) 0 0">${g[0]}</p>` + oneTable(list, done, g[1], g[2])).join("");
+  if (routes) return `<p class="lab" style="margin:var(--space-3) 0 0">Trading Grid route</p>` + oneTable(list, done, 0, list.length);
   return oneTable(list, done, 0, list.length);
 }
 function oneTable(list, done, a, z){
@@ -725,7 +726,7 @@ function catTable(done){
 function summary(){
   return wr(`<b>Setup</b> · 12 of 12 values`, tag("Drop-ship approval", "whl"))
     + wr(`<b>Catalogue</b> · 2 of 2 items compliant`, tag("Catalogue upload · Item records", "attr"))
-    + wr(`<b>3PL tests</b> · 6 of 6 passed on 2 routes`, `<button class="tag" type="button" data-area="t3">Trade testing</button>`)
+    + wr(`<b>3PL tests</b> · 2 of 2 passed`, `<button class="tag" type="button" data-area="t3">Trade testing</button>`)
     + wr(`<b>Northfield tests</b> · 5 of 5 passed`, `<button class="tag" type="button" data-area="tn">Trade testing</button>`);
 }
 function facts(){
@@ -736,7 +737,7 @@ function facts(){
   if (F.st === 1) return wr(`<b>Drop-ship approval</b> · 12 setup values classified for Wholesale`, tag("Drop-ship approval", "whl"));
   if (F.st === 2) return wr(`<b>Setup</b> · 12 of 12 values confirmed by Priya Raman`, tag("Drop-ship approval", "whl")) + wr(`<b>Catalogue</b> · ${F.cat === 1 ? "file uploaded by Priya Raman · 2 items" : "not uploaded"}`, tag("Catalogue upload · Item records"));
   if (F.st === 3) return wr(`<b>Catalogue</b> · 2 of 2 items compliant`, tag("Catalogue upload · Item records", "attr")) + wr(`<b>Fulfilment origin</b> · Ashby's 3PL warehouse`, tag("Drop-ship approval", "whl"));
-  if (F.st === 4) return wr(`<b>3PL tests</b> · 6 of 6 passed on 2 routes`, `<button class="tag" type="button" data-area="t3">Trade testing</button>`);
+  if (F.st === 4) return wr(`<b>3PL tests</b> · 2 of 2 passed`, `<button class="tag" type="button" data-area="t3">Trade testing</button>`);
   return summary();
 }
 function card(){
@@ -754,7 +755,7 @@ function card(){
   if (F.st === 2) return `<div class="act"><div class="th"><span class="tt">Upload Ashby's Wholesale catalogue</span><span class="chip">Not uploaded</span></div>${catTable(false)}${F.work && F.work.k === "attr" ? working("Checking the uploaded items against Northfield's catalogue rules") : ""}
     ${detBtn("d2", ruleList(["GS1-1","GS1-2","NF-4.14"]) + who("Rule · Priya Raman · Item records"))}</div>`;
   if (F.st === 3) return `<div class="act"><div class="th"><span class="tt">Run 3PL tests · Trade testing</span><span class="chip">Not run</span></div>${testTable(T3, false, true)}${F.work && F.work.k === "t3" ? working("Testing with Ashby's 3PL warehouse") : ""}
-    ${detBtn("d3", `<p>Pipe17 routes Wholesale orders to Ashby's 3PL warehouse by API; Trading Grid carries the warehouse shipping order and advice by EDI. <span class="k">· Trade testing</span></p>` + ruleList(["NF-4.1","NF-4.3"]) + who("Rule · Priya Raman · Trading Grid and Pipe17"))}</div>`;
+    ${detBtn("d3", `<p>Trading Grid carries the warehouse shipping order and advice by EDI. <span class="k">· Trade testing</span></p>` + ruleList(["NF-4.1","NF-4.3"]) + who("Rule · Priya Raman · Trading Grid"))}</div>`;
   if (F.st === 4) return `<div class="act"><div class="th"><span class="tt">Run Northfield tests · Trade testing</span><span class="chip">Not run</span></div>${testTable(TN, false, false)}${F.work && F.work.k === "tn" ? working("Testing with Northfield") : ""}
     ${detBtn("d4", ruleList(["NF-1.4","NF-4.3","NF-4.10"]) + who("Rule · Priya Raman · Trading Grid"))}</div>`;
   if (F.st === 5) return `<div class="act"><div class="th"><span class="tt">Submit Wholesale for approval</span><span class="chip live">Ready to submit</span></div>
@@ -773,7 +774,7 @@ function card(){
 }
 function banner(){
   if (F.st !== 8) return "";
-  return `<div class="bnr enter"><div class="bt">Wholesale activated by Jordan Ellis</div><p>Approved and activated in Trading Grid on the setup Ashby submitted.</p><p>Drop-ship stays live, unchanged. Remaining: Ashby's first Wholesale order.</p></div>`;
+  return `<div class="bnr enter"><div class="bt">Wholesale activated by Jordan Ellis</div><p>Approved and activated in Trading Grid on the setup Ashby submitted.</p><p>Drop-ship stays live, unchanged. Remaining: Ashby's first Wholesale order.</p><a class="nextch" href="https://tg-retail-demo-mcp.onrender.com/p/p22">Next: See the relationship</a></div>`;
 }
 function chipHead(){
   if (NF() && F.st < 6) return ["Not submitted",""];
@@ -794,7 +795,7 @@ function actionBar(){
   if (F.st === 1) return bar("bSet", "Confirm setup", "Saves the 12 setup values to Ashby's Wholesale draft. Nothing goes to Northfield until you submit.", "Without confirmation, the draft stays at 3 missing values.");
   if (F.st === 2 && F.cat === 1) return bar("bFix", "Save and check", "Saves the GTIN to Ashby's Wholesale catalogue in Item records and checks every item again.", "Without a fix, the napkin cannot be submitted for Wholesale.");
   if (F.st === 2) return bar("bAttr", "Upload file", "Uploads Ashby's items to its Wholesale catalogue for Northfield in Item records and checks each against Northfield's catalogue rules.", "Without the catalogue, the setup cannot be submitted.");
-  if (F.st === 3) return bar("bT3", "Run 3PL tests", "Sends a test warehouse shipping order (EDI 940) to Ashby's 3PL warehouse, which answers by EDI 945. Pipe17 runs 4 tests by API.", "Without the tests, the setup cannot be submitted.");
+  if (F.st === 3) return bar("bT3", "Run 3PL tests", "Sends a test warehouse shipping order (EDI 940) to Ashby's 3PL warehouse, which answers by EDI 945.", "Without the tests, the setup cannot be submitted.");
   if (F.st === 4) return bar("bTN", "Run Northfield tests", "Receives a test purchase order (EDI 850) from Northfield, which becomes a test sales order in the Supplier ERP, and sends 4 test responses (EDI 855, 856, 846, 810).", "Without the tests, the setup cannot be submitted.");
   if (F.st === 5) return bar("bSub", "Submit for approval", "Sends Ashby's Wholesale setup, catalogue and test results to Jordan Ellis at Northfield.", "Without a submission, Northfield cannot approve Wholesale.");
   if (F.st === 6) return note("Northfield approves and activates Wholesale in Trading Grid.");
@@ -896,7 +897,7 @@ const run3 = () => run(async () => {
   await tests(T3, "t3");
   T3.forEach(t => H(t.at, "3PL test passed · " + t.test, t.by));
   F.st = 4; fresh("t3");
-  say("3PL tests passed: 6 of 6.");
+  say("3PL tests passed: 2 of 2.");
 });
 const runN = () => run(async () => {
   F.work = {k:"tn", n:0}; renderDet(); await wait(300);

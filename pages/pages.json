@@ -14,7 +14,8 @@
     "ashby",
     "northfield"
    ],
-   "token": "p9-g0NeF0VsCC6O"
+   "token": "p9-g0NeF0VsCC6O",
+   "as_of": "2026-10-28T14:00:00.000Z"
   },
   "p13": {
    "calendar": "P13",
@@ -52,7 +53,8 @@
     "ashby",
     "northfield"
    ],
-   "token": "p7-lu7bQPzATKd4"
+   "token": "p7-lu7bQPzATKd4",
+   "as_of": "2026-12-28T14:00:00.000Z"
   },
   "p8": {
    "calendar": "P8",
@@ -85,7 +87,8 @@
     "ashby",
     "northfield"
    ],
-   "token": "p22-ZiA6hfYYIFsk"
+   "token": "p22-ZiA6hfYYIFsk",
+   "as_of": "2026-10-26T12:07:00.000Z"
   },
   "p23": {
    "calendar": "P23",
@@ -136,7 +139,8 @@
    "sides": [
     "ashby"
    ],
-   "token": "p27-kodZbnmQdYj4"
+   "token": "p27-kodZbnmQdYj4",
+   "as_of": "2026-11-25T14:00:00.000Z"
   },
   "p2": {
    "calendar": "P2",

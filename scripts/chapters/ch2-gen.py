@@ -1,0 +1,98 @@
+import sqlite3, json, datetime as dt
+c=sqlite3.connect('' + __import__('os').environ.get('TG_DB','build/tg.db') + ''); c.row_factory=sqlite3.Row
+q=lambda s,*a:[dict(r) for r in c.execute(s,a)]
+T='2026-10-26T12:07:00.000Z'            # Monday 26 October 08:07 ET, the store report's moment
+PER={'q':('2026-09-27T04:00:00.000Z',T),'closed':('2026-03-29T04:00:00.000Z','2026-06-28T04:00:00.000Z'),'all':('2026-01-01T00:00:00.000Z',T)}
+names={r['id']:r['name'] for r in q("select id,name from parties")}
+orders=q("select * from orders where received_at<=? and retailer_id='NORTHFIELD' and stream!='marketplace'",T)
+po_set={o['po'] for o in orders}
+def first(sql,*a):
+    r=q(sql,*a); return r[0] if r else None
+lines={}; 
+for l in q("select po,line,sku,qty_ordered,price from order_lines"): lines.setdefault(l['po'],[]).append(l)
+ack={r['po']:r for r in q("select o.po, sum(min(coalesce(l.qty_accepted,l.qty_ordered),l.qty_ordered)*l.price) acc, sum(l.qty_ordered*l.price) ord from order_lines l join orders o on o.po=l.po group by o.po")}
+docs={}
+for d in q("select doc_type, po, sent_at from documents where sent_at<=? and doc_type in ('855','856','861','810','820') and po is not null",T):
+    docs.setdefault(d['po'],{}).setdefault(d['doc_type'],d['sent_at'])
+ship={}
+for s in q("select po, min(shipped_at) sh, min(sent_at) st from shipments where sent_at<=? group by po",T): ship[s['po']]=s
+rcv={}
+for r in q("select po, min(received_at) at, sum(qty) qty, sum(short) short from receipts where received_at<=? group by po",T): rcv[r['po']]=r
+inv={}
+for i in q("select po, invoice, sent_at, total, terms_days from invoices where sent_at<=? and replaces is null",T): inv.setdefault(i['po'],i)
+paid={}
+for p in q("select po, sum(paid) paid, sum(invoice_amount) amt, min(paid_at) at from remittance_items where paid_at<=? group by po",T): paid[p['po']]=p
+def stage(po):
+    if po in paid: return 'Paid'
+    if po in inv: return 'Invoiced'
+    if po in rcv: return 'Received'
+    if po in ship: return 'Shipped'
+    if po in ack and po in docs and '855' in docs[po]: return 'Acknowledged'
+    return 'Ordered'
+STG=['Ordered','Acknowledged','Shipped','Received','Invoiced']
+open_=[]
+for o in orders:
+    s=stage(o['po'])
+    if s!='Paid': open_.append({**o,'stage':s})
+def money(x): return round(x or 0,2)
+stages=[{'s':s,'n':sum(1 for o in open_ if o['stage']==s),'v':money(sum(o['order_value'] for o in open_ if o['stage']==s))} for s in STG]
+unfilled=money(sum(ack[o['po']]['ord']-ack[o['po']]['acc'] for o in open_ if o['stage']=='Acknowledged' and o['po'] in ack))
+tday=dt.datetime(2026,10,26); wk_end=tday+dt.timedelta(days=6-((tday.weekday()+1)%7))
+due=[]
+for o in open_:
+    if o['stage']=='Invoiced':
+        i=inv[o['po']]; d=dt.datetime.fromisoformat(i['sent_at'][:10])+dt.timedelta(days=i['terms_days'] or 30)
+        if tday<=d<=wk_end: due.append({'po':o['po'],'sup':names[o['supplier_id']],'v':money(i['total']),'due':d.strftime('%a')})
+intransit=[o for o in open_ if o['stage']=='Shipped']
+# on time in full, per supplier, over a period (receipts in period)
+def otif(lo,hi,sup=None):
+    rows=q("select o.po,o.supplier_id,o.requested_delivery req,min(r.received_at) at,sum(r.qty) rq,sum(r.short) sh from orders o join receipts r on r.po=o.po where r.received_at>? and r.received_at<=? and o.stream!='marketplace' group by o.po",lo,hi)
+    out={}
+    for r in rows:
+        if sup and r['supplier_id']!=sup: continue
+        ordq=sum(l['qty_ordered'] for l in lines.get(r['po'],[]))
+        ontime=r['at'][:10]<=(r['req'] or '9999'); full=(r['rq'] or 0)>=ordq
+        x=out.setdefault(r['supplier_id'],[0,0,0,0]); x[0]+=1; x[1]+= (ontime and full); x[2]+=ordq; x[3]+=min(r['rq'] or 0,ordq)
+    return out
+TARGET=95.0
+def svc(per):
+    lo,hi=PER[per]; o=otif(lo,hi); tot=[sum(v[i] for v in o.values()) for i in range(4)]
+    sup=[{'id':k,'n':names[k],'orders':v[0],'otif':round(100*v[1]/v[0],1) if v[0] else None,'fill':round(100*v[3]/v[2],1) if v[2] else None} for k,v in o.items()]
+    return {'otif':round(100*tot[1]/tot[0],1) if tot[0] else None,'orders':tot[0],'sup':sup}
+openv={}
+for o in open_: openv.setdefault(o['supplier_id'],[0,0]); openv[o['supplier_id']][0]+=1; openv[o['supplier_id']][1]+=o['order_value']
+S={'per':{k:svc(k) for k in PER}}
+suppliers=sorted([{'id':k,'n':names[k],'open':v[0],'v':money(v[1])} for k,v in openv.items()],key=lambda x:-x['v'])
+coming={}
+for o in intransit: coming.setdefault(o['requested_delivery'],[0,0]); coming[o['requested_delivery']][0]+=1; coming[o['requested_delivery']][1]+=o['order_value']
+NF={'open_n':len(open_),'open_v':money(sum(o['order_value'] for o in open_)),'transit_n':len(intransit),'transit_v':money(sum(o['order_value'] for o in intransit)),
+ 'stages':stages,'unfilled':unfilled,'due':sorted(due,key=lambda x:-x['v']),'suppliers':suppliers,'coming':sorted([[k,v[0],money(v[1])] for k,v in coming.items()]),'target':TARGET,'svc':S['per']}
+# Ashby
+def ashby(per):
+    lo,hi=PER[per]
+    ol=q("select o.po, sum(l.qty_ordered) ordq from orders o join order_lines l on l.po=o.po where o.supplier_id='ASHBY' and o.stream!='marketplace' and o.received_at>? and o.received_at<=? group by o.po",lo,hi)
+    sh={r['po']:r['q'] for r in q("select sl.po, sum(sl.qty) q from shipment_lines sl join shipments s on s.shipment_id=sl.shipment_id where s.sent_at<=? group by sl.po",hi)}
+    shipped=[o for o in ol if o['po'] in sh]; oq=sum(o['ordq'] for o in shipped); sq=sum(min(sh[o['po']],o['ordq']) for o in shipped)
+    short=sum(1 for o in shipped if sh[o['po']]<o['ordq'])
+    ot=otif(lo,hi,'ASHBY').get('ASHBY',[0,0,0,0])
+    ded=q("select a.amount, a.reason, a.reference, a.paid_at from adjustments a where a.payee_id='ASHBY' and a.paid_at>? and a.paid_at<=? and a.amount<0",lo,hi)
+    ps=q("select invoice, po, paid, invoice_amount, paid_at from remittance_items where payee_id='ASHBY' and paid_at>? and paid_at<=? and paid<invoice_amount-0.005",lo,hi)
+    held=q("select d.reference, e.* from errors e join documents d on d.doc_id=e.doc_id where d.doc_type='810' and d.sender_id='ASHBY' and e.at>? and e.at<=?",lo,hi) if 0 else []
+    return {'fill':round(100*sq/oq,1) if oq else None,'cases_o':oq,'cases_s':sq,'short_orders':short,'otif':round(100*ot[1]/ot[0],1) if ot[0] else None,'otif_n':ot[0],
+            'ded':money(-sum(d['amount'] for d in ded)),'ded_n':len(ded),'paid_short':money(sum(p['invoice_amount']-p['paid'] for p in ps)),'paid_short_n':len(ps)}
+A={k:ashby(k) for k in PER}
+# Ashby incoming cash by due date (unpaid invoices)
+cash={}
+for i in q("select i.invoice,i.po,i.sent_at,i.total,i.terms_days from invoices i join orders o on o.po=i.po where o.supplier_id='ASHBY' and i.sent_at<=? and i.replaces is null",T):
+    if i['po'] in paid: continue
+    d=(dt.datetime.fromisoformat(i['sent_at'][:10])+dt.timedelta(days=i['terms_days'] or 30)).strftime('%Y-%m-%d')
+    cash.setdefault(d,[0,0]); cash[d][0]+=1; cash[d][1]+=i['total']
+ASH={'per':A,'cash':sorted([[k,v[0],money(v[1])] for k,v in cash.items()])}
+# availability from the latest store report (852) at T
+lat=first("select max(period_end) p from store_activity where sent_at<=?",T)['p']
+emp=q("select store, sku, sold, on_hand from store_activity where period_end=? and on_hand=0",lat)
+items={r['sku']:r['description'] for r in q("select sku,description from items")}
+AV={'week_end':lat,'stores':first("select count(distinct store) n from store_activity where period_end=?",lat)['n'],'empty':[{'store':e['store'],'item':items[e['sku']],'sku':e['sku']} for e in emp]}
+out={'T':T,'NF':NF,'ASH':ASH,'AV':AV}
+json.dump(out,open(__import__('os').environ.get('OUT','ch2-data.json'),'w'))
+print(json.dumps({'open':[NF['open_n'],NF['open_v']],'transit':[NF['transit_n'],NF['transit_v']],'stages':stages,'unfilled':unfilled,'due':len(due),'svc_q':S['per']['q']['otif'],'svc_closed':S['per']['closed']['otif'],'nsup':len(suppliers),'watch':[s for s in S['per']['q']['sup'] if s['otif'] is not None and s['otif']<TARGET][:5],'A':A,'AV':AV},indent=0)[:3000])

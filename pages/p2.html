@@ -602,7 +602,7 @@ const RULES = [
 const F = {st:0, side:"ashby", clock:T(0,9,0), busy:false, work:null, hist:[], vals:{}, cur:"inv", fresh:{}, emph:null};
 SETUP.forEach((s, i) => { if (s.edit) F.vals[i] = s.d; });
 const H = (t, text, by, doc) => F.hist.push({t, text, by, doc});
-H(T(0,9,0), "Wholesale invitation · draft from the Drop-ship approval", "Northfield · API", "inv");
+H(T(0,9,0), "Wholesale invitation · draft from the Drop-ship approval", "Rule · Jordan Ellis · Trading Grid", "inv");
 H(T(0,9,0), "Drop-ship values classified for Wholesale · 5 reusable, 1 different, 3 missing, 3 not applicable", "Rule · Trading Grid", "whl");
 
 /* ---------- shell ---------- */

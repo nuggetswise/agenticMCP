@@ -19,7 +19,7 @@ const SRC = {
   partners:"Partner master data",
   stores:"Northfield's store activity reports · EDI 852",
   intel:"Trading Grid · Intelligence"};
-const src = (k, extra) => `<div class="fr"><div class="v">Source</div><div class="tags">${[].concat(k).map(x => E.tag(SRC[x])).join("")}</div></div>${extra ? `<p style="margin:var(--space-2) 0 0">${extra}</p>` : ""}`;
+const src = (k, extra) => `<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3)"><span class="lab" style="margin:0">Source</span>${[].concat(k).map(x => E.tag(SRC[x])).join("")}</div>${extra ? `<p style="margin:var(--space-2) 0 0">${extra}</p>` : ""}`;
 
 const SIDES = [{id:"northfield", person:"Jordan Ellis", company:"Northfield Retailer", label:"Trading view", aviator:"northfield"},
   {id:"ashby", person:"Priya Raman", company:"Ashby Supplier", label:"Trading view", aviator:"ashby"}];
@@ -37,7 +37,10 @@ const ranked = () => svc().sup.filter(s => s.otif != null && s.orders >= MIN).so
 const A = () => ASH.per[V.per];
 const dueV = NF.due.reduce((a, x) => a + x.v, 0);
 const cashV = ASH.cash.reduce((a, x) => a + x[2], 0), cashN = ASH.cash.reduce((a, x) => a + x[1], 0);
-const emptyLine = () => { const e = AV.empty; return e.length ? `Store ${e[0].store} is out of ${e.length === 1 ? e[0].item.toLowerCase() : e.length + " Ashby items"}` : "Every store holds stock"; };
+const emptyLine = () => { const e = AV.empty, st = new Set(e.map(x => x.store)).size; return e.length ? `${n0(e.length)} empty shelves in ${n0(st)} stores · Store ${e[0].store} is out of the ${e[0].item.toLowerCase()}` : "Every store holds stock"; };
+const PER_LO = {q:"2026-09-27T04:00:00.000Z", closed:"2026-03-29T04:00:00.000Z", all:"2026-01-01T00:00:00.000Z"}, PER_HI = {closed:"2026-06-28T04:00:00.000Z"};
+const holds = () => ASH.holds.filter(h => h.at > PER_LO[V.per] && (!PER_HI[V.per] || h.at <= PER_HI[V.per]));
+const heldNow = () => ASH.holds.filter(h => h.open);
 
 /* ---------- sections and tiles ---------- */
 const nf = () => S.side === "northfield";
@@ -51,6 +54,7 @@ function sections(){
   : [
     {id:"perf", t:"Fill rate and on time, in full", line:`Fill rate ${pct(A().fill)} · on time, in full ${pct(A().otif)}`},
     {id:"cash", t:"Cash coming in", line:`${M(cashV)} · ${n0(cashN)} invoices unpaid`},
+    {id:"held", t:"Invoices held", line:A().held ? `${M(A().held)} · ${n0(A().held_n)} invoices${heldNow().length ? ` · ${n0(heldNow().length)} still held` : ""}` : "None " + perPhrase()},
     {id:"ded", t:"Deductions taken", line:A().ded ? `${M(A().ded)} · ${n0(A().ded_n)} deductions` : "None " + perPhrase()},
     {id:"short", t:"Paid short", line:A().paid_short ? `${M(A().paid_short)} · ${n0(A().paid_short_n)} invoices` : "None " + perPhrase()},
     {id:"shelf", t:"Store availability", line:emptyLine()}];
@@ -102,6 +106,11 @@ function record(id){
         + E.details("d:perf", src("orders", "Fill rate: cases on Ashby's ship notices against cases ordered. On time, in full: from Northfield's receiving advice."))}; }
   if (k === "cash") return {title:"Cash coming in", chip:[`${n0(cashN)} invoices`, ""], meta:"Unpaid Ashby invoices by due date",
       body:tbl("cash", ["Due", "Invoices", "Amount"], ASH.cash.map(c => `<tr>${td(esc(c[0].slice(5).replace("-", "/")))}${td(n0(c[1]), 1)}${td(M(c[2]), 1)}</tr>`)) + E.details("d:cash", src("orders", "Due date: invoice date plus Northfield's 30-day terms."))};
+  if (k === "held") { const h = holds();
+    return {title:"Invoices held", chip:[heldNow().length ? `${n0(heldNow().length)} still held` : perName(), heldNow().length ? "amber" : ""], meta:"Ashby invoices Northfield rejected or held for a mismatch",
+      body:`<div class="fr"><div class="v"><b>${M(A().held)}</b> · ${n0(A().held_n)} invoices ${perPhrase()}</div><div class="tags">${E.tag("Source · Trading Grid · Intelligence")}</div></div>`
+        + (h.length ? tbl("held", ["Order", "Cause", "Held value", "State"], h.map(x => `<tr>${td("PO " + esc(x.po.slice(3)))}${td(esc(x.cause))}${td(M(x.v), 1)}${td(x.open ? "Held" : "Corrected and resent")}</tr>`)) : "")
+        + E.details("d:held", src(["intel", "orders"], "Built from Northfield's application advice (EDI 824) on each invoice. A rejected invoice is held whole; a held part is the value the advice states. Held until Ashby's corrected invoice arrives."))}; }
   if (k === "ded") return {title:"Deductions taken", chip:[perName(), ""], meta:"Taken by Northfield on its remittances",
       body:`<div class="fr"><div class="v"><b>${M(A().ded)}</b> · ${n0(A().ded_n)} deductions</div><div class="tags">${E.tag("Source · Trading Grid · Intelligence")}</div></div>` + E.details("d:ded", src(["intel"], "Causes, disputes and repayments are worked in Trading Grid · Intelligence."))};
   if (k === "short") return {title:"Paid short", chip:[perName(), ""], meta:"Remittances that paid less than the invoice",

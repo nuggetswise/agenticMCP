@@ -21,7 +21,7 @@ export default function ({ db, ash, nf, ok, eq }) {
   { const at = new Date('2026-11-01T12:00:00Z');
     const a = A.shelfDecision(ash, '114', at).evidence; const n = A.storeSellThroughNF(nf, '114', at);
     eq('step3.p9_both_sides_return_the_rate', [a.sell_through, n.sell_through], [n.sell_through, n.sell_through]);
-    { const s = A.storeShelvesAshby(ash, null, new Date('2026-10-26T12:07:00Z')); eq('step3.p9_all_stores_and_bands_on_the_opening_report', [s.sell_through_all_stores, s.stores_by_band['Above target'], s.stores_by_band['On target'], s.stores_by_band['Below target']], [48.6, 2, 225, 13]); }
+    { const s = A.storeShelvesAshby(ash, null, new Date('2026-10-26T12:07:00Z')); eq('step3.p9_all_stores_and_bands_on_the_opening_report', [s.sell_through_all_stores, s.stores_by_band['Above target'], s.stores_by_band['On target'], s.stores_by_band['Below target']], [48, 10, 194, 36]); } // 1 December: chapter 3's supply and shelf gaps and the new items' ranging
     eq('step3.p9_northfield_read_has_no_ashby_target', /target|band/.test(JSON.stringify(n)), false);
     eq('step3.p9_northfield_read_leaves_out_ashby_stock', [n.ashby_available_stock, n.ashby_recommendation, JSON.stringify(n).includes('980'), JSON.stringify(n).includes('ashby_available"')], ['Not available to Northfield', 'Not available to Northfield', false, false]); }
 

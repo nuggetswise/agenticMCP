@@ -133,7 +133,7 @@ ok('isolation.main_db_holds_others', n("SELECT count(*) n FROM orders WHERE supp
 const a10 = D.attention(ash, D.storyClock(), {});
 eq('p10.attention', a10.items.map((i) => [i.po, i.time_left]), [['NR-46151', '40 minutes left'], ['NR-46142', '5 hours left'], ['NR-46156', '19 hours left'], ['NR-46133', '1 day left']]);
 const h = D.health(ash, 30, D.storyClock());
-eq('p10.health', [h.documents, h.failures, h.top_causes.map((c) => c.failures), h.rejected_by], [3482, 41, [11, 6, 4], { application_advice_824: 31, technical_acknowledgment_997: 10 }]);
+eq('p10.health', [h.documents, h.failures, h.top_causes.map((c) => c.failures), h.rejected_by], [3486, 42, [11, 6, 4], { application_advice_824: 32, technical_acknowledgment_997: 10 }]); // 1 December: the item thread's two rejected and corrected invoices (P10 retired)
 const rj = D.explainRejection(ash, 'ASN-46118').rejections[0];
 eq('p10.rejection', [rj.sent_value, rj.sent_length, rj.allowed.slice(0, 13), rj.rule.id, rj.same_cause_later.map((x) => x.reference)], ['NR-46118-ASHBY-WHSL-REL-02', '26 characters', '22 characters', 'NF-4.10', ['ASN-46124', 'ASN-46129', 'INV-46133']]);
 const dl = D.deliveries(ash, ['NR-46101', 'NR-46102', 'NR-46103', 'NR-46104', 'NR-46105', 'NR-46108']);
@@ -173,7 +173,7 @@ const st = D.lifecycle(ash, 'NR-450118');
   eq('scorecard.groveport_lines', [g.warehouse, g.lines.length, g.lines.reduce((n, l) => n + l.cases, 0), g.lines.every((l) => grv.has(l.po)), SC.failingLines(db, at, null).lines.length], ['Kinross Groveport', 44, 1581, true, 104]);
   // What falls due in the week holding Sunday 8 November 23:59 (8 to 14 November): invoices on open buyer orders, invoice date plus terms.
   const t8 = '2026-11-09T04:59:00.000Z'; const due = db.prepare("SELECT count(*) n, round(sum(i.total), 2) v, count(DISTINCT i.po) o FROM invoices i JOIN orders o ON o.po = i.po WHERE o.stream = 'buyer' AND o.received_at >= '2026-06-28' AND i.sent_at <= ? AND i.po NOT IN (SELECT po FROM remittance_items WHERE paid_at <= ?) AND date(i.sent_at, '-5 hours', '+' || i.terms_days || ' days') BETWEEN '2026-11-08' AND '2026-11-14'").get(t8, t8);
-  const oo = NR.openOrders(db, T(t8)); eq('open_orders.due_this_week', [due.n, due.v, due.o, oo.due_in_period.invoices, oo.due_in_period.value, oo.period_covered.from, oo.period_covered.to, oo.orders, oo.open_orders, oo.open_value, oo.unfilled_at_acknowledgment.orders, oo.unfilled_at_acknowledgment.value], [11, 1061856.5, 11, 11, 1061856.5, '2026-11-08', '2026-11-14', 347, 205, 29003437.9, 13, 199223.2]); }
+  const oo = NR.openOrders(db, T(t8)); eq('open_orders.due_this_week', [due.n, due.v, due.o, oo.due_in_period.invoices, oo.due_in_period.value, oo.period_covered.from, oo.period_covered.to, oo.orders, oo.open_orders, oo.open_value, oo.unfilled_at_acknowledgment.orders, oo.unfilled_at_acknowledgment.value], [10, 1056413.3, 10, 10, 1056413.3, '2026-11-08', '2026-11-14', 347, 205, 29003437.9, 13, 199223.2]); } // 1 December: NR-453002's invoice, rejected and corrected on 28 October, now falls due 27 November
 // 18 November 2026 (P6): at Tuesday 1 December 09:00 five deduction cases are open for Ashby, all five withheld on
 // remittance PMT-990412 that morning; the three one-carton cases opened that morning. No P6 record names an agent.
 { const at = T('2026-12-01T09:00:00-05:00'); const d = D.deductions(db, at); const open = d.cases.filter((c) => { const x = D.deductionCase(db, c.case, at); return x.found && !/Settled|Repaid|Waived|Upheld|Accepted/.test(String(x.state || x.status || '')); });

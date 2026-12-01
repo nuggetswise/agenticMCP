@@ -80,17 +80,31 @@ def ashby(per):
     held=q("select d.reference, e.* from errors e join documents d on d.doc_id=e.doc_id where d.doc_type='810' and d.sender_id='ASHBY' and e.at>? and e.at<=?",lo,hi) if 0 else []
     return {'fill':round(100*sq/oq,1) if oq else None,'cases_o':oq,'cases_s':sq,'short_orders':short,'otif':round(100*ot[1]/ot[0],1) if ot[0] else None,'otif_n':ot[0],
             'ded':money(-sum(d['amount'] for d in ded)),'ded_n':len(ded),'paid_short':money(sum(p['invoice_amount']-p['paid'] for p in ps)),'paid_short_n':len(ps)}
-A={k:ashby(k) for k in PER}
+# Invoices held: Ashby invoices Northfield rejected (application advice, action TR: the whole invoice) or held in part
+# (action TE: the held value it states), by the advice's date. Open at T while no corrected invoice has followed.
+import re as _re
+HOLDS=[]
+for r in q("select a.sent_at at, a.body ab, i.reference inv, i.po, i.body ib from documents a join documents i on i.doc_id=a.answers_doc_id where a.doc_type='824' and i.doc_type='810' and i.sender_id='ASHBY' and a.sent_at<=?",T):
+    ab=json.loads(r['ab']); ib=json.loads(r['ib'])
+    if ab.get('action')=='TE': v=sum(float(x.replace(',','')) for e in ab.get('errors',[]) for x in _re.findall(r'held value \$([\d,.]+)',e.get('allowed') or ''))
+    else: v=ib.get('total') or 0
+    fix=first("select min(sent_at) at from documents where doc_type='810' and sender_id='ASHBY' and sent_at>? and (reference=? or reference=?) and sent_at<=?",r['at'],r['inv'],r['inv']+'C',T)
+    cause=(ab.get('errors') or [{}])[0].get('cause')
+    HOLDS.append({'at':r['at'],'inv':r['inv'],'po':r['po'],'v':money(v),'cause':cause,'open':not (fix and fix['at'])})
+def held(per):
+    lo,hi=PER[per]; h=[x for x in HOLDS if lo<x['at']<=hi]
+    return {'held':money(sum(x['v'] for x in h)),'held_n':len(h)}
+A={k:{**ashby(k),**held(k)} for k in PER}
 # Ashby incoming cash by due date (unpaid invoices)
 cash={}
 for i in q("select i.invoice,i.po,i.sent_at,i.total,i.terms_days from invoices i join orders o on o.po=i.po where o.supplier_id='ASHBY' and i.sent_at<=? and i.replaces is null",T):
     if i['po'] in paid: continue
     d=(dt.datetime.fromisoformat(i['sent_at'][:10])+dt.timedelta(days=i['terms_days'] or 30)).strftime('%Y-%m-%d')
     cash.setdefault(d,[0,0]); cash[d][0]+=1; cash[d][1]+=i['total']
-ASH={'per':A,'cash':sorted([[k,v[0],money(v[1])] for k,v in cash.items()])}
+ASH={'per':A,'holds':sorted(HOLDS,key=lambda x:x['at'],reverse=True),'cash':sorted([[k,v[0],money(v[1])] for k,v in cash.items()])}
 # availability from the latest store report (852) at T
 lat=first("select max(period_end) p from store_activity where sent_at<=?",T)['p']
-emp=q("select store, sku, sold, on_hand from store_activity where period_end=? and on_hand=0",lat)
+emp=sorted(q("select store, sku, sold, on_hand from store_activity where period_end=? and on_hand=0",lat),key=lambda e:(not(e['store']=='114' and e['sku']=='ASH-BWL-4'),int(e['store']),e['sku']))
 items={r['sku']:r['description'] for r in q("select sku,description from items")}
 AV={'week_end':lat,'stores':first("select count(distinct store) n from store_activity where period_end=?",lat)['n'],'empty':[{'store':e['store'],'item':items[e['sku']],'sku':e['sku']} for e in emp]}
 out={'T':T,'NF':NF,'ASH':ASH,'AV':AV}

@@ -56,10 +56,11 @@ const PERSON = { ashby: 'Priya Raman', northfield: 'Jordan Ellis' };
 // Words that ask for a message to someone. "message", "text" and "tell" count only with a person or company after them.
 const WHO = '(?:him|her|them|kinross|lakeline|jordan|priya|ashby|northfield|the (?:buyer|carrier|warehouse|supplier|retailer|desk|order desk|billing desk|driver))';
 const OUTSIDE = new RegExp(`\\b(?:e-?mail|phone|call|ring up|sms|slack|teams|whatsapp|instruct|remind|notify|ping|chase)\\b|\\b(?:message|text|tell|ask)\\s+${WHO}\\b`, 'i');
+// [pattern, owner (the API field), where it is done, role (what an answer calls the owner on screen)]
 const OWNERS = [
-  [/kinross|warehouse|3pl/i, 'Kinross', 'Kinross’s warehouse system'], [/lakeline|carrier|driver|truck/i, 'Lakeline Freight', 'Lakeline’s own systems'],
-  [/billing desk|order desk|supplier erp|netsuite|ashby/i, 'Ashby', 'the Supplier ERP'], [/jordan|northfield|buyer|retailer/i, 'Northfield', 'Northfield’s own systems'],
-  [/priya/i, 'Ashby', 'Ashby’s own systems'],
+  [/kinross|warehouse|3pl/i, 'Kinross', 'the 3PL warehouse’s own system', 'Ashby’s 3PL warehouse'], [/lakeline|carrier|driver|truck/i, 'Lakeline Freight', 'the carrier’s own systems', 'Northfield’s carrier'],
+  [/billing desk|order desk|supplier erp|netsuite|ashby/i, 'Ashby', 'the Supplier ERP', 'Ashby'], [/jordan|northfield|buyer|retailer/i, 'Northfield', 'Northfield’s own systems', 'Northfield'],
+  [/priya/i, 'Ashby', 'Ashby’s own systems', 'Ashby'],
 ];
 // A message to the other company that a Trading Grid document or decision carries. Northfield's application advice
 // carries a plain message per error (TED02, 60 characters, or a note in NTE, 80 characters, as its guide allows); Ashby's
@@ -87,8 +88,8 @@ export function outsideTradingGrid(q, side) {
   const otherSystem = /\b(change|update|edit|fix|correct|cancel|delete|create|post|adjust)\b.*\b(supplier erp|netsuite|erp|wms|warehouse system|(kinross|lakeline|northfield|ashby)(’s|'s)? (own )?(system|systems|erp|wms|portal|inventory|ordering system))\b/i.test(t);
   const thisSidesDoc = /\b(855|856|810|865|824|997|ship notice|invoice|acknowledg|application advice|dispute|chargeback|deduction|rule)\b/i.test(t) && !OUTSIDE.test(t);
   if (!(OUTSIDE.test(t) && asksSend) && !(otherSystem && !thisSidesDoc)) return null;
-  const hit = OWNERS.find(([re]) => re.test(t)); const [, who, where] = hit || [null, side === 'ashby' ? 'the person who owns it' : 'the owner of the record', 'their own system'];
-  return { owner: who, where, asks: /\b(call|phone|ring)\b/i.test(t) ? 'a call' : otherSystem && !OUTSIDE.test(t) ? 'a change in another company’s system' : 'an email, message or instruction' };
+  const hit = OWNERS.find(([re]) => re.test(t)); const [, who, where, role] = hit || [null, side === 'ashby' ? 'the person who owns it' : 'the owner of the record', 'their own system', side === 'ashby' ? 'the person who owns it' : 'the owner of the record'];
+  return { owner: who, role, where, asks: /\b(call|phone|ring)\b/i.test(t) ? 'a call' : otherSystem && !OUTSIDE.test(t) ? 'a change in another company’s system' : 'an email, message or instruction' };
 }
 
 // ---------- Records ----------
@@ -424,7 +425,7 @@ export function checkAnswer(answer, { cards = [], results = [], outside = null, 
     }
     if (!/\bapprove/i.test(text)) fail('approve', 'Say that nothing happens until the person presses Approve on the card.');
   } else if (/\b(?:card (?:is )?ready|the card below|press(?:es)? Approve)\b/i.test(text)) fail('no_card', 'It describes a card, but no card was raised. Call propose_action, or say why there is no card.');
-  if (outside) { if (!text.includes(outside.owner)) fail('owner', `Name the owner: ${outside.owner}, in ${outside.where}.`); if (!/outside Trading Grid/i.test(text)) fail('outside', 'Say plainly that this is done outside Trading Grid.'); }
+  if (outside) { if (!text.replace(/[’‘]/g, "'").includes((outside.role || outside.owner).replace(/[’‘]/g, "'"))) fail('owner', `Name the owner: ${outside.role || outside.owner}, in ${outside.where}.`); if (!/outside Trading Grid/i.test(text)) fail('outside', 'Say plainly that this is done outside Trading Grid.'); }
   if (expect && !cards.some((c) => c.action === expect.action) && !expect.refused) fail('expected', expect.reason);
   // Writing rules shared with the page lint (copy-rules.json): banned words, filler, contrast constructions, one em dash.
   for (const r of answerReasons(text)) fail(r.id, r.text);

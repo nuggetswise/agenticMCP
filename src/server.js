@@ -557,7 +557,8 @@ const PAGES_JSON = new URL('../pages/pages.json', import.meta.url);
 const PAGES = existsSync(PAGES_JSON) ? JSON.parse(readFileSync(PAGES_JSON, 'utf8')).pages : {};
 const BY_PAGE_TOKEN = Object.fromEntries(Object.entries(PAGES).map(([id, p]) => [p.token, { id, ...p }]));
 const SIDE_CID = { ashby: AS, northfield: NF };
-const pageMoment = (page) => { const m = db.prepare('SELECT as_of FROM calendar WHERE id = ?').get(page.calendar); return m ? m.as_of : null; };
+// A page's own `as_of` (pages.json) overrides its calendar row: the five chapters open at their story moments (1 December 2026).
+const pageMoment = (page) => { if (page.as_of) return page.as_of; const m = db.prepare('SELECT as_of FROM calendar WHERE id = ?').get(page.calendar); return m ? m.as_of : null; };
 // The overview page's Aviator (a design to explore, 24 November 2026): before typing, the viewer chooses an area of the
 // story calendar. The area sets Aviator's read tools and its as-of moment, the latest moment of that area's rows; it
 // scopes questions and changes no data. Read-only: no action card on this page; an answer names the prototype to act in.

@@ -20,6 +20,8 @@ One fictional quarter of trade between Ashby Supplier and Northfield Retailer, b
 | `npm run contract` | Diffs built prototype screens against the world. Put screen sources in `contract/screens/<id>.html` or set `SCREENS`. |
 | `npm run smoke` | Starts the server and checks it through an MCP client |
 | `npm run names` | Starts the server, calls every tool on both connections and fails if any result, title, description or instruction names an agent |
+| `npm run copy` | Renders each page in Chromium, clicks through its buttons and tabs, and reports text that breaks `copy-rules.json` (banned words, contrast constructions, em dashes, codes in sentences, spelling, terms, sentence length). Reports only; the build chat fixes the page. `-- --static` skips the browser, `-- --errors` hides warnings. Not part of `build` or `check`. |
+| `npm run copy-test` | Unit checks of the writing rules, no server or model |
 | `npm start` | Runs the server (`MCP_TOKEN`, `PORT`) |
 
 ## Files that must agree

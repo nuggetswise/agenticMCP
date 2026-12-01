@@ -745,7 +745,7 @@ async function pageAviator(page, req, res) {
     const card = keepCard(session, { ...r.card, message: r.card.message || null, ...(offered ? { offered } : {}) }, input, page, sideName); runCards.push(card);
     return { result: 'Card ready', ...(offered ? { refused_line: offered } : {}), card: publicCard(card), approve: `Nothing happens until ${SD.person} presses Approve` }; };
   const facts = [
-    outside && `Fact from the server: this request asks for ${outside.asks}, which is done outside Trading Grid. Trading Grid sends only business documents and records decisions in its own workflows, and changes nothing in another company's system. The owner is ${outside.owner}, in ${outside.where}. Tell ${SD.person} so in your own words, naming ${outside.owner} and ${outside.where}. No card can be raised for it.`,
+    outside && `Fact from the server: this request asks for ${outside.asks}, which is done outside Trading Grid. Trading Grid sends only business documents and records decisions in its own workflows, and changes nothing in another company's system. The owner is ${outside.role}, in ${outside.where}. Tell ${SD.person} so in your own words, naming ${outside.role} and ${outside.where}. No card can be raised for it.`,
     ashby824 && `Fact from the server: Ashby does not send an application advice. Northfield's application advice is answered with a technical acknowledgment and a corrected invoice: call propose_action with answer_application_advice${question.match(/\bAA-[A-Z0-9-]+\b/i) ? ` (advice ${question.match(/\bAA-[A-Z0-9-]+\b/i)[0]})` : ''}.`,
     carried && `Fact from the server: the words to ${SD.other} go into the ${carried.action === 'send_application_advice' ? 'application advice' : 'dispute'} as its message; Trading Grid carries them in that record, so call propose_action with ${carried.action}${carried.args.document ? ` for ${carried.args.document}` : carried.args.case ? ` for ${carried.args.case}` : ''}.`,
   ].filter(Boolean).join(' ');
@@ -765,7 +765,9 @@ async function pageAviator(page, req, res) {
     // The server checks each answer; a mismatch goes back to the model with the reason, at most twice.
     const check = (answer) => Cards.checkAnswer(answer, { cards: runCards, results, outside, question, expect: expect && { ...expect, refused: !!lastRefusal } });
     let out; try { out = await Aviator.ask({ question: q, history, tools, callTool, side: { person: SD.person, company: SD.company, other: SD.other }, clock: fmtET(at), routes, cards: true, check, preread, prereadText: preText }); } catch (e) { console.error(e); out = { ok: false, status: 500 }; }
-    const covers = !asked || periods.some((p) => p && p.from === asked.from && p.to === asked.to);
+    // A period tool that says it does not calculate that period (calculated: false, no period_covered) has answered the question: the page does not carry it. That is not an answer for a different period.
+    const notCalculated = results.some((x) => x && x.calculated === false && !x.period_covered);
+    const covers = !asked || notCalculated || periods.some((p) => p && p.from === asked.from && p.to === asked.to);
     return { out, results, covers, readPeriod: periods.length > 0, pre: preread[0] || null }; };
   const all = Aviator.modelRoutes(); let r = await run(all); let retried = null;
   // An answer for a different period than the question asked is asked again on the secondary model (the primary when

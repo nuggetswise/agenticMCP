@@ -25,7 +25,9 @@
     "pages": "node --no-warnings scripts/pages.mjs",
     "hosted": "node --no-warnings scripts/hosted-test.mjs",
     "aviator-speed": "node --no-warnings scripts/aviator-speed-test.mjs",
-    "aviator-read": "node --no-warnings scripts/aviator-read-test.mjs"
+    "aviator-read": "node --no-warnings scripts/aviator-read-test.mjs",
+    "copy": "node --no-warnings scripts/copy-lint.mjs",
+    "copy-test": "node --no-warnings scripts/copy-test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

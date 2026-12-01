@@ -34,6 +34,17 @@ const text = instruction({ person: 'Priya Raman', company: 'Ashby Supplier', oth
 ok('the instruction asks for no records in the answer', /Do not mention records or their references in your answer unless the question asks which ones/.test(text) && !/then the records|Name the records|with its reference\./.test(text));
 ok('the instruction sets the voice', /the way a colleague who knows these records would explain it in a chat message/.test(text));
 ok('the instruction keeps dates out of answers: timing in relative words, never a date, weekday, clock time or year; Not in the records on this page, never tools', /say it relative to the moment or to another event/.test(text) && /never write a date, a weekday, a clock time or a year/.test(text) && /Not in the records on this page/.test(text) && /never mention tools/.test(text));
+ok('the instruction sets the answer length: answer first, up to four sentences, 25 words a sentence', /lead with the answer/.test(text) && /up to four and about 80 words/.test(text) && /25 words or fewer/.test(text) && !/in a sentence or two/.test(text));
+ok('the instruction asks for dollar signs, figures in a lookup, and supplier not vendor', /dollar sign and cents/.test(text) && /carry the figures that decide it/.test(text) && /say supplier, never vendor/.test(text));
+ok('the instruction carries the writing rules from copy-rules.json', /Never use these words: delve, leverage, robust/.test(text) && /at most one em dash/i.test(text));
 ok('the guarding rules stay', /Answer only from the results of the tools/.test(text) && /never mention a record, a status or an outcome dated after it/.test(text) && /is not business acceptance/.test(text) && /are not available to Ashby Supplier/.test(text));
 
+// An outside-Trading-Grid refusal names the owner by role on screen: Kinross is Ashby's 3PL warehouse, Lakeline is Northfield's carrier.
+{ const Cards = await import('../src/actions.js');
+  const kin = Cards.outsideTradingGrid('tell Kinross to repick', 'northfield'); const lake = Cards.outsideTradingGrid('call Lakeline about the truck', 'northfield');
+  ok('outside: the API owner stays Kinross, the role is the 3PL warehouse', kin?.owner === 'Kinross' && kin.role === 'Ashby’s 3PL warehouse' && !/Kinross/.test(kin.where));
+  ok('outside: Lakeline Freight is Northfield’s carrier on screen', lake?.owner === 'Lakeline Freight' && lake.role === 'Northfield’s carrier' && !/Lakeline/.test(lake.where));
+  const good = "That is done outside Trading Grid, so I can't raise a card for it. Ashby's 3PL warehouse owns it, in the 3PL warehouse’s own system.";
+  ok('outside: an answer naming the role passes the check, with a straight or curly apostrophe', !Cards.checkAnswer(good, { outside: kin }).length && !Cards.checkAnswer(good.replace(/'/g, '’'), { outside: kin }).length);
+  ok('outside: an answer naming Kinross is sent back', Cards.checkAnswer('That is done outside Trading Grid. Kinross owns it.', { outside: kin }).some((r) => r.id === 'role')); }
 console.log(`${pass} Aviator read-list checks passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -9,8 +9,8 @@ export default function ({ db, ash, nf, ok, eq }) {
   eq('step3.p9_received_on_every_report_row', [rows.length, rows.filter((r) => r.received == null || r.transfer_in == null || r.transfer_out == null || r.received < 0).length], [240, 0]);
   { let bad = 0; const prev = {}; for (const r of rows) { if (prev[r.store] != null && prev[r.store] + r.received + r.transfer_in - r.transfer_out - r.sold !== r.on_hand) bad++; prev[r.store] = r.on_hand; }
     eq('step3.p9_stock_balances_hold_week_to_week', bad, 0); }
-  eq('step3.p9_transfer_207_to_118_and_store_114_receipt', db.prepare("SELECT store, received, transfer_in, transfer_out FROM store_activity WHERE period_end = '2026-10-31' AND store IN ('114','118','207') ORDER BY store").all().map((r) => `${r.store}:${r.received}/${r.transfer_in}/${r.transfer_out}`), ['114:40/0/0', '118:0/24/0', '207:0/0/24']);
-  eq('step3.p9_opening_balance_114_and_207', db.prepare("SELECT store, on_hand + sold - received o FROM store_activity WHERE period_end = '2026-09-26' AND store IN ('114','207') ORDER BY store").all().map((r) => r.o), [180, 63]);
+  eq('step3.p9_transfer_207_to_118_and_store_114_receipt', db.prepare("SELECT store, received, transfer_in, transfer_out FROM store_activity WHERE sku = 'ASH-TRL-09' AND period_end = '2026-10-31' AND store IN ('114','118','207') ORDER BY store").all().map((r) => `${r.store}:${r.received}/${r.transfer_in}/${r.transfer_out}`), ['114:40/0/0', '118:0/24/0', '207:0/0/24']);
+  eq('step3.p9_opening_balance_114_and_207', db.prepare("SELECT store, on_hand + sold - received o FROM store_activity WHERE sku = 'ASH-TRL-09' AND period_end = '2026-09-26' AND store IN ('114','207') ORDER BY store").all().map((r) => r.o), [180, 63]);
   { const byStore = {}; for (const r of rows) (byStore[r.store] ||= []).push(r);
     const recomputed = [], read = [];
     for (const list of Object.values(byStore)) list.forEach((r, i) => { const s4 = list.slice(Math.max(0, i - 3), i + 1).reduce((a, x) => a + x.sold, 0); recomputed.push(s4 + r.on_hand ? Math.round((s4 / (s4 + r.on_hand)) * 1000) / 10 : null); read.push(A.sellThrough(db, r).sell_through); });
@@ -21,7 +21,7 @@ export default function ({ db, ash, nf, ok, eq }) {
   { const at = new Date('2026-11-01T12:00:00Z');
     const a = A.shelfDecision(ash, '114', at).evidence; const n = A.storeSellThroughNF(nf, '114', at);
     eq('step3.p9_both_sides_return_the_rate', [a.sell_through, n.sell_through], [n.sell_through, n.sell_through]);
-    { const s = A.storeShelvesAshby(ash, null, new Date('2026-10-26T12:07:00Z')); eq('step3.p9_all_stores_and_bands_on_the_opening_report', [s.sell_through_all_stores, s.stores_by_band['Above target'], s.stores_by_band['On target'], s.stores_by_band['Below target']], [44.9, 1, 32, 7]); }
+    { const s = A.storeShelvesAshby(ash, null, new Date('2026-10-26T12:07:00Z')); eq('step3.p9_all_stores_and_bands_on_the_opening_report', [s.sell_through_all_stores, s.stores_by_band['Above target'], s.stores_by_band['On target'], s.stores_by_band['Below target']], [48.6, 2, 225, 13]); }
     eq('step3.p9_northfield_read_has_no_ashby_target', /target|band/.test(JSON.stringify(n)), false);
     eq('step3.p9_northfield_read_leaves_out_ashby_stock', [n.ashby_available_stock, n.ashby_recommendation, JSON.stringify(n).includes('980'), JSON.stringify(n).includes('ashby_available"')], ['Not available to Northfield', 'Not available to Northfield', false, false]); }
 

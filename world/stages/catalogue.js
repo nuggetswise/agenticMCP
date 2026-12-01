@@ -61,6 +61,9 @@ const SPEC = [
   // quantity takes a new GTIN (GS1 GTIN Management Standard), so the case of 6 has its own.
   { sku: 'ASH-HNY-340', ref: '00014', each: [3.1, 3.1, 4.9, 1.3], cases: [C(1, HISTORY_START, '2027-02-01', 12, [12.6, 9.5, 5.3, 16.3], { ti: 14, hi: 8 }), C(2, '2027-02-01', null, 6, [9.5, 6.4, 5.3, 8.2], { ti: 28, hi: 8 })] },
   { sku: 'ASH-TRL-09', ref: '00016', each: [13.0, 8.1, 4.9, 2.2], cases: [C(1, HISTORY_START, null, 1, [13.6, 8.6, 5.4, 2.6], { ti: 14, hi: 10 })], note: 'Pack "Pair": one pair in its shoebox ships in a single-pair shipper' },
+  // 1 December 2026 (item thread): the two Marketplace items P4 brings into Wholesale. Dimensions invented.
+  { sku: 'ASH-BWL-4', ref: '00023', each: [9.0, 9.0, 4.2, 4.6], cases: [C(1, HISTORY_START, null, 6, [18.6, 9.4, 13.0, 29.0], { ti: 10, hi: 5 })] },
+  { sku: 'ASH-TBC-1', ref: '00024', each: [10.5, 8.0, 2.0, 1.5], cases: [C(1, HISTORY_START, null, 6, [16.4, 10.8, 6.4, 9.6], { ti: 10, hi: 8 })] },
   { sku: 'ASH-MUG-16', ref: '00017', each: [5.8, 4.4, 5.0, 1.4], inner: [4, [11.9, 9.1, 5.3, 6.0]], cases: [C(1, HISTORY_START, null, 3, [12.2, 9.4, 16.2, 18.6], { ti: 15, hi: 3 })] },
   // AHP-8820: Northfield requires a case of 6 from 27 September (item version 1). Ashby's NetSuite item held a case of
   // 12 (AHP-8820-C12) until the trade-test correction on 23 November 2026 (event test.correction); that case had its own GTIN.
@@ -171,6 +174,9 @@ function generate(L) {
   ev(L, et('2026-09-27', '12:30'), 'catalogue.decision', 'NORTHFIELD', 'Northfield item setup', { message: 'TGS-AHP-8820-1', lines: [{ sku: 'AHP-8820', decision: 'Returned', reason: 'Case of 6 required by Northfield (NF-4.9); a case of 12 is not set up' }] });
   ev(L, et('2026-11-23', '10:50'), 'catalogue.item_submitted', 'ASHBY', 'Trading Grid item setup', { message: 'TGS-AHP-8820-2', sku: 'AHP-8820', case_gtin: ITEM['AHP-8820'].gtin, units_per_case: 6, cost: ITEM['AHP-8820'].case_price, effective: '2026-11-24', source: 'NetSuite item AHP-8820 after the correction to AHP-8820-C6' });
   ev(L, et('2026-11-24', '15:00'), 'catalogue.decision', 'NORTHFIELD', 'Northfield item setup', { message: 'TGS-AHP-8820-2', lines: [{ sku: 'AHP-8820', decision: 'Accepted', item_version: 2, reason: 'Trade tests passed; programme activated for item AHP-8820' }] });
+  // 1 December 2026 (item thread): P4's Wholesale catalogue for the two Marketplace items, accepted with the Wholesale approval.
+  for (const sku of ['ASH-BWL-4', 'ASH-TBC-1']) ev(L, et('2026-09-27', '10:30'), 'catalogue.item_submitted', 'ASHBY', 'Trading Grid item setup', { message: 'TGS-ASH-WHL-1', sku, case_gtin: ITEM[sku].gtin, units_per_case: 6, cost: ITEM[sku].case_price, effective: '2026-09-27', source: 'Ashby Wholesale catalogue (P4)' });
+  ev(L, et('2026-09-27', '14:50'), 'catalogue.decision', 'NORTHFIELD', 'Northfield item setup', { message: 'TGS-ASH-WHL-1', lines: ['ASH-BWL-4', 'ASH-TBC-1'].map((sku) => ({ sku, decision: 'Accepted', item_version: 1, reason: 'Wholesale approval, version 1' })) });
   // After the quarter: item maintenance and price information.
   L.doc({ ...head, type: '888', at: AT.maintenance, ref: MAINTENANCE, catalogue: CATALOGUE, items: [
     { sku: 'AHP-8820', action: '003', first_ship: '2026-11-24', note: 'Add AHP-8820 case of 6 as accepted on Trading Grid item setup 24 Nov 2026', levels: levelsFor('AHP-8820', '2026-11-24') },

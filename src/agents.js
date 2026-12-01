@@ -86,7 +86,7 @@ export function sellThrough(db, wk) {
 
 /** Northfield's store read (P9): one store's or every store's figures from Northfield's own store activity reports, with
  *  sell-through and weeks of supply. Ashby's stock and Ashby's rule recommendations are Ashby's records. */
-export function storeSellThroughNF(db, store, asOf = storyClock()) {
+export function storeSellThroughNF(db, store, asOf = storyClock(), sku = null) {
   const t = asOf.toISOString();
   const latest = db.prepare('SELECT max(period_end) p FROM store_activity WHERE sent_at <= ?').get(t).p;
   if (!latest) return { found: false, message: `No store activity report at ${fmtET(asOf)}` };
@@ -96,18 +96,19 @@ export function storeSellThroughNF(db, store, asOf = storyClock()) {
       weekly_average: Math.round(avg * 10) / 10, weeks_averaged: a.n || 1, weeks_of_supply: weeks == null ? null : Math.round(weeks * 10) / 10 }; };
   const NA = { ashby_available_stock: 'Not available to Northfield', ashby_recommendation: 'Not available to Northfield' };
   if (store != null) { const s = String(store).replace(/^store\s*/i, '');
-    const wk = db.prepare('SELECT * FROM store_activity WHERE store = ? AND sent_at <= ? ORDER BY period_end DESC').get(s, t);
+    // With no item named, the store's emptiest item in the latest week comes first (1 December 2026: the range covers six items).
+    const wk = db.prepare(`SELECT * FROM store_activity WHERE store = ? AND sent_at <= ?${sku ? ' AND sku = ?' : ''} ORDER BY period_end DESC, on_hand ASC`).get(s, t, ...(sku ? [sku] : []));
     if (!wk) return { found: false, message: `No store activity for store ${s} at ${fmtET(asOf)}` };
     const weeks = db.prepare('SELECT * FROM store_activity WHERE store = ? AND sku = ? AND sent_at <= ? ORDER BY period_end').all(s, wk.sku, t).map((w) => ({ week: `${w.period_start} to ${w.period_end}`, sold: w.sold, on_hand: w.on_hand, ...sellThrough(db, w) }));
     return { as_of: fmtET(asOf), source: 'Northfield store activity reports (EDI 852)', ...row(wk), weeks, ...NA }; }
-  const stores = db.prepare('SELECT * FROM store_activity WHERE period_end = ? ORDER BY store').all(latest).map(row);
+  const stores = db.prepare(`SELECT * FROM store_activity WHERE period_end = ?${sku ? ' AND sku = ?' : ''} ORDER BY store, sku`).all(latest, ...(sku ? [sku] : [])).map(row);
   return { as_of: fmtET(asOf), source: 'Northfield store activity reports (EDI 852)', week_ending: latest, count: stores.length, stores, ...NA };
 }
 
 /** Shelf Agent: a store shelf is empty or slow. Order, transfer, or wait for goods already on the way? */
-export function shelfDecision(db, store, asOf = storyClock()) {
+export function shelfDecision(db, store, asOf = storyClock(), sku = null) {
   const t = asOf.toISOString(); const s = String(store);
-  const wk = db.prepare('SELECT * FROM store_activity WHERE store = ? AND sent_at <= ? ORDER BY period_end DESC').get(s, t);
+  const wk = db.prepare(`SELECT * FROM store_activity WHERE store = ? AND sent_at <= ?${sku ? ' AND sku = ?' : ''} ORDER BY period_end DESC, on_hand ASC`).get(s, t, ...(sku ? [sku] : []));
   if (!wk) return { found: false, message: `No product activity for store ${store} at ${fmtET(asOf)}` };
   // AP-6.1 and AP-6.4 speak of a weekly average over AP-6.4's weeks: the weeks before the report week (18 November 2026), as
   // many as the records hold. With no earlier week on record the report week stands in.
@@ -165,7 +166,7 @@ export function paceDecision(db, { from = '2026-09-27', to = '2026-12-26' } = {}
   return out('scorecard', 'Pace Agent', `${from} to ${to}`, asOf, { evidence: { short_shipped_lines: rows.length, by_item_and_warehouse: ranked, largest_share: `${Math.round(share * 100)}%` }, decision_row: row, next_step: next, ...detail, rule_baseline: 'Groups failing lines by reason code only, with no attribution to the record where each first went wrong', confirmed_by: 'The ship notice and receiving advice each line names; nothing is sent and no later rate is claimed' });
 }
 
-export const JOBS = { missing_document: (db, r, t) => watchDecision(db, r, t), deduction: (db, r, t) => claimDecision(db, r, t), trade_test: (db, r, t) => testDecision(db, r, t), shelf: (db, r, t) => shelfDecision(db, r, t), shipment_risk: (db, r, t) => scoutDecision(db, r, t), scorecard: (db, r, t) => { const [from, to] = String(r || '').split(/\s+to\s+/); return paceDecision(db, from && to ? { from, to } : {}, t); } };
+export const JOBS = { missing_document: (db, r, t) => watchDecision(db, r, t), deduction: (db, r, t) => claimDecision(db, r, t), trade_test: (db, r, t) => testDecision(db, r, t), shelf: (db, r, t) => { const [st, sku] = String(r).split(':'); return shelfDecision(db, st, t, sku || 'ASH-TRL-09'); }, shipment_risk: (db, r, t) => scoutDecision(db, r, t), scorecard: (db, r, t) => { const [from, to] = String(r || '').split(/\s+to\s+/); return paceDecision(db, from && to ? { from, to } : {}, t); } };
 
 /** Replays a proposed change to an agent's rule against every record the agent would see at one time, beside the rule in force (T2.3).
  *  `change` is { rule, params }; only parameters the catalogue already holds can change. Nothing is stored or sent. */
@@ -186,10 +187,10 @@ export function replayAgentRule(db, { job, change, records, asOf }) {
  *  with sell-through and weeks of supply, and what Ashby's replenishment rules recommend for each store: a new order for an
  *  empty shelf, a transfer from a store with too much, or nothing. With a store: that store's weeks and its recommendation.
  *  Northfield decides every order and transfer and picks the receiving store. */
-export function storeShelvesAshby(db, store, asOf = storyClock()) {
-  const base = storeSellThroughNF(db, store, asOf); if (base.found === false) return base;
+export function storeShelvesAshby(db, store, asOf = storyClock(), sku = null) {
+  const base = storeSellThroughNF(db, store, asOf, sku); if (base.found === false) return base;
   const { ashby_available_stock, ashby_recommendation, ...b } = base;
-  const rec = (s) => { const d = shelfDecision(db, s, asOf); if (!d || d.found === false) return null;
+  const rec = (s, k = sku) => { const d = shelfDecision(db, s, asOf, k); if (!d || d.found === false) return null;
     return { state: d.decision_row, recommendation: { recommend_new_order: 'New order', recommend_transfer: 'Transfer stock out', wait_for_goods_in_transit: 'Wait for goods in transit', nothing_to_do: 'Nothing to do' }[d.next_step] || d.next_step, ...(d.pairs ? { pairs: d.pairs } : {}), ...(d.next_step === 'recommend_new_order' ? { decided_by: 'Jordan Ellis, Northfield' } : {}) }; };
   const avail = shelfDecision(db, store ?? (b.stores?.[0]?.store), asOf)?.evidence?.ashby_available ?? null;
   const decides = 'Northfield decides every order and transfer and picks the receiving store';
@@ -197,7 +198,7 @@ export function storeShelvesAshby(db, store, asOf = storyClock()) {
   const target = { sell_through_target: `${lo}% to ${hi}% over ${param(db, 'AP-6.2', 'sell_through_weeks')} weeks (Ashby's target; above ${hi}% risks a stockout, below ${lo}% is slow)` };
   const band = (v) => (v == null ? null : v > hi ? 'Above target' : v < lo ? 'Below target' : 'On target');
   if (store != null) return { ...b, sell_through_band: band(b.sell_through), ...target, ashby_rules: rec(String(store).replace(/^store\s*/i, '')), ashby_available_pairs: avail, decides };
-  const stores = b.stores.map((x) => ({ ...x, sell_through_band: band(x.sell_through), ashby_rules: rec(x.store) }));
+  const stores = b.stores.map((x) => ({ ...x, sell_through_band: band(x.sell_through), ashby_rules: rec(x.store, x.sku) }));
   const pick = (k) => stores.filter((x) => x.ashby_rules && x.ashby_rules.recommendation === k).map((x) => ({ store: x.store, on_hand: x.on_hand, weeks_of_supply: x.weeks_of_supply, ...(x.ashby_rules.pairs ? { pairs: x.ashby_rules.pairs } : {}) }));
   const sold4 = stores.reduce((a, x) => a + (x.sell_through_weeks ? db.prepare('SELECT sum(sold) s FROM (SELECT sold FROM store_activity WHERE store = ? AND sku = ? AND period_end <= ? ORDER BY period_end DESC LIMIT 4)').get(x.store, x.sku, b.week_ending).s : 0), 0), oh = stores.reduce((a, x) => a + x.on_hand, 0);
   const all = { sell_through_all_stores: Math.round((sold4 / (sold4 + oh)) * 1000) / 10, stores_by_band: { 'Above target': stores.filter((x) => x.sell_through_band === 'Above target').length, 'On target': stores.filter((x) => x.sell_through_band === 'On target').length, 'Below target': stores.filter((x) => x.sell_through_band === 'Below target').length } };

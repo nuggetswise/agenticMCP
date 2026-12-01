@@ -22,41 +22,41 @@ export function anchors(L, W) {
 
   // ---------- Week 1: Marketplace seller invited to Wholesale; first Wholesale order (P4) ----------
   {
-    const po = A.p4 = numberNear(-41, 1); const O = mk(po, [['ASH-MUG-12', 120], ['ASH-NAP-4', 48]], { requested: '2026-10-02', poDate: iso(day('2026-09-28', '08:05')) });
+    const po = A.p4 = numberNear(-41, 1); const O = mk(po, [['ASH-BWL-4', 120], ['ASH-TBC-1', 48]], { requested: '2026-10-02', poDate: iso(day('2026-09-28', '08:05')) });
     ev(L, day('2026-09-27', '10:00'), 'programme.invited', null, 'Northfield supplier programme', 'NORTHFIELD', 'API', { programme: 'Wholesale', supplier: 'Ashby Supplier', by: 'Jordan Ellis', basis: 'Marketplace demand', marketplace_state: 'Active, unchanged' });
     // Owner decision, 27 November 2026: the invitation comes first, then Ashby accepts and sends its catalogue, then the
     // GS1 check runs on the catalogue's arrival. The finding moves from 11:30 to 10:35; P4 opens at 10:00 on Ashby's side.
     ev(L, day('2026-09-27', '10:20'), 'programme.accepted', null, 'Northfield supplier programme', 'ASHBY', 'API', { programme: 'Wholesale', accepted_by: 'Priya Raman' });
-    ev(L, day('2026-09-27', '10:30'), 'catalogue.sent', null, 'Trading Grid', 'ASHBY', 'API', { to: 'Northfield Retailer', programme: 'Wholesale', sent_by: 'Priya Raman', items: [{ sku: 'ASH-MUG-12', gtin: ITEM['ASH-MUG-12'].gtin }, { sku: 'ASH-NAP-4', gtin: ITEM['ASH-NAP-4'].gtin }] });
-    ev(L, day('2026-09-27', '10:35'), 'catalogue.item_conflict', null, 'Trading Grid', 'ASHBY', 'API', { check: 'Check against GS1: company prefix 0614141 and the Wholesale item record', in_sync: [{ sku: 'ASH-MUG-12', gtin: ITEM['ASH-MUG-12'].gtin }], sku: 'ASH-NAP-4', marketplace_gtin: '10614142000131', wholesale_gtin: ITEM['ASH-NAP-4'].gtin, finding: 'Marketplace GTIN outside Ashby’s GS1 company prefix 0614141', resolution: 'Wholesale item setup accepted on Trading Grid; Marketplace listing unchanged' });
+    ev(L, day('2026-09-27', '10:30'), 'catalogue.sent', null, 'Trading Grid', 'ASHBY', 'API', { to: 'Northfield Retailer', programme: 'Wholesale', sent_by: 'Priya Raman', items: [{ sku: 'ASH-BWL-4', gtin: ITEM['ASH-BWL-4'].gtin }, { sku: 'ASH-TBC-1', gtin: ITEM['ASH-TBC-1'].gtin }] });
+    ev(L, day('2026-09-27', '10:35'), 'catalogue.item_conflict', null, 'Trading Grid', 'ASHBY', 'API', { check: 'Check against GS1: company prefix 0614141 and the Wholesale item record', in_sync: [{ sku: 'ASH-BWL-4', gtin: ITEM['ASH-BWL-4'].gtin }], sku: 'ASH-TBC-1', marketplace_gtin: '10614142000223', wholesale_gtin: ITEM['ASH-TBC-1'].gtin, finding: 'Marketplace GTIN outside Ashby’s GS1 company prefix 0614141', resolution: 'Wholesale item setup accepted on Trading Grid; Marketplace listing unchanged' });
     // Round plan, 26 November 2026: approval and activation are separate records. Approval record version 1 carries the
     // 12 setup values P2's reuse rule classifies for Drop-ship.
     ev(L, day('2026-09-27', '14:50'), 'programme.approved', null, 'Northfield supplier programme', 'NORTHFIELD', 'API', { programme: 'Wholesale', approved_by: 'Jordan Ellis', record: 'Wholesale approval, version 1', setup: [
       { field: 'Company', value: 'Ashby Supplier', drop_ship: 'Reusable' }, { field: 'Contact', value: 'Priya Raman', drop_ship: 'Reusable' }, { field: 'Contact email', value: 'priya@ashby.example', drop_ship: 'Reusable' },
-      { field: 'Supplier GLN', value: '0614141002085', drop_ship: 'Reusable' }, { field: 'Item reference', value: 'ASH-MUG-12', drop_ship: 'Reusable' },
+      { field: 'Supplier GLN', value: '0614141002085', drop_ship: 'Reusable' }, { field: 'Item reference', value: 'ASH-BWL-4', drop_ship: 'Reusable' },
       { field: 'Fulfilment origin', value: 'Ashby warehouse ASH-WH1 (GLN 0614141002122)', drop_ship: 'Different: Kinross Groveport, setup code EX-WH1, GLN 0614141003013' },
       { field: 'Returns contact', value: null, drop_ship: 'Missing' }, { field: 'Return-to-vendor address', value: null, drop_ship: 'Missing' }, { field: 'Ship methods', value: null, drop_ship: 'Missing' },
       { field: 'Carrier account', value: null, drop_ship: 'Missing' }, { field: 'Labels', value: null, drop_ship: 'Missing' },
       { field: 'DC appointment', value: 'DC 2 dock window 06:00 to 14:00', drop_ship: 'Not applicable: parcel orders have none' }] });
     ev(L, day('2026-09-27', '15:00'), 'programme.activated', null, 'Northfield supplier programme', 'NORTHFIELD', 'API', { programme: 'Wholesale', activated_by: 'Jordan Ellis', tests: 'Passed' });
     // MKT-20931 travels as EDI on Northfield Marketplace's own interchange (owner decision, 27 November 2026).
-    { const M = mk('MKT-20931', [['ASH-MUG-12', 2]], { partner: 'MARKETPLACE', stream: 'marketplace', programme: 'MKTP', shipTo: 'MKT-CUST', requested: '2026-09-30', poDate: iso(day('2026-09-28', '07:40')) });
+    { const M = mk('MKT-20931', [['ASH-BWL-4', 2]], { partner: 'MARKETPLACE', stream: 'marketplace', programme: 'MKTP', shipTo: 'MKT-CUST', requested: '2026-09-30', poDate: iso(day('2026-09-28', '07:40')) });
       D.po(L, M, day('2026-09-28', '07:40')); D.ack(L, M, day('2026-09-28', '07:55'), { ref: 'ACK-MKT-20931' });
       const mdep = day('2026-09-29', '14:00'); D.asn(L, M, addH(mdep, 0.2), { ref: 'ASN-MKT-20931', shippedAt: mdep, deliveryDate: '2026-09-30', scac: 'UPSN', status: 'CC', cartons: cartonsFor(W, 2951, [[1, 2]]) }); }
     // Round plan, 26 November 2026 (EDI first): Northfield no longer reads Ashby's ERP by API (R30). Ashby's ERP read stays
     // Ashby's own, and Ashby's inventory advice (846) reaches Northfield after the acknowledgment, with available stock only.
-    ev(L, day('2026-09-28', '08:00'), 'erp.inventory_read', null, 'Supplier ERP', 'ASHBY', 'API', { sku: 'ASH-MUG-12', on_hand: 410, meaning: 'On hand' });
-    ev(L, day('2026-09-28', '08:00'), 'erp.inventory_read', null, 'Supplier ERP', 'ASHBY', 'API', { sku: 'ASH-NAP-4', on_hand: 186, meaning: 'On hand', site: 'ASH-WH1', basis: 'Invented (owner, 27 November 2026)' });
-    L.doc({ type: '846', from: 'ASHBY', to: 'NORTHFIELD', at: day('2026-09-28', '08:55'), as_of: iso(day('2026-09-28', '08:55')), ref: 'IA-ASH-WH1-20260928', site_name: LOC_WH1.name, site_gln: LOC_WH1.gln, client_name: 'Ashby Supplier', client_gln: ASHBY_GLN, items: [{ sku: 'ASH-MUG-12', gtin: ITEM['ASH-MUG-12'].gtin, on_hand: 290, available: 290, waves: [] }, { sku: 'ASH-NAP-4', gtin: ITEM['ASH-NAP-4'].gtin, on_hand: 138, available: 138, waves: [] }] }); // 410 less 120 and 186 less 48 reserved for NR-449510
+    ev(L, day('2026-09-28', '08:00'), 'erp.inventory_read', null, 'Supplier ERP', 'ASHBY', 'API', { sku: 'ASH-BWL-4', on_hand: 410, meaning: 'On hand' });
+    ev(L, day('2026-09-28', '08:00'), 'erp.inventory_read', null, 'Supplier ERP', 'ASHBY', 'API', { sku: 'ASH-TBC-1', on_hand: 186, meaning: 'On hand', site: 'ASH-WH1', basis: 'Invented (owner, 27 November 2026)' });
+    L.doc({ type: '846', from: 'ASHBY', to: 'NORTHFIELD', at: day('2026-09-28', '08:55'), as_of: iso(day('2026-09-28', '08:55')), ref: 'IA-ASH-WH1-20260928', site_name: LOC_WH1.name, site_gln: LOC_WH1.gln, client_name: 'Ashby Supplier', client_gln: ASHBY_GLN, items: [{ sku: 'ASH-BWL-4', gtin: ITEM['ASH-BWL-4'].gtin, on_hand: 290, available: 290, waves: [] }, { sku: 'ASH-TBC-1', gtin: ITEM['ASH-TBC-1'].gtin, on_hand: 138, available: 138, waves: [] }] }); // 410 less 120 and 186 less 48 reserved for NR-449510
     // The platform's offer quantity per item: Ashby's 846 to Northfield Marketplace, the same available stock (owner, 27 November).
-    L.doc({ type: '846', from: 'ASHBY', to: 'MARKETPLACE', at: day('2026-09-28', '08:56'), as_of: iso(day('2026-09-28', '08:55')), ref: 'IA-MKT-20260928', site_name: LOC_WH1.name, site_gln: LOC_WH1.gln, client_name: 'Ashby Supplier', client_gln: ASHBY_GLN, items: [{ sku: 'ASH-MUG-12', gtin: ITEM['ASH-MUG-12'].gtin, on_hand: 290, available: 290, waves: [] }, { sku: 'ASH-NAP-4', gtin: ITEM['ASH-NAP-4'].gtin, on_hand: 138, available: 138, waves: [] }] });
+    L.doc({ type: '846', from: 'ASHBY', to: 'MARKETPLACE', at: day('2026-09-28', '08:56'), as_of: iso(day('2026-09-28', '08:55')), ref: 'IA-MKT-20260928', site_name: LOC_WH1.name, site_gln: LOC_WH1.gln, client_name: 'Ashby Supplier', client_gln: ASHBY_GLN, items: [{ sku: 'ASH-BWL-4', gtin: ITEM['ASH-BWL-4'].gtin, on_hand: 290, available: 290, waves: [] }, { sku: 'ASH-TBC-1', gtin: ITEM['ASH-TBC-1'].gtin, on_hand: 138, available: 138, waves: [] }] });
     D.po(L, O, day('2026-09-28', '08:05')); D.ack(L, O, day('2026-09-28', '08:50'));
     const dep = day('2026-10-01', '15:00'); const c = cartonsFor(W, 2001, [[1, 120], [2, 48]]);
     ev(L, dep, 'wms.departure_scan', po, 'Supplier ERP', 'ASHBY', 'API', { shipment: `SHP-${po.slice(3)}`, carrier: 'Lakeline Freight' });
     D.asn(L, O, addH(dep, 0.2), { ref: `ASN-${po.slice(3)}`, shippedAt: dep, deliveryDate: '2026-10-02', cartons: c });
     D.invoice(L, O, addH(dep, 1), { ref: `INV-${po.slice(3)}` });
     D.receipt(L, O, day('2026-10-02', '07:30'), { ref: `RCV-DC2-${po.slice(5)}0`, asnRef: `ASN-${po.slice(3)}`, qty: { 1: 120, 2: 48 } });
-    W.pay.push({ O, invRef: `INV-${po.slice(3)}`, amount: 8323.2, at: day('2026-10-31', '08:00') });
+    W.pay.push({ O, invRef: `INV-${po.slice(3)}`, amount: 11750.4, at: day('2026-10-31', '08:00') });
   }
 
   // ---------- Week 1: an emailed PDF order becomes EDI (P1) ----------

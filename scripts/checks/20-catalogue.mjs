@@ -46,7 +46,7 @@ export default function ({ db, ash, nf, ok, eq, none, n, D, ROOT }) {
   // The 27 Sep conflict event is about ASH-NAP-4's Marketplace GTIN: the wholesale GTIN it names is the case level, and
   // the Marketplace GTIN (another company prefix) is not in Northfield's catalogue.
   { const c = db.prepare("SELECT data FROM events WHERE kind = 'catalogue.item_conflict'").get(); const x = JSON.parse(c.data);
-    eq('catalogue.item_conflict_event_agrees_with_the_hierarchy', [x.sku, db.prepare('SELECT level FROM packaging_levels WHERE gtin = ?').get(x.wholesale_gtin)?.level, n('SELECT count(*) n FROM packaging_levels WHERE gtin = ?', x.marketplace_gtin)], ['ASH-NAP-4', 'Case', 0]); }
+    eq('catalogue.item_conflict_event_agrees_with_the_hierarchy', [x.sku, db.prepare('SELECT level FROM packaging_levels WHERE gtin = ?').get(x.wholesale_gtin)?.level, n('SELECT count(*) n FROM packaging_levels WHERE gtin = ?', x.marketplace_gtin)], ['ASH-TBC-1', 'Case', 0]); }
   // Versions and prices the stage added equal what the 888 and 879 carried.
   { const im = JSON.parse(db.prepare("SELECT body FROM documents WHERE doc_type = '888'").get().body); const pi = JSON.parse(db.prepare("SELECT body FROM documents WHERE doc_type = '879'").get().body);
     eq('catalogue.versions_and_prices_equal_their_messages', [im.items.map((it) => [it.levels.find((l) => l.level === 'Case').gtin, it.levels.find((l) => l.level === 'Case').child_qty, D.itemAt(db, it.levels[0].sku, `${it.first_ship}T12:00:00Z`)?.units_per_case]), pi.items.map((it) => [it.sku, it.cost, D.priceAt(db, it.sku, 'Northfield cost', `${it.first_order}T12:00:00Z`)?.amount])],

@@ -70,6 +70,10 @@ export const items = [
   { sku: 'ASH-HNY-340', supplier_id: 'ASHBY', description: 'Wildflower honey 340 g', gtin: '10614141000149', pack: 'Case of 12', case_price: 46.8, northfield_item: '448122', on_northfield_list: 1 },
   { sku: 'ASH-MUG-16', supplier_id: 'ASHBY', description: 'Stoneware mug 16 oz', gtin: '10614141000170', pack: 'Case of 12', case_price: 58.0, northfield_item: '448190', on_northfield_list: 0 },
   { sku: 'ASH-TRL-09', supplier_id: 'ASHBY', description: 'Trail runner', gtin: '10614141000163', pack: 'Pair', case_price: 38.0, northfield_item: '448130', on_northfield_list: 1 },
+  // 1 December 2026 (alignment plan, item thread): the two Marketplace items P4 brings into Wholesale. Item references 00023
+  // and 00024 under the GS1 example prefix. They run through the five chapters: Wholesale orders, store activity, Store 114's refill.
+  { sku: 'ASH-BWL-4', supplier_id: 'ASHBY', description: 'Stoneware bowl set of 4', gtin: '10614141000231', pack: 'Case of 6', case_price: 72.0, northfield_item: '448150', on_northfield_list: 1 },
+  { sku: 'ASH-TBC-1', supplier_id: 'ASHBY', description: 'Linen tablecloth', gtin: '10614141000248', pack: 'Case of 6', case_price: 64.8, northfield_item: '448151', on_northfield_list: 1 },
   { sku: 'AHP-8820', supplier_id: 'ASHBY', description: 'Pour-over coffee maker', gtin: '1061414100018' + gs1Check('1061414100018'), pack: 'Case of 6 required by Northfield', case_price: 72.0, northfield_item: 'NF-44721', on_northfield_list: 1 },
   // P25 (20 November 2026): the shirt Ashby publishes to Northfield in January 2027, after the quarter, so no other
   // prototype's moment sees it. Item references 00019 and 00020 under the GS1 example prefix; check digits computed.
@@ -85,6 +89,9 @@ export const ITEM = Object.fromEntries(items.map((i) => [i.sku, i]));
 export const ITEM_SETUP = {
   'ASH-SHT-M': { valid_from: '2027-01-11', accepted_at: '2027-01-11T19:00:00.000Z' },
   'ASH-SHT-L': { valid_from: '2027-01-11', accepted_at: '2027-01-11T19:00:00.000Z' },
+  // P4's two Marketplace items, accepted with the Wholesale approval at 14:50 ET on 27 September (item thread, 1 December 2026).
+  'ASH-BWL-4': { valid_from: '2026-09-27', accepted_at: '2026-09-27T18:50:00.000Z' },
+  'ASH-TBC-1': { valid_from: '2026-09-27', accepted_at: '2026-09-27T18:50:00.000Z' },
 };
 /** Units of the base item in one ordering unit, read from the item's pack text. */
 export const unitsPerCase = (pack) => { const m = String(pack).match(/(\d+)/); return m ? Number(m[1]) : 1; };

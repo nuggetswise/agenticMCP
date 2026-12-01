@@ -33,9 +33,10 @@ import itemAccuracy from './item-accuracy.js';
 import lotTrace from './lot-trace.js';
 import disputesWeek from './disputes-week.js';
 import guideChange from './guide-change.js';
+import thread from './thread.js';
 
 // Order is fixed: masters first (partner setup, catalogue), then the trade stages. A stage added later goes at the end.
-export const STAGES = [partnerSetup, catalogue, planning, transport, warehouse, promotions, returns, records, compliance, itemAccuracy, lotTrace, disputesWeek, guideChange];
+export const STAGES = [partnerSetup, catalogue, planning, transport, warehouse, promotions, returns, records, compliance, itemAccuracy, lotTrace, disputesWeek, guideChange, thread];
 
 for (const s of STAGES) for (const [code, def] of Object.entries(s.docs || {})) { registerType(code, def); docNames[code] = def.name; }
 export const STAGE_BY_TYPE = Object.fromEntries(STAGES.flatMap((s) => Object.keys(s.docs || {}).map((c) => [c, s])));

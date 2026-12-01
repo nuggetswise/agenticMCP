@@ -3,6 +3,7 @@
 // outside-Trading-Grid refusals and the rate limit. Writes docs/live-proof/<version>.md and .json.
 // Usage: node scripts/live-proof.mjs [base]   (default https://tg-retail-demo-mcp.onrender.com)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { lintText } from '../src/copy.js';
 const BASE = process.argv[2] || 'https://tg-retail-demo-mcp.onrender.com';
 const PAGES = JSON.parse(readFileSync(new URL('../pages/pages.json', import.meta.url), 'utf8')).pages;
 const NF = { page: 'p14', token: PAGES.p14.token }, AS = { page: 'p9', token: PAGES.p9.token };
@@ -22,7 +23,9 @@ const sends = (c) => (c ? (c.x12 ? c.x12.split('~').map((s) => s.trim()).filter(
 function row(request, side, P, r, verdict, expect) {
   const c = r.cards?.[0];
   verdict = verdict && (r.ok ? r.answer_from === 'model' : false);
-  rows.push({ request, side, token: P.token, answer_from: r.answer_from || (r.error ? `error ${r.error}` : null), outcome: c ? `Card: ${c.action}${c.offered_instead ? ` (line ${c.offered_instead.asked_line} refused; line ${c.offered_instead.line} offered)` : ''}` : r.outside_trading_grid ? `Refused: outside Trading Grid, owner ${r.outside_trading_grid.owner}` : r.ok === false || r.status >= 400 ? `Error ${r.status}: ${r.error}` : 'Answer, no card',
+  const copy = lintText(r.answer || '', { context: 'aviator' }); // writing rules in copy-rules.json; an error fails the row, a warning is listed
+  verdict = verdict && !copy.some((h) => h.severity === 'error');
+  rows.push({ request, side, token: P.token, copy: copy.map((h) => `${h.severity}: ${h.id} (${h.match})`), answer_from: r.answer_from || (r.error ? `error ${r.error}` : null), outcome: c ? `Card: ${c.action}${c.offered_instead ? ` (line ${c.offered_instead.asked_line} refused; line ${c.offered_instead.line} offered)` : ''}` : r.outside_trading_grid ? `Refused: outside Trading Grid, owner ${r.outside_trading_grid.owner}` : r.ok === false || r.status >= 400 ? `Error ${r.status}: ${r.error}` : 'Answer, no card',
     sends: c ? sends(c) : '', answer: r.answer || '', expected: expect, result: verdict ? 'Passed' : 'Failed', card: c || null });
   console.log(`${verdict ? 'PASS' : 'FAIL'} [${side}] ${request} → ${rows.at(-1).outcome}`); return c;
 }

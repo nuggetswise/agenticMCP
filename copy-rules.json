@@ -1,0 +1,114 @@
+{
+  "source": "Enterprise product writing standard (banned words, no codes in sentences, one em dash, sentence limits, spelling and terms). Read by src/copy.js for the Aviator prompt and answer check, and by scripts/copy-lint.mjs for the pages.",
+  "contexts": {
+    "aviator": "Answers the model writes. Only rules marked error and applying to aviator send an answer back to the model.",
+    "pages": "Visible text of the prototype pages in pages/. The lint only reports; the build chat owns the pages."
+  },
+  "rules": [
+    {
+      "id": "banned_word",
+      "severity": "error",
+      "applies": ["aviator", "pages"],
+      "stems": ["delv", "leverag", "robust", "seamless", "transformative", "pivotal", "bolster", "foster", "unpack", "underscor", "groundbreaking", "holistic", "testament", "streamlin", "empower"],
+      "message": "Uses the banned word \"{match}\". Say the specific capability or fact in plain words."
+    },
+    {
+      "id": "figurative_word",
+      "severity": "warn",
+      "applies": ["pages"],
+      "stems": ["nuanced", "landscape"],
+      "message": "\"{match}\" is banned when figurative or used as praise. Check the sentence."
+    },
+    {
+      "id": "banned_phrase",
+      "severity": "error",
+      "applies": ["aviator", "pages"],
+      "phrases": ["it's worth noting", "it’s worth noting", "certainly", "great question", "unlock the power of", "revolutionize", "supercharge", "game-changing", "cutting-edge", "next-generation", "leverage the power of", "empower your journey", "effortlessly", "redefining the future", "dive into", "take your experience to the next level", "let's take a closer look", "let’s take a closer look", "you might be wondering", "the magic happens when", "here's the exciting part", "here’s the exciting part", "here's what makes this interesting", "here’s what makes this interesting"],
+      "message": "Uses the banned phrase \"{match}\". State the fact directly."
+    },
+    {
+      "id": "contrast",
+      "severity": "error",
+      "applies": ["aviator", "pages"],
+      "patterns": ["\\bnot just\\b[^.!?]{0,60}\\b(?:it['’]s|but)\\b", "\\bnot just\\b[^.!?]{0,80}[.!?]\\s+(?:it|this|that)['’]s\\b", "\\b(?:isn|aren|wasn|weren)['’]t just\\b", "\\bmore than just\\b", "\\bbeyond traditional\\b", "\\bnot only\\b[^.!?]{0,80}\\bbut also\\b", "\\bthis isn['’]t about\\b[^.!?]{0,60}\\bit['’]s about\\b", "\\bnot simply\\b[^.!?]{0,60}\\bwe['’]re\\b"],
+      "message": "Uses a contrast construction (\"{match}\"). State the actual capability directly."
+    },
+    {
+      "id": "em_dash",
+      "severity": "error",
+      "applies": ["aviator"],
+      "max_count": { "char": "—", "max": 1 },
+      "message": "Uses more than one em dash. Use at most one."
+    },
+    {
+      "id": "em_dash",
+      "severity": "warn",
+      "applies": ["pages"],
+      "max_count": { "char": "—", "max": 1 },
+      "message": "More than one em dash in one text block."
+    },
+    {
+      "id": "status_label",
+      "severity": "error",
+      "applies": ["aviator"],
+      "glyphs": ["✓", "✔", "✅", "☑"],
+      "message": "Uses a tick glyph. Name the outcome in words."
+    },
+    {
+      "id": "status_label",
+      "severity": "warn",
+      "applies": ["pages"],
+      "glyphs": ["✓", "✔", "✅", "☑"],
+      "exact_labels": ["Done", "Completed", "Success"],
+      "message": "\"{match}\" is not a done summary. Use a past-tense outcome naming the record or owner."
+    },
+    {
+      "id": "sentence_length",
+      "severity": "warn",
+      "applies": ["aviator", "pages"],
+      "max_sentence_words": 25,
+      "message": "A sentence of {match} words. Descriptive sentences are 25 words or fewer; instructions 20 or fewer."
+    },
+    {
+      "id": "answer_length",
+      "severity": "warn",
+      "applies": ["aviator"],
+      "max_total_words": 110,
+      "message": "An answer of {match} words. Aim for about 80 and keep the answer first."
+    },
+    {
+      "id": "role_name",
+      "severity": "warn",
+      "applies": ["pages"],
+      "stems": ["Kinross", "Lakeline"],
+      "case_sensitive": true,
+      "message": "Names \"{match}\". Aviator and screens call it Ashby's 3PL warehouse or Northfield's carrier. Allowed only where the design gives the name as a label."
+    },
+    {
+      "id": "reference_code_in_sentence",
+      "severity": "warn",
+      "applies": ["pages"],
+      "only_sentences": true,
+      "patterns": ["\\b(?:NF|AP|AM|KX)-\\d+(?:\\.\\d+)?\\b", "\\b(?:RF|DEC|REQ)-\\d+\\b", "\\b[A-Z]{2}\\d{2}\\b(?!-)"],
+      "message": "A reference code (\"{match}\") inside a sentence. Name the thing in words; a code is allowed only as a label the design gives it."
+    },
+    {
+      "id": "spelling",
+      "severity": "warn",
+      "applies": ["pages"],
+      "patterns": ["\\bprogram\\b(?!ming)", "\\bcatalog\\b", "\\bcenter\\b(?! Integration)", "\\bfulfillment\\b", "\\b(?:organisation|authoris\\w+|recognis\\w+|standardis\\w+|prioritis\\w+|summaris\\w+|normalis\\w+|customis\\w+|minimis\\w+)\\b"],
+      "message": "Spelling \"{match}\". Use programme, catalogue, centre, fulfilment and -ize endings."
+    },
+    {
+      "id": "term",
+      "severity": "warn",
+      "applies": ["pages"],
+      "patterns": ["\\bvendors?\\b", "\\bWholesale readiness\\b", "\\bship notice intelligence\\b", "\\border lines?\\b", "\\bBOPIS\\b", "\\bBOSS\\b"],
+      "message": "Term \"{match}\". Use supplier, Supplier readiness, ASN intelligence, order items, and spell out buy online, pick up in store."
+    }
+  ],
+  "prompt": {
+    "banned_words": ["delve", "leverage", "robust", "seamless", "transformative", "pivotal", "bolster", "foster", "unpack", "underscore", "groundbreaking", "holistic", "testament", "streamline", "empower"],
+    "spellings": "programme, catalogue, centre, fulfilment, and -ize endings (organization, authorized)"
+  }
+}

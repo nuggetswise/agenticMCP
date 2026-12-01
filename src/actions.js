@@ -13,6 +13,7 @@ import * as D from './domain.js';
 import * as NR from './retailer.js';
 import { appendEvent, appendDocument, appendRow, overlayRow, currentSession } from './session.js';
 import { updateSupplierRule } from './governance.js';
+import { answerReasons } from './copy.js';
 
 const J = (s) => { try { return s ? JSON.parse(s) : {}; } catch { return {}; } };
 const money = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -425,6 +426,8 @@ export function checkAnswer(answer, { cards = [], results = [], outside = null, 
   } else if (/\b(?:card (?:is )?ready|the card below|press(?:es)? Approve)\b/i.test(text)) fail('no_card', 'It describes a card, but no card was raised. Call propose_action, or say why there is no card.');
   if (outside) { if (!text.includes(outside.owner)) fail('owner', `Name the owner: ${outside.owner}, in ${outside.where}.`); if (!/outside Trading Grid/i.test(text)) fail('outside', 'Say plainly that this is done outside Trading Grid.'); }
   if (expect && !cards.some((c) => c.action === expect.action) && !expect.refused) fail('expected', expect.reason);
+  // Writing rules shared with the page lint (copy-rules.json): banned words, filler, contrast constructions, one em dash.
+  for (const r of answerReasons(text)) fail(r.id, r.text);
   return out;
 }
 

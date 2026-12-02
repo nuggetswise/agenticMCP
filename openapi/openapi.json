@@ -1313,6 +1313,16 @@
       "description": "Store number, for example 114. Leave out for every store"
      },
      {
+      "name": "sku",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Item, for example ASH-BWL-4 (stoneware bowl set). Leave out for every item"
+      },
+      "description": "Item, for example ASH-BWL-4 (stoneware bowl set). Leave out for every item"
+     },
+     {
       "name": "as_of",
       "in": "query",
       "required": false,

@@ -2,7 +2,7 @@ import sqlite3, json, datetime as dt
 c=sqlite3.connect('' + __import__('os').environ.get('TG_DB','build/tg.db') + ''); c.row_factory=sqlite3.Row
 q=lambda s,*a:[dict(r) for r in c.execute(s,a)]
 T='2026-10-26T12:07:00.000Z'            # Monday 26 October 08:07 ET, the store report's moment
-PER={'q':('2026-09-27T04:00:00.000Z',T),'closed':('2026-03-29T04:00:00.000Z','2026-06-28T04:00:00.000Z'),'all':('2026-01-01T00:00:00.000Z',T)}
+PER={'q':('2026-09-27T04:00:00.000Z',T),'prev':('2026-03-29T04:00:00.000Z','2026-06-28T04:00:00.000Z'),'all':('2026-01-01T00:00:00.000Z',T)}
 names={r['id']:r['name'] for r in q("select id,name from parties")}
 orders=q("select * from orders where received_at<=? and retailer_id='NORTHFIELD' and stream!='marketplace'",T)
 po_set={o['po'] for o in orders}
@@ -107,6 +107,80 @@ lat=first("select max(period_end) p from store_activity where sent_at<=?",T)['p'
 emp=sorted(q("select store, sku, sold, on_hand from store_activity where period_end=? and on_hand=0",lat),key=lambda e:(not(e['store']=='114' and e['sku']=='ASH-BWL-4'),int(e['store']),e['sku']))
 items={r['sku']:r['description'] for r in q("select sku,description from items")}
 AV={'week_end':lat,'stores':first("select count(distinct store) n from store_activity where period_end=?",lat)['n'],'empty':[{'store':e['store'],'item':items[e['sku']],'sku':e['sku']} for e in emp]}
-out={'T':T,'NF':NF,'ASH':ASH}  # store availability left the Trading view (data rule, 2 December 2026)
+
+# ---- Supplier scorecard (2 December 2026): per supplier and period, invoices held and deductions taken as rates ----
+inv_all=q("select i.invoice, i.po, i.sent_at, i.total, o.supplier_id sup from invoices i join orders o on o.po=i.po where o.retailer_id='NORTHFIELD' and o.stream!='marketplace' and i.replaces is null")
+holds_all=[]
+for r in q("select a.sent_at at, a.body ab, i.reference inv, i.po, i.sender_id sup, i.body ib from documents a join documents i on i.doc_id=a.answers_doc_id where a.doc_type='824' and i.doc_type='810'"):
+    ab=json.loads(r['ab']); ib=json.loads(r['ib'])
+    v=sum(float(x.replace(',','')) for e in ab.get('errors',[]) for x in _re.findall(r'held value \$([\d,.]+)',e.get('allowed') or '')) if ab.get('action')=='TE' else (ib.get('total') or 0)
+    holds_all.append({'at':r['at'],'sup':r['sup'],'v':v})
+ded_all=q("select payee_id sup, amount, paid_at from adjustments where amount<0")
+def card(per):
+    lo,hi=PER[per]; base={x['id']:x for x in svc(per)['sup']}
+    out={}
+    for k in set(base)|{i['sup'] for i in inv_all if lo<i['sent_at']<=hi}:
+        if k not in names: continue
+        iv=[i for i in inv_all if i['sup']==k and lo<i['sent_at']<=hi]
+        hd=[h for h in holds_all if h['sup']==k and lo<h['at']<=hi]
+        dd=[d for d in ded_all if d['sup']==k and lo<d['paid_at']<=hi]
+        b=base.get(k,{})
+        out[k]={'n':names[k],'orders':b.get('orders',0),'otif':b.get('otif'),'fill':b.get('fill'),'inv_n':len(iv),'inv_v':money(sum(i['total'] for i in iv)),
+          'held_n':len(hd),'held_v':money(sum(h['v'] for h in hd)),'ded_n':len(dd),'ded_v':money(-sum(d['amount'] for d in dd))}
+    rows=list(out.values())
+    tot={x:sum(r[x] for r in rows) for x in ('orders','inv_n','inv_v','held_n','held_v','ded_n','ded_v')}
+    tot['otif']=svc(per)['otif']
+    fo=sum(v[2] for v in otif(lo,hi).values()); fr=sum(v[3] for v in otif(lo,hi).values()); tot['fill']=round(100*fr/fo,1) if fo else None
+    return {'sup':sorted(rows,key=lambda r:r['n']),'tot':tot}
+NF['card']={k:card(k) for k in PER}
+# ---- Inbound order risk at the page's moment: orders due this week with no ship notice; carrier delivery exceptions ----
+wk_lo=tday.strftime('%Y-%m-%d'); wk_hi=wk_end.strftime('%Y-%m-%d')
+risk=q("""select o.po, o.supplier_id sup, o.order_value v, o.requested_delivery req, o.ship_to from orders o where o.retailer_id='NORTHFIELD' and o.stream!='marketplace'
+ and o.received_at<=? and o.requested_delivery>=? and o.requested_delivery<=? and not exists(select 1 from shipments s where s.po=o.po and s.sent_at<=?) order by o.requested_delivery, o.order_value desc""",T,wk_lo,wk_hi,T)
+locs={r['id']:r['name'] for r in q("select id,name from locations")}
+NF['risk']={'noasn':[{'po':r['po'],'sup':names[r['sup']],'v':money(r['v']),'req':r['req'],'to':locs.get(r['ship_to'],r['ship_to'])} for r in risk],
+  'carrier':[{'po':r['po'],'at':r['at'],'ex':r['exceptions']} for r in q("select po, at, exceptions from carrier_events where at<=? and exceptions not in ('None','') and kind='delivery_receipt'",T)],
+  'week':[wk_lo,wk_hi]}
+# ---- Ashby: open value with Northfield at T ----
+ao=[o for o in open_ if o['supplier_id']=='ASHBY']
+ASH['open']={'n':len(ao),'v':money(sum(o['order_value'] for o in ao)),'stages':[{'s':s,'n':sum(1 for o in ao if o['stage']==s),'v':money(sum(o['order_value'] for o in ao if o['stage']==s))} for s in STG]}
+ASH['inv']={k:{'n':len([i for i in inv_all if i['sup']=='ASHBY' and PER[k][0]<i['sent_at']<=PER[k][1]]),'v':money(sum(i['total'] for i in inv_all if i['sup']=='ASHBY' and PER[k][0]<i['sent_at']<=PER[k][1]))} for k in PER}
+out={'T':T,'NF':NF,'ASH':ASH}
+
+# ---- Evidence rows: [type, reference, sent, from, to] for each figure (Source · Trading Grid · Insights) ----
+DOCS={}
+for d in q("select doc_type t, reference r, po, sent_at at, sender_id a, receiver_id b from documents where test=0 and sent_at<=? and doc_type in ('850','855','856','861','810','820','824')",T):
+    DOCS.setdefault(d['po'],[]).append(d)
+def evrow(d): return [d['t'],d['r'],d['at'],names.get(d['a'],d['a']),names.get(d['b'],d['b'])]
+def latest(po):
+    ds=[d for d in DOCS.get(po,[]) if d['t'] in ('850','855','856','861','810')]
+    return evrow(max(ds,key=lambda d:d['at'])) if ds else None
+def bytype(pos,t,lo=None,hi=None):
+    out=[]
+    for po in pos:
+        for d in DOCS.get(po,[]):
+            if d['t']==t and (lo is None or lo<d['at']<=hi): out.append(evrow(d))
+    return sorted(out,key=lambda r:r[2],reverse=True)
+EV={}
+EV['money']=[r for r in (latest(o['po']) for o in open_) if r]
+EV['due']=bytype([x['po'] for x in due],'810')
+EV['transit']=bytype([o['po'] for o in intransit],'856')
+EV['risk']=bytype([r['po'] for r in risk],'850')
+for k,(lo,hi) in PER.items():
+    pos=[o['po'] for o in q("select po from orders where retailer_id='NORTHFIELD' and stream!='marketplace'")]
+    EV['svc:'+k]=bytype(pos,'861',lo,hi)
+    hp=[d for d in q("select a.doc_type t, a.reference r, a.sent_at at, a.sender_id a, a.receiver_id b from documents a join documents i on i.doc_id=a.answers_doc_id where a.doc_type='824' and i.doc_type='810' and a.sent_at>? and a.sent_at<=?",lo,hi)]
+    EV['held:'+k]=[evrow(d) for d in hp]
+    EV['ded:'+k]=[evrow(d) for d in q("select distinct d.doc_type t, d.reference r, d.sent_at at, d.sender_id a, d.receiver_id b from adjustments x join documents d on d.reference=x.payment and d.doc_type='820' where x.amount<0 and x.paid_at>? and x.paid_at<=?",lo,hi)]
+    EV['aheld:'+k]=[evrow(d) for d in q("select a.doc_type t, a.reference r, a.sent_at at, a.sender_id a, a.receiver_id b from documents a join documents i on i.doc_id=a.answers_doc_id where a.doc_type='824' and i.doc_type='810' and i.sender_id='ASHBY' and a.sent_at>? and a.sent_at<=?",lo,hi)]
+    EV['aded:'+k]=[evrow(d) for d in q("select distinct d.doc_type t, d.reference r, d.sent_at at, d.sender_id a, d.receiver_id b from adjustments x join documents d on d.reference=x.payment and d.doc_type='820' where x.payee_id='ASHBY' and x.amount<0 and x.paid_at>? and x.paid_at<=?",lo,hi)]
+    EV['ashort:'+k]=[evrow(d) for d in q("select distinct d.doc_type t, d.reference r, d.sent_at at, d.sender_id a, d.receiver_id b from remittance_items x join documents d on d.reference=x.payment and d.doc_type='820' where x.payee_id='ASHBY' and x.paid<x.invoice_amount-0.005 and x.paid_at>? and x.paid_at<=?",lo,hi)]
+    apos=[o['po'] for o in q("select po from orders where supplier_id='ASHBY' and retailer_id='NORTHFIELD' and stream!='marketplace'")]
+    EV['aperf:'+k]=bytype(apos,'856',lo,hi)+bytype(apos,'861',lo,hi)
+EV['cash']=[evrow(d) for d in q("select d.doc_type t, d.reference r, d.sent_at at, d.sender_id a, d.receiver_id b from invoices i join documents d on d.doc_id=i.doc_id join orders o on o.po=i.po where o.supplier_id='ASHBY' and i.sent_at<=? and i.replaces is null and not exists(select 1 from remittance_items x where x.invoice=i.invoice and x.paid_at<=?)",T,T)]
+EV['aopen']=[r for r in (latest(o['po']) for o in ao) if r]
+out['EV']=EV
+
+#out={'T':T,'NF':NF,'ASH':ASH}  # store availability left the Trading view (data rule, 2 December 2026)
 json.dump(out,open(__import__('os').environ.get('OUT','ch2-data.json'),'w'))
-print(json.dumps({'open':[NF['open_n'],NF['open_v']],'transit':[NF['transit_n'],NF['transit_v']],'stages':stages,'unfilled':unfilled,'due':len(due),'svc_q':S['per']['q']['otif'],'svc_closed':S['per']['closed']['otif'],'nsup':len(suppliers),'watch':[s for s in S['per']['q']['sup'] if s['otif'] is not None and s['otif']<TARGET][:5],'A':A},indent=0)[:3000])
+print(json.dumps({'open':[NF['open_n'],NF['open_v']],'transit':[NF['transit_n'],NF['transit_v']],'stages':stages,'unfilled':unfilled,'due':len(due),'svc_q':S['per']['q']['otif'],'svc_prev':S['per']['prev']['otif'],'nsup':len(suppliers),'watch':[s for s in S['per']['q']['sup'] if s['otif'] is not None and s['otif']<TARGET][:5],'A':A},indent=0)[:3000])

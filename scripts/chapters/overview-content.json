@@ -3,7 +3,7 @@
  "hero": {
   "eyebrow": "Trading Grid for Retail",
   "title": "TG for Retail: from connectivity to intelligence",
-  "lead": "One supplier and one retailer, one quarter of trade. New items move from Marketplace into Wholesale, sell through the retailer's stores, run out on a shelf, are refilled, paid for early and measured. Each chapter is a working prototype on Trading Grid records.",
+  "lead": "One supplier and one retailer, one quarter of trade. New items move from Marketplace into Wholesale, sell through the retailer's stores, run out at a store, are refilled and paid for early. Each chapter is a working prototype on Trading Grid records.",
   "buttons": [
    [
     "View the chapters",
@@ -41,17 +41,12 @@
   {
    "key": "c3",
    "name": "Chapter 3 · Keep shelves full",
-   "question": "Which items sell, which shelves are empty, and why?"
+   "question": "Which items sell, where is stock at zero, and is DC replenishment keeping pace?"
   },
   {
    "key": "c4",
    "name": "Chapter 4 · Get paid sooner",
-   "question": "Which invoices are clean enough to fund today?"
-  },
-  {
-   "key": "c5",
-   "name": "Chapter 5 · Prove the value",
-   "question": "Did moving the new items into Wholesale pay off?"
+   "question": "Which invoices can be financed today?"
   },
   {
    "key": "av",
@@ -105,7 +100,15 @@
     "Why did this GTIN fail the GS1 check?"
    ],
    "base": "Trading Grid Catalogue",
-   "adds": "Moves Marketplace items into Wholesale on one GTIN, with the retailer's onboarding pipeline beside them."
+   "found": {
+    "primary": "Trading Grid Catalogue",
+    "supporting": "Partner Hub for the onboarding pipeline; Trading Grid Insights for the order and inventory documents",
+    "increment": "One item record and one stock view across Marketplace and Wholesale"
+   },
+   "prods": [
+    "Trading Grid Catalogue",
+    "Trading Grid Insights"
+   ]
   },
   {
    "id": "programme-readiness",
@@ -152,7 +155,15 @@
     "What is missing before Wholesale can be approved?"
    ],
    "base": "Trading Grid Catalogue",
-   "adds": "Reuses the approved Drop-ship setup, so the supplier enters only what differs."
+   "found": {
+    "primary": "Trading Grid Catalogue",
+    "supporting": "Partner Hub for the approval; Trading Grid Intelligence for trade testing",
+    "increment": "A second programme set up from the first programme's approved values"
+   },
+   "prods": [
+    "Trading Grid Catalogue",
+    "Trading Grid Intelligence"
+   ]
   },
   {
    "id": "see-the-relationship",
@@ -198,8 +209,17 @@
     "Which suppliers are below the on-time, in-full target, and why?",
     "What falls due this week, and from which suppliers?"
    ],
-   "base": "Data Platform",
-   "adds": "Joins money and service for each trading partner in one view, with a watchlist below target."
+   "base": "Trading Grid Insights and Data Platform",
+   "found": {
+    "primary": "Trading Grid Insights and Data Platform",
+    "supporting": "Trading Grid Intelligence for invoice holds and deductions; Command Center for monitoring",
+    "increment": "A joined view of each order from purchase order to payment, with scorecards against the retailer's target"
+   },
+   "prods": [
+    "Trading Grid Insights",
+    "Data Platform",
+    "Trading Grid Intelligence"
+   ]
   },
   {
    "id": "keep-shelves-full",
@@ -210,9 +230,9 @@
     "ret"
    ],
    "url": "https://tg-retail-demo-mcp.onrender.com/p/p9",
-   "problem": "Store activity arrives every week from every store. Nobody reads it line by line, so an empty shelf costs sales before anyone knows its cause.",
+   "problem": "Store sales and stock reports arrive every week from every store. Nobody reads them line by line, so shortfalls surface only when stores report zero stock.",
    "why": "Out-of-stocks and overstocks cost retailers $1.73 trillion in 2025, 6.5% of global retail sales. Source: IHL Group, via Chain Store Age.",
-   "result": "Empty shelves are ranked by lost sales at retail, each split into a supply or shelf cause, and the refill order is shipped and invoiced.",
+   "result": "Rate of sale, sell-through, weeks of supply and stores at zero stock by item, with fill rate and short-shipped cases by DC, so each side sees where to act.",
    "viz": [
     [
      "Today",
@@ -221,32 +241,40 @@
     ],
     [
      "Data Platform",
-     "Rate of sale and in-stock rate by item and category",
+     "Sales and stock by item and store from store reports (EDI 852, 846)",
      "rule"
     ],
     [
      "Data Platform",
-     "Lost sales at retail, split by supply or shelf cause",
+     "Fill rate and short-shipped cases by DC (EDI 850, 855, 856, 861)",
      "rule"
     ],
     [
      "Decision",
-     "Retailer decides every store order",
+     "The retailer decides every store order in its own system",
      "per"
     ],
     [
      "Result",
-     "Refill received and invoiced",
+     "Each side knows which items and stores to act on",
      "res"
     ]
    ],
-   "checks": "Values read at the retailer's retail price. The retailer decides every order and transfer in its own system.",
+   "checks": "Store analytics need the retailer's authorized store sales and inventory reports. Replenishment is measured by DC; no store fill rate from DC orders. No lost-sales or on-shelf figures.",
    "questions": [
-    "Why did this store run out of the item?",
-    "Which stores hold too much stock, and where could it go?"
+    "Which items sell fastest against their stock?",
+    "Which stores report zero stock, and for how long?"
    ],
    "base": "Data Platform",
-   "adds": "Reads store activity as a merchandiser does: rate of sale, lost sales with cause, stock health and new-item tracking. Supplier Hub VMI places the order where the supplier runs replenishment."
+   "found": {
+    "primary": "Data Platform",
+    "supporting": "Trading Grid Insights for order and shipment evidence",
+    "increment": "Item sell-through from store reports, with DC replenishment performance, by role"
+   },
+   "prods": [
+    "Data Platform",
+    "Trading Grid Insights"
+   ]
   },
   {
    "id": "get-paid-sooner",
@@ -257,8 +285,8 @@
    ],
    "url": "https://tg-retail-demo-mcp.onrender.com/p/p27",
    "problem": "The supplier waits out its payment terms on invoices the retailer's own receiving advice already confirms in full.",
-   "why": "Suppliers pay 1% to 5% of an invoice per 30 days to factor it. Source: NerdWallet, invoice factoring costs.",
-   "result": "A lending partner advances clean invoices the same morning, repaid from the retailer's payments as they arrive.",
+   "why": "When a retailer dispute holds payment, a supplier can run short of cash to fulfil its next orders, from that retailer and others.",
+   "result": "The lending partner sets the limit and advances clean invoices, repaid from the retailer's payments as they arrive.",
    "viz": [
     [
      "Today",
@@ -272,12 +300,12 @@
     ],
     [
      "Decision",
-     "Supplier requests funding",
+     "Supplier requests financing",
      "per"
     ],
     [
      "Partner",
-     "The lending partner advances 100% by API",
+     "The lending partner decides and advances by API",
      "rule"
     ],
     [
@@ -288,58 +316,19 @@
    ],
    "checks": "Clean: receiving advice covers every order item in full and no application advice holds the invoice. Nothing goes to the retailer.",
    "questions": [
-    "Which invoices can't be funded, and why?",
-    "What will funding the clean invoices cost?"
+    "Which invoices can't be financed, and why?",
+    "Which invoices can be financed today?"
    ],
-   "base": "Trading Grid Intelligence",
-   "adds": "Funds clean invoices through a lending partner, proved clean by Intelligence's invoice match."
-  },
-  {
-   "id": "prove-the-value",
-   "area": "c5",
-   "title": "Retail value measurement",
-   "side": [
-    "sup",
-    "ret"
-   ],
-   "url": "https://tg-retail-demo-mcp.onrender.com/p/p7",
-   "problem": "A supplier and a retailer launch a programme but cannot show what it changed: the measures sit in separate systems and periods.",
-   "why": "Poor product data management restricts grocery suppliers' sales by 1% to 3% and adds 5% to their cost of sales. Source: GS1 UK.",
-   "result": "A verdict per measure, the quarter before the programme against the quarter with it, and a net impact line for the programme.",
-   "viz": [
-    [
-     "Today",
-     "No baseline for a programme change",
-     "gap"
-    ],
-    [
-     "Data Platform",
-     "Baseline: the closed quarter, existing items",
-     "rule"
-    ],
-    [
-     "Data Platform",
-     "With change: this quarter, new items included",
-     "rule"
-    ],
-    [
-     "Intelligence",
-     "Exceptions per 100 orders",
-     "rule"
-    ],
-    [
-     "Result",
-     "A verdict per measure and a net impact line",
-     "res"
-    ]
-   ],
-   "checks": "Every measure comes from documents Trading Grid carried. No OpenText revenue appears on the page.",
-   "questions": [
-    "Did the Wholesale programme pay off for the supplier?",
-    "Which measures got worse, and why?"
-   ],
-   "base": "Data Platform",
-   "adds": "Measures a relationship before and after a programme change, measure by measure, with a verdict."
+   "base": "Kanmon, through OpenText supplier access",
+   "found": {
+    "primary": "Kanmon, through OpenText supplier access",
+    "supporting": "Trading Grid Insights for permitted transaction evidence; Trading Grid Intelligence for the clean-invoice match",
+    "increment": "Clean invoices offered for financing; Kanmon decides eligibility, underwriting and funding"
+   },
+   "prods": [
+    "Trading Grid Intelligence",
+    "Trading Grid Insights"
+   ]
   },
   {
    "id": "aviator-and-mcp",
@@ -385,8 +374,16 @@
     "Why did this store run out of the item?",
     "Which invoices can't be funded, and why?"
    ],
-   "base": "Trading Grid Platform",
-   "adds": "Writes the retail questions each chapter answers; Aviator and MCP carry them."
+   "base": "Trading Grid platform",
+   "found": {
+    "primary": "Trading Grid platform",
+    "supporting": "Each base product's evidence, including Trading Grid Insights for transaction history",
+    "increment": "The Retail questions each chapter answers; MCP for customers' own agents, with endpoints proposed, not all available today"
+   },
+   "prods": [
+    "Trading Grid Platform",
+    "Trading Grid Insights"
+   ]
   }
  ],
  "next": {
@@ -394,8 +391,8 @@
   "text": "Peak readiness, a buyer action queue, and packaging EPR and Scope 3 reporting, offered to Command Center as Retail use cases."
  },
  "usecases": {
-  "eyebrow": "Five chapters",
-  "title": "One trading relationship, from first item to proven value"
+  "eyebrow": "Four chapters",
+  "title": "One trading relationship, from first item to early cash"
  },
  "close": {
   "title": "Start with the chapter that costs you most",

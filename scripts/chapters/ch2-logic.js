@@ -17,6 +17,7 @@ const NEXT = "https://tg-retail-demo-mcp.onrender.com/p/p9";
 const SRC = {
   orders:"Purchase orders, acknowledgments, ship notices, receiving advice, invoices and remittances · EDI 850, 855, 856, 861, 810, 820",
   partners:"Partner master data",
+  insights:"Source · Trading Grid · Insights",
   stores:"Northfield's store activity reports · EDI 852",
   intel:"Trading Grid · Intelligence"};
 const src = (k, extra) => `<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3)"><span class="lab" style="margin:0">Source</span>${[].concat(k).map(x => E.tag(SRC[x])).join("")}</div>${extra ? `<p style="margin:var(--space-2) 0 0">${extra}</p>` : ""}`;
@@ -84,15 +85,15 @@ function record(id){
     return {title:"Open value by stage", chip:["Quarter to date", ""], meta:`Northfield · ${n0(NF.suppliers.length)} suppliers · as of Monday 08:07`,
       body:NF.stages.map(s => bar(s.s, s.n, s.v, mx, s.s === "Acknowledged" && NF.unfilled ? `${M(NF.unfilled)} unfilled at acknowledgment` : "")).join("")
         + `<span class="lab" style="margin-top:var(--space-4)">Suppliers by open value</span>` + tbl("sup", ["Supplier", "Open orders", "Open value"], NF.suppliers.map(s => `<tr>${td(esc(s.n))}${td(n0(s.open), 1)}${td(M(s.v), 1)}</tr>`))
-        + E.details("d:money", src(["orders", "partners"], "Paid orders leave the view. A stage is the latest document Trading Grid carried for the order."))}; }
+        + E.details("d:money", src(["insights", "orders", "partners"], "Paid orders leave the view. A stage is the latest document Trading Grid carried for the order."))}; }
   if (k === "due") { const days = {}; NF.due.forEach(x => { days[x.due] = (days[x.due] || 0) + x.v; });
     return {title:"Due this week", chip:[`${n0(NF.due.length)} invoices`, ""], meta:"Northfield accounts payable schedules each payment in its own system",
       body:`<div class="days">${Object.entries(days).map(([d, v]) => `<div><span>${esc(d)}</span><b>${M(v)}</b></div>`).join("")}</div>`
         + tbl("due", ["Order", "Supplier", "Amount", "Due"], NF.due.map(x => `<tr>${td("PO " + esc(x.po.slice(3)))}${td(esc(x.sup))}${td(M(x.v), 1)}${td(esc(x.due))}</tr>`))
-        + E.details("d:due", src("orders", "Due date: invoice date plus the supplier's payment terms."))}; }
+        + E.details("d:due", src(["insights", "orders"], "Due date: invoice date plus the supplier's payment terms."))}; }
   if (k === "transit") return {title:"In transit", chip:[`${n0(NF.transit_n)} orders`, ""], meta:"Shipped, not yet received · by requested delivery date",
       body:tbl("tr", ["Requested delivery", "Orders", "Value"], NF.coming.map(c => `<tr>${td(esc(c[0].slice(5).replace("-", "/")))}${td(n0(c[1]), 1)}${td(M(c[2]), 1)}</tr>`))
-        + E.details("d:tr", src("orders"))};
+        + E.details("d:tr", src(["insights", "orders"]))};
   if (k === "svc") { const w = watch();
     return {title:"Suppliers by service", chip:[w.length ? `${w.length} below target` : "All on target", w.length ? "amber" : ""], meta:`On time, in full against Northfield's ${NF.target}% target · ${perName()}`,
       body:(w.length ? `<span class="lab">Watchlist · below ${NF.target}%</span>` + tbl("w", ["Supplier", "On time, in full", "Fill rate", "Orders received"], w.map(s => `<tr>${td(esc(s.n))}${td(pct(s.otif), 1)}${td(pct(s.fill), 1)}${td(n0(s.orders), 1)}</tr>`)) : "")
@@ -116,6 +117,20 @@ function record(id){
   return {title:"", body:""};
 }
 
+E.tips({
+  "Open orders":"Value of Northfield's purchase orders not yet paid, at the stage of the latest document Trading Grid carried. Source · EDI 850 to 820",
+  "Open value by stage":"Each open order sits at the stage of its latest document: ordered, acknowledged, shipped, received or invoiced. Source · Trading Grid · Insights",
+  "Due this week":"Invoices whose due date (invoice date plus payment terms) falls this week. Source · EDI 810",
+  "In transit":"Orders with a ship notice and no receiving advice yet. Source · EDI 856, 861",
+  "On time, in full":"Orders received on or before the requested delivery date with every case ordered. Target from Northfield's supplier guide. Source · EDI 850, 861",
+  "Fill rate":"Cases on the supplier's ship notices ÷ cases ordered. Source · EDI 850, 856",
+  "Cash coming in":"Ashby's unpaid Northfield invoices, by due date. Source · EDI 810",
+  "Deductions taken":"Amounts Northfield deducted on its remittances. Source · Trading Grid · Intelligence",
+  "Paid short":"Remittances that paid less than the invoice. Source · EDI 820",
+  "Invoices held":"Ashby invoices Northfield rejected or held with an application advice. Source · Trading Grid · Intelligence",
+  "Suppliers by open value":"Each supplier's open orders and their value. Source · EDI 850",
+  "Watchlist":"Suppliers with at least 3 orders received whose on time, in full rate is below target."
+});
 E.page = {
   head:() => ({title:title(), event:"Northfield's store activity report arrived.", goal:nf() ? "What is open, what is late, and which supplier fixes it." : "What Northfield owes Ashby and how Ashby is serving it.",
     figs:tiles().map(t => [t[0], t[1], t[2], "sec:" + t[3], t[4]]), period:{options:PERIODS, value:V.per}}),

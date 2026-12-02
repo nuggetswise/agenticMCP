@@ -25,7 +25,13 @@ r2 = lambda x: round(x, 2)
 # ---------- store activity (852) ----------
 weeks = [r['period_end'] for r in q("select distinct period_end from store_activity where sent_at<=? order by period_end", T)]
 L, P = weeks[-1], weeks[-2]
-rows = q("select period_end w, sku, store, sold, on_hand, received from store_activity where sent_at<=? and sku in (%s)" % ','.join('?' * len(SKUS)), T, *SKUS)
+rows = q("select period_end w, sku, store, sold, on_hand, received, sent_at from store_activity where sent_at<=? and sku in (%s)" % ','.join('?' * len(SKUS)), T, *SKUS)
+# Evidence: the store activity report (EDI 852) each row came from, matched on its send time.
+DOC852 = {r['sent_at']: [r['doc_id'], r['reference'], r['sent_at']] for r in q("select doc_id, reference, sent_at from documents where doc_type='852' and sent_at<=?", T)}
+REP852 = {}  # (sku, week) -> [ref, sent_at]
+for r in rows:
+    d = DOC852.get(r['sent_at'])
+    if d: REP852[(r['sku'], r['w'])] = [d[1], d[2]]
 R = {}
 for r in rows: R.setdefault((r['sku'], r['store']), {})[r['w']] = r
 nstores = len({k[1] for k in R})
@@ -64,6 +70,10 @@ for (sku, store), h in R.items():
            'now': [h[L]['sold'], oh, h[L]['received']], 'prev': [h[P]['sold'], h[P]['on_hand'], h[P]['received']] if P in h else None}
     health.append(row)
     if rt >= 1 and (oh == 0 or dos < LOW_DAYS):
+        before = [h[w]['sold'] for w in weeks if w in h and h[w]['on_hand'] > 0][-4:]
+        row['before'] = r2(st.mean(before)) if before else None
+        row['trend'] = [[h[w]['sold'], h[w]['on_hand'], h[w]['received']] if w in h else None for w in weeks]
+        row['ev'] = [REP852[(sku, w)] for w in weeks if (sku, w) in REP852]
         zeros = 0
         for w in reversed(weeks):
             if w in h and h[w]['on_hand'] == 0: zeros += 1
@@ -79,7 +89,9 @@ def by_item(s):
     sold4 = sum(sum(R[k][w]['sold'] for w in weeks[-4:] if w in R[k]) for k in ks); oh = sum(R[k][L]['on_hand'] for k in ks)
     return {'sku': s, 'name': desc[s], 'st': r2(100 * sold4 / max(1, sold4 + oh)), 'wos': r2(oh / max(1, ros(s, L)['units'])), 'oh': oh, 'oh_v': r2(retail[s] * oh),
             'low': sum(1 for x in low if x['sku'] == s)}
-STOCK = {'bands': bands, 'over_v': r2(sum(o['over_v'] for o in over)), 'over_n': len(over), 'over': over, 'by_item': [by_item(s) for s in SKUS],
+tot_sold4 = sum(sum(R[k][w]['sold'] for w in weeks[-4:] if w in R[k]) for k in R)
+tot_oh = sum(R[k][L]['on_hand'] for k in R if L in R[k])
+STOCK = {'st_all': r2(100 * tot_sold4 / max(1, tot_sold4 + tot_oh)), 'bands': bands, 'over_v': r2(sum(o['over_v'] for o in over)), 'over_n': len(over), 'over': over, 'by_item': [by_item(s) for s in SKUS],
          'low_n': len(low), 'zero_n': sum(1 for x in low if x['state'] == 'Zero stock'), 'low_stores': len({x['store'] for x in low}), 'rows': len(health)}
 
 # New-item tracker: the bowl set and tablecloth against their category's established item.
@@ -134,8 +146,13 @@ DC = {'all': out(agg[('ALL', None)]), 'dcs': [{'dc': DCN[d], **out(agg[(d, None)
       'items': [{'sku': s, 'name': desc[s], 'dc': DCN[d] if d != 'ALL' else 'Both', **out(agg[(d, s)])} for (d, s) in agg if s and d != 'ALL'],
       'item_all': {s: out(agg[('ALL', s)]) for (d, s) in agg if s and d == 'ALL'}}
 DC['items'].sort(key=lambda x: (-x['short'], x['name']))
+def docs_of(po, types):
+    return [[d['doc_type'], d['reference'], d['sent_at']] for d in q("select doc_type, reference, sent_at from documents where po=? and sent_at<=? and doc_type in (%s) order by sent_at" % ','.join('?' * len(types)), po, T, *types)]
+short_pos = sorted(agg[('ALL', None)]['short_orders'])
+DC['ev_short'] = [d for po in short_pos for d in docs_of(po, ['850', '856'])]
 outstanding.sort(key=lambda x: (x['due'], -x['v']))
-OUTS = {'n': len({x['po'] for x in outstanding}), 'cases': sum(x['cases'] for x in outstanding), 'v': r2(sum(x['v'] for x in outstanding)), 'rows': outstanding}
+OUTS_EV = [d for po in sorted({x['po'] for x in outstanding}) for d in docs_of(po, ['850', '855'])]
+OUTS = {'ev': OUTS_EV, 'n': len({x['po'] for x in outstanding}), 'cases': sum(x['cases'] for x in outstanding), 'v': r2(sum(x['v'] for x in outstanding)), 'rows': outstanding}
 
 # ---------- Store 114's refill (NR-451208) and Ashby's stock ----------
 docs = q("select doc_type, reference, sent_at, sender_id, receiver_id, body from documents where po='NR-451208' and sent_at<=? order by sent_at", T)
@@ -153,7 +170,9 @@ for d in q("select reference, sent_at, body from documents where doc_type='846' 
 STOCK846 = [{'sku': s, 'qty': sum(v for (w, k), v in last.items() if k == s)} for s in SKUS if any(k == s for (w, k) in last)]
 s114 = R.get(('ASH-BWL-4', '114'), {})
 REF114 = {'weeks': [[w, s114[w]['sold'], s114[w]['on_hand'], s114[w]['received']] for w in weeks if w in s114]}
-out_ = {'T': T, 'L': L, 'P': P, 'weeks': weeks, 'low_days': LOW_DAYS, 'items': items, 'cats': cats, 'ROS': ROS, 'STOCK': STOCK, 'low': low, 'track': track,
+EV846 = [['846', d['reference'], d['sent_at']] for d in q("select reference, sent_at from documents where doc_type='846' and sender_id='ASHBY' and receiver_id='NORTHFIELD' and sent_at<=? order by sent_at desc limit 2", T)]
+EV852L = [[ '852', d[1], d[2]] for d in DOC852.values() if d[1].endswith(L.replace('-', ''))]
+out_ = {'ev846': EV846, 'ev852': EV852L, 'T': T, 'L': L, 'P': P, 'weeks': weeks, 'low_days': LOW_DAYS, 'items': items, 'cats': cats, 'ROS': ROS, 'STOCK': STOCK, 'low': low, 'track': track,
         'DC': DC, 'OUTS': OUTS, 'refill': REFILL, 'r114': REF114, 's846': STOCK846}
 json.dump(out_, open(os.environ.get('OUT', 'ch3-data.json'), 'w'))
 print(json.dumps({'ROS': ROS, 'low': [(x['store'], x['sku'], x['state'], x['dos'], x['zero_reports']) for x in low][:12], 'low_n': len(low), 'bands': bands,

@@ -111,5 +111,10 @@ export default {
       ['Ridge Footwear', 'Setup', '2026-09-19', 'Footwear'], ['Lumen Candle Co', 'Approval', '2026-09-21', 'Home'], ['Bayside Ceramics', 'Catalogue', '2026-09-10', 'Tableware'],
       ['Cobalt Cookware', 'First order', '2026-09-23', 'Kitchen'], ['Meadow Honey Farms', 'Setup', '2026-09-24', 'Pantry']];
     for (const [supplier, stage, since, category] of pipe) L.event({ at: et(since, '09:00'), kind: 'onboarding.stage', po: null, system: 'Northfield supplier programme', party: 'NORTHFIELD', channel: 'API', data: { supplier, programme: 'Wholesale', stage, category, blocked: supplier === 'Westfield Glass' ? 'Carrier labels missing' : null } });
+    // 5. Early cash (plan, 2 December 2026): Ashby's financing application to Kanmon, filled by Trading Grid from records it holds
+    //    and sent with Priya Raman's consent, and Kanmon's decision with the limit and terms. Kanmon decides credit; Trading Grid
+    //    never does. No fee is recorded here: OpenText does not charge for funding or quote Kanmon's charge. Invented values.
+    L.event({ at: et('2026-11-23', '10:00'), kind: 'financing.application', po: null, system: 'Trading Grid', party: 'ASHBY', channel: 'API', data: { to: 'Kanmon', by: 'Priya Raman', consent: 'Trading history with Northfield shared with Kanmon', filled_from: ['Partner master data: legal name', 'Trading history with Northfield: invoices, days to pay, deductions, paid short'], basis: 'Invented (plan, 2 December 2026)' } });
+    L.event({ at: et('2026-11-24', '10:00'), kind: 'financing.decision', po: null, system: 'Kanmon', party: 'ASHBY', channel: 'API', data: { decision: 'Approved', limit: 500000, advance: '100% of a clean invoice', repaid_from: "Northfield's payments", agreement: 'AGR-ASHBY-KANMON', basis: 'Invented (plan, 2 December 2026)' } });
   },
 };

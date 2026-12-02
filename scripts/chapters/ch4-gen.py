@@ -49,8 +49,15 @@ for n, i in byn.items():
         p = later.get(n)
         if p: row['pd'] = (d_(p['paid_at']) - DAY0).days; row['pv'] = round(p['paid'], 2)
         C.append(row)
+# Evidence (plan, 2 December 2026): the documents behind each invoice's test, as Trading Grid carried them by T.
+def ev(n, po):
+    ds = q("""select doc_type t, reference r, sent_at a from documents where sent_at<=? and (
+               (doc_type='810' and reference in (?, ?)) or (doc_type in ('861','824') and po=?)) order by sent_at""", T, n, n + 'C', po)
+    return [[d['t'], d['r'], d['a']] for d in ds]
+for r in C + N: r['ev'] = ev('INV-' + r['n'], 'NR-' + r['po'])
 C.sort(key=lambda r: (r['n'] != '451208', -r['dd'], -r['v']))
 N.sort(key=lambda r: r['dd'])
-out = {'C': C, 'N': N, 'T': T, 'open': '451208'}
+K = [{'kind': e['kind'], 'at': e['at'], **json.loads(e['data'])} for e in q("select kind, at, data from events where kind in ('financing.application','financing.decision') and at<=? order by at", T)]
+out = {'C': C, 'N': N, 'T': T, 'open': '451208', 'K': K}
 json.dump(out, open(os.environ.get('OUT', 'ch4-data.json'), 'w'))
 print(len(C), len(N), round(sum(r['v'] for r in C), 2), [r for r in C if r['n'] == '451208'], N[:8], sum(1 for r in C if 'pd' not in r))

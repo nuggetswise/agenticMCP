@@ -569,12 +569,8 @@ const SETUP = [
   {f:"DC appointment", w:null, c:"Missing", d:"DC 2 dock window 06:00 to 14:00", edit:true}];
 const CLS = {"Reusable":"brand","Different for Wholesale":"amber","Missing":"amber","Not applicable":""};
 const T3 = [
-  {route:"Pipe17", tag:"Pipe17 · API", test:"Wholesale order", at:T(1,10,0), fr:"Pipe17", to:"Ashby's 3PL warehouse", by:"Pipe17 · API"},
-  {route:"Pipe17", tag:"Pipe17 · API", test:"Shipment confirmation with an SSCC per carton", at:T(1,10,20), fr:"Ashby's 3PL warehouse", to:"Pipe17", by:"Pipe17 · API"},
-  {route:"Pipe17", tag:"Pipe17 · API", test:"Inventory", at:T(1,10,40), fr:"Ashby's 3PL warehouse", to:"Pipe17", by:"Pipe17 · API"},
-  {route:"Pipe17", tag:"Pipe17 · API", test:"Cancellation before pick", at:T(1,11,0), fr:"Pipe17", to:"Ashby's 3PL warehouse", by:"Pipe17 · API"},
   {route:"Trading Grid", tag:"Warehouse shipping order · EDI 940", test:"Warehouse shipping order", at:T(1,11,20), fr:"Ashby Supplier", to:"Ashby's 3PL warehouse", by:"Ashby · EDI 940"},
-  {route:"Trading Grid", tag:"Warehouse shipping advice · EDI 945", test:"Warehouse shipping advice with an SSCC per carton", at:T(1,11,40), fr:"Ashby's 3PL warehouse", to:"Ashby Supplier", by:"Ashby's 3PL warehouse · EDI 945"}].filter(t => t.route !== "Pipe17");
+  {route:"Trading Grid", tag:"Warehouse shipping advice · EDI 945", test:"Warehouse shipping advice with an SSCC per carton", at:T(1,11,40), fr:"Ashby's 3PL warehouse", to:"Ashby Supplier", by:"Ashby's 3PL warehouse · EDI 945"}];
 const TN = [
   {tag:"Purchase order · EDI 850", test:"Purchase order to a test sales order in the Supplier ERP", at:T(1,13,0), fr:"Northfield Retailer", to:"Ashby Supplier", by:"Northfield · EDI 850"},
   {tag:"Order acknowledgment · EDI 855", test:"Order acknowledgment inside 24 hours", at:T(1,13,20), fr:"Ashby Supplier", to:"Northfield Retailer", by:"Ashby · EDI 855"},

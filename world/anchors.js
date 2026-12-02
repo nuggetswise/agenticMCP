@@ -86,9 +86,9 @@ export function anchors(L, W) {
     items: [{ sku: 'ASH-MUG-12', gtin: ITEM['ASH-MUG-12'].gtin, product_name: ITEM['ASH-MUG-12'].description, uom: 'CA' }, { sku: 'ASH-NAP-4', gtin: '10614141000133', product_name: ITEM['ASH-NAP-4'].description, uom: 'CA' }],
     rules: ['GS1-1', 'GS1-2', 'NF-4.14'], result: '1 of 2 items compliant', findings: [{ sku: 'ASH-NAP-4', rule: 'GS1-1', gtin: '10614141000133', finding: 'Check digit is 2, not 3' }] });
   ev(L, day('2026-10-12', '09:10'), 'catalogue.corrected', null, 'Trading Grid', 'ASHBY', 'API', { programme: 'Wholesale', by: 'Priya Raman', sku: 'ASH-NAP-4', from: '10614141000133', to: ITEM['ASH-NAP-4'].gtin, result: '2 of 2 items compliant' });
-  for (const [hm, route, test] of [['10:00', 'Pipe17 · API', 'Wholesale order'], ['10:20', 'Pipe17 · API', 'Shipment confirmation with an SSCC per carton'], ['10:40', 'Pipe17 · API', 'Inventory'], ['11:00', 'Pipe17 · API', 'Cancellation before pick'],
-    ['11:20', 'Trading Grid · EDI 940', 'Warehouse shipping order'], ['11:40', 'Trading Grid · EDI 945', 'Warehouse shipping advice with an SSCC per carton']])
-    ev(L, day('2026-10-13', hm), 'programme.test', null, 'Trading Grid', 'KINROSS', route.endsWith('API') ? 'API' : route.slice(-7), { programme: 'Wholesale', suite: '3PL tests at Kinross Groveport', route, test, result: 'Passed' });
+  // Owner decision, 2 December: the 3PL tests run on the Trading Grid route only (EDI 940 and 945); the Pipe17 tests are removed.
+  for (const [hm, route, test] of [['11:20', 'Trading Grid · EDI 940', 'Warehouse shipping order'], ['11:40', 'Trading Grid · EDI 945', 'Warehouse shipping advice with an SSCC per carton']])
+    ev(L, day('2026-10-13', hm), 'programme.test', null, 'Trading Grid', 'KINROSS', route.slice(-7), { programme: 'Wholesale', suite: '3PL tests at Kinross Groveport', route, test, result: 'Passed' });
   for (const [hm, set, test] of [['13:00', 'EDI 850', 'Purchase order to a test sales order in the Supplier ERP'], ['13:20', 'EDI 855', 'Order acknowledgment inside 24 hours'], ['13:40', 'EDI 856', 'Ship notice with an SSCC on every carton'],
     ['14:00', 'EDI 846', 'Inventory advice: ASH-MUG-12, 108 cases available at Kinross Groveport (Kinross’s 12:00 reading)'], ['14:20', 'EDI 810', 'Invoice with Northfield’s PO number']])
     ev(L, day('2026-10-13', hm), 'programme.test', null, 'Trading Grid', 'NORTHFIELD', set, { programme: 'Wholesale', suite: 'Northfield tests', route: `Trading Grid · ${set}`, test, result: 'Passed' });

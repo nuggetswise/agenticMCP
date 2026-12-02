@@ -15,7 +15,30 @@ const DAYS = ["Wed","Thu","Fri","Sat","Sun","Mon","Tue"];
 E.init({docTitle:"Early Cash", start:9 * 60, days:DAYS, sides:[{id:"ashby", person:"Priya Raman", company:"Ashby Supplier", label:"Receivables", aviator:"ashby"}]});
 document.head.insertAdjacentHTML("beforeend", `<style id="p27-style">.p27box{margin-top:var(--space-3);background:var(--surface-subtle);border-radius:var(--radius-md);padding:var(--space-3)}.p27box.amber{background:var(--ot-warn-tint)}.p27box .th{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}.p27box .tt{font-size:var(--ui-fs-card-title);font-weight:var(--ui-fw-semibold);color:var(--text-heading)}.p27box table.ow th{background:transparent}.p27box .reason{margin:var(--space-2) 0 0}.bulk .lnk{margin-left:var(--space-2)}#rech:focus:not(:focus-visible){outline:none}</style>`);
 E.EVNOW = D.T;
-const V = {tab:"avail"};
+document.head.insertAdjacentHTML("beforeend", `<style id="p27-tabs">.ectabs{display:flex;gap:var(--space-1);border-bottom:1px solid var(--border-subtle);padding:0 var(--space-3)}.ectabs button{background:none;border:0;border-bottom:2px solid transparent;padding:var(--space-2) var(--space-2);font:inherit;font-size:var(--ui-fs-body);color:var(--text-muted);cursor:pointer;margin-bottom:-1px}.ectabs button[aria-selected="true"]{color:var(--text-heading);border-bottom-color:var(--brand-primary);font-weight:var(--ui-fw-semibold)}.ectabs button:focus-visible{outline:2px solid var(--focus-ring, var(--brand-primary));outline-offset:2px}</style>`);
+function drawTabs(){
+  let el = document.getElementById("ectabs");
+  if (!el) { const list = document.getElementById("list"); if (!list) return; list.insertAdjacentHTML("beforebegin", `<div class="ectabs" id="ectabs" role="tablist" aria-label="Invoices"></div>`); el = document.getElementById("ectabs");
+    el.addEventListener("click", e => { const b = e.target.closest("[data-ectab]"); if (!b) return; V.tab = b.dataset.ectab; E.render(); const f = document.querySelector(`[data-ectab="${V.tab}"]`); if (f) f.focus(); });
+    el.addEventListener("keydown", e => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const ids = TABS().map(t => t[0]); let i = ids.indexOf(V.tab); i = (i + (e.key === "ArrowRight" ? 1 : ids.length - 1)) % ids.length; V.tab = ids[i]; E.render(); const f = document.querySelector(`[data-ectab="${V.tab}"]`); if (f) f.focus(); e.preventDefault(); }); }
+  el.innerHTML = TABS().map(t => `<button type="button" role="tab" data-ectab="${t[0]}" aria-selected="${V.tab === t[0]}" tabindex="${V.tab === t[0] ? 0 : -1}">${esc(t[1])}</button>`).join("");
+}
+const V = {tab:"avail", per:"q"};
+/* Period switch (2 December 2026): This quarter, Previous quarter, Compare, All trading. Only figures measured over time follow it:
+   cash advanced ahead of terms (none before Ashby's Kanmon agreement of 2 November) and Northfield's days to pay. The invoice tabs
+   (Available for financing, Not eligible, All) sit above the invoice list, as in Kanmon's layout. */
+const PERIODS = [["q", "This quarter"], ["prev", "Previous quarter"], ["cmp", "Compare"], ["all", "All trading"]];
+const PX = () => V.per === "cmp" ? "q" : V.per;
+const dtp = p => (D.PER || {})[p] || {};
+const days1 = v => v == null ? "No previous quarter" : v.toFixed(1) + " days";
+function dtpLine(){
+  const c = dtp(PX()), pv = dtp("prev");
+  if (V.per !== "cmp") return `<b>Northfield's days to pay</b> · ${days1(c.days)} on average · ${n0(c.n || 0)} invoices paid`;
+  const m = c.days == null || pv.days == null ? "" : Math.abs(c.days - pv.days) < 0.5 ? " · Same" : c.days < pv.days ? " · Better" : " · Worse";
+  return `<b>Northfield's days to pay</b> · ${days1(c.days)} · previous quarter ${days1(pv.days)}${m}`;
+}
+const aheadLine = adv => PX() === "prev" ? "<b>Cash ahead of terms</b> · No previous quarter · Ashby's Kanmon agreement starts 2 November"
+  : V.per === "cmp" ? `<b>Cash ahead of terms</b> · ${money(adv)} this quarter · No previous quarter` : `<b>Cash ahead of terms</b> · ${money(adv)} advanced by Kanmon`;
 const TABS = () => [["avail", `Available for financing ${C.length}`], ["not", `Not eligible ${N.length}`], ["all", `All ${C.length + N.length}`]];
 const lim = v => LIMIT == null ? "Unavailable" : money(Math.max(0, LIMIT - v));
 const sum = (rows, f) => Math.round(rows.reduce((t, r) => t + f(r), 0) * 100) / 100;
@@ -65,7 +88,8 @@ function reqRec(){
     const facts = E.facts("Financing request", kfacts.concat([
       {v:`<b>Selected</b> · ${P.length} of ${C.length} invoices available for financing · ${money(pv)}${over ? ' · <span class="st-amber">above the available limit</span>' : ""}`, tags:[]},
       {v:`<b>Advance</b> · ${money(pv)} · 100% of each invoice`, tags:[["Kanmon · API", null]]},
-      {v:"<b>Repaid from</b> · Northfield's payments, as each one arrives", tags:[["EDI 820", null]]}]))
+      {v:"<b>Repaid from</b> · Northfield's payments, as each one arrives", tags:[["EDI 820", null]]},
+      {v:aheadLine(0), tags:[]}, {v:dtpLine(), tags:[["EDI 810", null], ["EDI 820", null]]}]))
       + `<div class="fr"><div class="v">Trading history shared with Kanmon</div><div class="tags">${E.ev("app", "Financing application", KA ? [["kanmon", "Financing application", KA.at, "Ashby Supplier", "Kanmon"]].concat(KD ? [["kanmon", "Financing decision", KD.at, "Kanmon", "Ashby Supplier"]] : []) : [], "No financing application on record.")}</div></div>`;
     const card = P.length ? `<div class="p27box amber"><div class="th"><span class="tt">Request financing</span></div>${E.nowAfter([["Request financing", `${P.length} ${P.length === 1 ? "invoice" : "invoices"} waiting for payment`, `${money(pv)} advanced to Ashby`, "Kanmon", "API"]])}<p class="reason"><b>Reason.</b> Each selected invoice is clean: Northfield's receiving advice covers every order item and no application advice rejects it. Kanmon decides each advance.</p></div>` : "";
     return {title:"Financing request", chip:P.length ? ["Ready for review","amber"] : ["Nothing selected",""], meta:`Kanmon · ${LIMIT != null ? "limit " + money(LIMIT) + " · " : ""}100% advance · repaid from Northfield's payments`,
@@ -74,7 +98,7 @@ function reqRec(){
   }
   const F = funded(), fv = sum(F, r => r.v);
   if (!PAID) return {title:"Financing request", chip:["Advanced by Kanmon","brand"], meta:`${F.length} invoices · ${money(fv)} · repaid from Northfield's payments`,
-    body:E.facts("Advance", [{v:`<b>Advanced by Kanmon</b> · ${money(fv)} against ${F.length} invoices`, tags:[["Kanmon · API","kanmon"]]}, {v:`<b>Limit available</b> · ${lim(fv)} of ${LIMIT != null ? money(LIMIT) : "an unavailable limit"}`, tags:KD ? [["Kanmon · API","kdec"]] : []}, {v:`<b>Repayment</b> · Northfield pays the last of them in ${Math.max(...F.map(r => r.dd))} days`, tags:[]}])
+    body:E.facts("Advance", [{v:`<b>Advanced by Kanmon</b> · ${money(fv)} against ${F.length} invoices`, tags:[["Kanmon · API","kanmon"]]}, {v:aheadLine(fv), tags:[]}, {v:dtpLine(), tags:[["EDI 810", null], ["EDI 820", null]]}, {v:`<b>Limit available</b> · ${lim(fv)} of ${LIMIT != null ? money(LIMIT) : "an unavailable limit"}`, tags:KD ? [["Kanmon · API","kdec"]] : []}, {v:`<b>Repayment</b> · Northfield pays the last of them in ${Math.max(...F.map(r => r.dd))} days`, tags:[]}])
       + E.details("d:req2", E.who3([["Recommended by","Rule · Ashby agreement"],["Authorised by","Priya Raman"],["Carried out by","Trading Grid and Kanmon"]])),
     action:{says:"Northfield's remittances reach Trading Grid as each invoice is paid; Trading Grid passes each payment to Kanmon by API.", buttons:[{id:"next", label:"Next: Northfield's payments", primary:false}], nod:"Kanmon's advance stays open until Northfield pays."}};
   const paid = F.filter(r => r.pd != null), open = F.filter(r => r.pd == null), shortp = paid.filter(r => r.pv < r.v - 0.004);
@@ -136,14 +160,14 @@ E.page = {
   head:() => { const P = picked();
     if (PAID) { const F = funded(), paid = F.filter(r => r.pd != null);
       return {title:`Northfield's payments repaid ${money(sum(paid, r => r.pv))} of Kanmon's ${money(sum(F, r => r.v))} advance`, event:"", goal:"Ashby had the cash on the day it asked.",
-        figs:[["Advanced", money(sum(F, r => r.v)), "", "tile:adv", `${F.length} ${F.length === 1 ? "invoice" : "invoices"}`, E.tileOn("adv")], ["Repaid", money(sum(paid, r => r.pv)), "", "tile:rep", `${paid.length} ${paid.length === 1 ? "invoice" : "invoices"}`, E.tileOn("rep")]], period:{options:TABS(), value:V.tab}}; }
+        figs:[["Advanced", money(sum(F, r => r.v)), "", "tile:adv", `${F.length} ${F.length === 1 ? "invoice" : "invoices"}`, E.tileOn("adv")], ["Repaid", money(sum(paid, r => r.pv)), "", "tile:rep", `${paid.length} ${paid.length === 1 ? "invoice" : "invoices"}`, E.tileOn("rep")]], period:{options:PERIODS, value:V.per}}; }
     if (FUND) { const F = funded();
       return {title:`Kanmon advanced ${money(sum(F, r => r.v))} against ${F.length} clean invoices; Northfield's payments repay it`, event:"", goal:`Ashby has the cash today, not in ${MAXD} days.`,
-        figs:[["Available limit", lim(sum(F, r => r.v)), "", "tile:lim", LIMIT != null ? `Of ${money(LIMIT)} · Kanmon's decision` : "Kanmon's decision not on record", E.tileOn("lim")], ["Advanced today", money(sum(F, r => r.v)), "", "tile:adv", `${F.length} ${F.length === 1 ? "invoice" : "invoices"}`, E.tileOn("adv")], ["Not eligible", money(sum(N, r => r.v)), "warn", "tile:nc", `${N.length} ${N.length === 1 ? "invoice" : "invoices"}`, E.tileOn("nc")]], period:{options:TABS(), value:V.tab}}; }
+        figs:[["Available limit", lim(sum(F, r => r.v)), "", "tile:lim", LIMIT != null ? `Of ${money(LIMIT)} · Kanmon's decision` : "Kanmon's decision not on record", E.tileOn("lim")], ["Advanced today", money(sum(F, r => r.v)), "", "tile:adv", `${F.length} ${F.length === 1 ? "invoice" : "invoices"}`, E.tileOn("adv")], ["Not eligible", money(sum(N, r => r.v)), "warn", "tile:nc", `${N.length} ${N.length === 1 ? "invoice" : "invoices"}`, E.tileOn("nc")]], period:{options:PERIODS, value:V.per}}; }
     return {title:`${money(sum(C, r => r.v))} in clean Northfield invoices waits up to ${MAXD} days for payment`,
       event:"Store 114's refill invoice is clean and unpaid.", goal:`Ashby gets cash for clean invoices today, not in ${MAXD} days.`,
-      figs:[["Available limit", lim(0), "", "tile:lim", LIMIT != null ? "Kanmon's decision" : "Kanmon's decision not on record", E.tileOn("lim")], ["Available for financing", money(sum(C, r => r.v)), "", "tile:clean", `${C.length} ${C.length === 1 ? "invoice" : "invoices"}`, E.tileOn("clean")], ["Selected", money(sum(P, r => r.v)), "", "tile:sel", `${P.length} ${P.length === 1 ? "invoice" : "invoices"}`, E.tileOn("sel")], ["Not eligible", money(sum(N, r => r.v)), "warn", "tile:nc", `${N.length} ${N.length === 1 ? "invoice" : "invoices"}`, E.tileOn("nc")]], period:{options:TABS(), value:V.tab}}; },
-  setPeriod:v => { V.tab = v; },
+      figs:[["Available limit", lim(0), "", "tile:lim", LIMIT != null ? "Kanmon's decision" : "Kanmon's decision not on record", E.tileOn("lim")], ["Available for financing", money(sum(C, r => r.v)), "", "tile:clean", `${C.length} ${C.length === 1 ? "invoice" : "invoices"}`, E.tileOn("clean")], ["Selected", money(sum(P, r => r.v)), "", "tile:sel", `${P.length} ${P.length === 1 ? "invoice" : "invoices"}`, E.tileOn("sel")], ["Not eligible", money(sum(N, r => r.v)), "warn", "tile:nc", `${N.length} ${N.length === 1 ? "invoice" : "invoices"}`, E.tileOn("nc")]], period:{options:PERIODS, value:V.per}}; },
+  setPeriod:v => { V.per = v; },
   sortLabel:() => "Longest until due first",
   groups:() => [
     {label:"Financing", count:"", rows:[{id:"req", title:"Financing request", text:"Financing request Kanmon", line:FUND ? `${FUND.rows.length} invoices · ${money(sum(funded(), r => r.v))}` : `${picked().length} selected · ${money(sum(picked(), r => r.v))}`, sub:"100% advance, repaid from Northfield's payments"}]},
@@ -180,6 +204,7 @@ E.tips({
   "Records":"The documents the clean-invoice test read for this invoice.",
   "What is wrong":"The reason this invoice is not eligible, from Northfield's own documents."
 });
+{ const g0 = E.page.groups; E.page.groups = () => { drawTabs(); return g0(); }; }
 E.start();
 E.event("Store 114's refill invoice is clean and unpaid.", true);
 })();

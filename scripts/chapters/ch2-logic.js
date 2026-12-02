@@ -31,7 +31,9 @@ E.W = {docs:{}};
 $("#sort").hidden = true;
 S.hist.push({t:8 * 60 + 7, text:"Store activity report read · 40 stores · week to Saturday", roles:"Rule · Trading Grid · Trading Grid", sides:"northfield,ashby"});
 
-const NF = D.NF, ASH = D.ASH, EV = D.EV;
+/* Evidence arrives compacted (EVX: parties P, documents D, lists K of indexes into D) and expands to the same rows. */
+const EV = D.EV || (x => Object.fromEntries(Object.entries(x.K).map(([k, ix]) => [k, ix.map(i => { const r = x.D[i]; return [r[0], r[1], r[2], x.P[r[3]], x.P[r[4]]]; })])))(D.EVX);
+const NF = D.NF, ASH = D.ASH;
 const nf = () => S.side === "northfield";
 const tab = () => V.tab[S.side];
 const nextLink = () => `<a class="nextch" href="${NEXT}">Next: Keep shelves full</a>`;

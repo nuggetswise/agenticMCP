@@ -71,7 +71,9 @@ export default {
     // New items: ranged in 14 stores the week to 10 October, 28 the week to 17 October, all 40 the week to 24 October.
     const online = {}; STORES.forEach((s, i) => { online[s] = i % 3 === 0 ? 2 : i % 3 === 1 ? 3 : 4; }); online[114] = 2; online[106] = 2;
     // Supply gaps: [sku, store, first report index at zero, reports at zero]. Shelf gaps: [sku, store] in the week to 24 October.
-    const SUPPLY = [['ASH-MUG-12', 107, 4, 1], ['ASH-MUG-12', 203, 4, 1], ['ASH-NAP-4', 118, 4, 1], ['ASH-NAP-4', 211, 4, 1], ['ASH-HNY-340', 105, 3, 2], ['ASH-TBC-1', 210, 3, 2], ['ASH-BWL-4', 216, 4, 1], ['ASH-BWL-4', 204, 4, 1]];
+    // 2 December 2026 (owner decision): Store 107's mug, Store 118's napkins and Store 105's honey run out a week earlier, so their
+    // restocks and the sales after them reach the store activity report of 25 October (Shelf recovery, actual sales after restock).
+    const SUPPLY = [['ASH-MUG-12', 107, 3, 1], ['ASH-MUG-12', 203, 4, 1], ['ASH-NAP-4', 118, 3, 1], ['ASH-NAP-4', 211, 4, 1], ['ASH-HNY-340', 105, 2, 2], ['ASH-TBC-1', 210, 3, 2], ['ASH-BWL-4', 216, 4, 1], ['ASH-BWL-4', 204, 4, 1]];
     const SHELF = [['ASH-MUG-12', 120], ['ASH-HNY-340', 215], ['ASH-NAP-4', 102], ['ASH-BWL-4', 201]];
     const gap = Object.fromEntries(SUPPLY.map(([sku, s, w0, n]) => [sku + s, [w0, n]])); const shelf = new Set(SHELF.map(([sku, s]) => sku + s));
     for (const [sku, s, w0] of SUPPLY) if (!NEW.includes(sku)) oh[sku + s] = Math.round(avg[sku + s] * (w0 + 0.4)); // runs out during week w0

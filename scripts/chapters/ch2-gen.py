@@ -179,8 +179,12 @@ for k,(lo,hi) in PER.items():
     EV['aperf:'+k]=bytype(apos,'856',lo,hi)+bytype(apos,'861',lo,hi)
 EV['cash']=[evrow(d) for d in q("select d.doc_type t, d.reference r, d.sent_at at, d.sender_id a, d.receiver_id b from invoices i join documents d on d.doc_id=i.doc_id join orders o on o.po=i.po where o.supplier_id='ASHBY' and i.sent_at<=? and i.replaces is null and not exists(select 1 from remittance_items x where x.invoice=i.invoice and x.paid_at<=?)",T,T)]
 EV['aopen']=[r for r in (latest(o['po']) for o in ao) if r]
-out['EV']=EV
+# Evidence, compacted without loss (2 December 2026): each document row is stored once in D, with its two parties as
+# indexes into P; every list in K holds indexes into D. The page logic expands it back to the same rows.
+_rows=sorted({tuple(r) for L in EV.values() for r in L})
+_P=sorted({x for r in _rows for x in r[3:]}); _pi={p:i for i,p in enumerate(_P)}; _di={r:i for i,r in enumerate(_rows)}
+out['EVX']={'P':_P,'D':[[r[0],r[1],r[2],_pi[r[3]],_pi[r[4]]] for r in _rows],'K':{k:[_di[tuple(r)] for r in L] for k,L in EV.items()}}
 
 #out={'T':T,'NF':NF,'ASH':ASH}  # store availability left the Trading view (data rule, 2 December 2026)
-json.dump(out,open(__import__('os').environ.get('OUT','ch2-data.json'),'w'))
+json.dump(out,open(__import__('os').environ.get('OUT','ch2-data.json'),'w'),separators=(',',':'))
 print(json.dumps({'open':[NF['open_n'],NF['open_v']],'transit':[NF['transit_n'],NF['transit_v']],'stages':stages,'unfilled':unfilled,'due':len(due),'svc_q':S['per']['q']['otif'],'svc_prev':S['per']['prev']['otif'],'nsup':len(suppliers),'watch':[s for s in S['per']['q']['sup'] if s['otif'] is not None and s['otif']<TARGET][:5],'A':A},indent=0)[:3000])

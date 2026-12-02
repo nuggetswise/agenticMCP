@@ -58,6 +58,16 @@ for r in C + N: r['ev'] = ev('INV-' + r['n'], 'NR-' + r['po'])
 C.sort(key=lambda r: (r['n'] != '451208', -r['dd'], -r['v']))
 N.sort(key=lambda r: r['dd'])
 K = [{'kind': e['kind'], 'at': e['at'], **json.loads(e['data'])} for e in q("select kind, at, data from events where kind in ('financing.application','financing.decision') and at<=? order by at", T)]
-out = {'C': C, 'N': N, 'T': T, 'open': '451208', 'K': K}
+# Period figures (2 December 2026): Northfield's days to pay Ashby's invoices, from invoice to remittance, by the quarter the
+# payment fell in. Funding has no previous quarter: Ashby's Kanmon agreement starts 2 November.
+PER = {'q': ('2026-09-27T04:00:00.000Z', T), 'prev': ('2026-03-29T04:00:00.000Z', '2026-06-28T04:00:00.000Z')}
+sent = {}
+for r in q("select i.invoice, min(i.sent_at) at from invoices i join orders o on o.po=i.po where o.supplier_id='ASHBY' and o.retailer_id='NORTHFIELD' group by i.invoice"): sent[r['invoice']] = r['at']
+def dtp(lo, hi):
+    ds = [(dt.datetime.fromisoformat(r['paid_at'][:19]) - dt.datetime.fromisoformat(sent[r['invoice']][:19])).days for r in q("select invoice, min(paid_at) paid_at from remittance_items where payee_id='ASHBY' and paid_at>? and paid_at<=? group by invoice", lo, hi) if r['invoice'] in sent]
+    return {'n': len(ds), 'days': round(sum(ds) / len(ds), 1) if ds else None}
+PERX = {k: dtp(*v) for k, v in PER.items()}
+PERX['all'] = dtp(PER['prev'][0], T)
+out = {'C': C, 'N': N, 'T': T, 'open': '451208', 'K': K, 'PER': PERX}
 json.dump(out, open(os.environ.get('OUT', 'ch4-data.json'), 'w'))
 print(len(C), len(N), round(sum(r['v'] for r in C), 2), [r for r in C if r['n'] == '451208'], N[:8], sum(1 for r in C if 'pd' not in r))

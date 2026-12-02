@@ -78,7 +78,7 @@ export function testDecision(db, document, asOf = storyClock()) {
 export function sellThrough(db, wk) {
   if (!wk) return { sell_through: null, sell_through_reason: 'No store activity report' };
   const flows = { received: wk.received, transfer_in: wk.transfer_in, transfer_out: wk.transfer_out };
-  const last = db.prepare('SELECT sold FROM store_activity WHERE store = ? AND sku = ? AND period_end <= ? ORDER BY period_end DESC LIMIT 4').all(wk.store, wk.sku, wk.period_end);
+  const last = db.prepare("SELECT sold FROM store_activity WHERE store = ? AND sku = ? AND period_end <= ? AND period_end > date(?, '-35 days') ORDER BY period_end DESC LIMIT 4").all(wk.store, wk.sku, wk.period_end, wk.period_end); // 2 December 2026: the last 4 weekly reports, never a closed quarter's
   const sold4 = last.reduce((a, r) => a + r.sold, 0), pc = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : null);
   return { ...flows, sell_through: pc(sold4, sold4 + wk.on_hand), sell_through_unit: 'percent', sell_through_weeks: last.length, sell_through_in_week: pc(wk.sold, wk.sold + wk.on_hand),
     formula: 'Units sold in the last 4 weeks ÷ (stock at the start of those weeks + units received, net of transfers) = units sold ÷ (units sold + on hand)' };
@@ -200,7 +200,7 @@ export function storeShelvesAshby(db, store, asOf = storyClock(), sku = null) {
   if (store != null) return { ...b, sell_through_band: band(b.sell_through), ...target, ashby_rules: rec(String(store).replace(/^store\s*/i, '')), ashby_available_pairs: avail, decides };
   const stores = b.stores.map((x) => ({ ...x, sell_through_band: band(x.sell_through), ashby_rules: rec(x.store, x.sku) }));
   const pick = (k) => stores.filter((x) => x.ashby_rules && x.ashby_rules.recommendation === k).map((x) => ({ store: x.store, on_hand: x.on_hand, weeks_of_supply: x.weeks_of_supply, ...(x.ashby_rules.pairs ? { pairs: x.ashby_rules.pairs } : {}) }));
-  const sold4 = stores.reduce((a, x) => a + (x.sell_through_weeks ? db.prepare('SELECT sum(sold) s FROM (SELECT sold FROM store_activity WHERE store = ? AND sku = ? AND period_end <= ? ORDER BY period_end DESC LIMIT 4)').get(x.store, x.sku, b.week_ending).s : 0), 0), oh = stores.reduce((a, x) => a + x.on_hand, 0);
+  const sold4 = stores.reduce((a, x) => a + (x.sell_through_weeks ? db.prepare("SELECT sum(sold) s FROM (SELECT sold FROM store_activity WHERE store = ? AND sku = ? AND period_end <= ? AND period_end > date(?, '-35 days') ORDER BY period_end DESC LIMIT 4)").get(x.store, x.sku, b.week_ending, b.week_ending).s : 0), 0), oh = stores.reduce((a, x) => a + x.on_hand, 0);
   const all = { sell_through_all_stores: Math.round((sold4 / (sold4 + oh)) * 1000) / 10, stores_by_band: { 'Above target': stores.filter((x) => x.sell_through_band === 'Above target').length, 'On target': stores.filter((x) => x.sell_through_band === 'On target').length, 'Below target': stores.filter((x) => x.sell_through_band === 'Below target').length } };
   return { ...b, ...target, ...all, stores, needs_new_order: pick('New order'), can_spare_stock: pick('Transfer stock out'), ashby_available_pairs: avail, decides };
 }

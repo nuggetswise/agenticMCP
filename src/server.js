@@ -554,7 +554,12 @@ app.post('/aviator/:token', async (req, res) => {
 // REST, admin or public data route, and no model key reaches a page.
 const PAGES_DIR = process.env.PAGES_DIR ? new URL(`file://${process.env.PAGES_DIR.replace(/\/?$/, '/')}`) : new URL('../pages/', import.meta.url);
 const PAGES_JSON = new URL('../pages/pages.json', import.meta.url);
-const PAGES = existsSync(PAGES_JSON) ? JSON.parse(readFileSync(PAGES_JSON, 'utf8')).pages : {};
+// A retired prototype has no page, no token and no Aviator: an entry marked `retired` in pages.json, or whose calendar id the registry
+// lists as Retired, is dropped here, so nothing under /p, /aviator or the page index reaches it and no answer reads its page.
+const REGISTRY_FILE = new URL('../registry/registry.json', import.meta.url);
+const RETIRED_IDS = new Set((existsSync(REGISTRY_FILE) ? (() => { const r = JSON.parse(readFileSync(REGISTRY_FILE, 'utf8')); return [...(r.prototypes || []), ...(r.other_inventory || [])]; })() : []).filter((x) => /^retired$/i.test(x.status || '')).map((x) => String(x.id).toLowerCase()));
+export const PAGES_ALL = existsSync(PAGES_JSON) ? JSON.parse(readFileSync(PAGES_JSON, 'utf8')).pages : {};
+const PAGES = Object.fromEntries(Object.entries(PAGES_ALL).filter(([id, p]) => !p.retired && !RETIRED_IDS.has(id.toLowerCase()) && !RETIRED_IDS.has(String(p.calendar || '').toLowerCase())));
 const BY_PAGE_TOKEN = Object.fromEntries(Object.entries(PAGES).map(([id, p]) => [p.token, { id, ...p }]));
 const SIDE_CID = { ashby: AS, northfield: NF };
 // A page's own `as_of` (pages.json) overrides its calendar row: the five chapters open at their story moments (1 December 2026).

@@ -7,3 +7,6 @@
 - `snap.py pages...`: first-screen text, visible buttons and a screenshot, with every network request blocked.
 
 Chromium: `/usr/bin/google-chrome`, Python Playwright.
+- `vmi-gen.py`, `vmi-logic.js`: VMI refill (p28), read only, Thursday 29 October 10:00 ET.
+- `frames.py page.html out/<ID> [steps]`: rendered-text frames for the contract test, so dates and rule wording are read from the screen, not from data. `TEXTS=out npm run contract`.
+- Chapter pages: the page's logic script is `evidence-tips.js` followed by the page's `*-logic.js`; `assemble.py` replaces the data script and that logic script.

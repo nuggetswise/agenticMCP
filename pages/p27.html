@@ -643,6 +643,9 @@ th .tipd::after{top:calc(100% + var(--space-1))}
 .evt{width:100%;border-collapse:collapse;margin-top:var(--space-2)}.evt th,.evt td{text-align:left;padding:var(--space-2);border-bottom:1px solid var(--border-default);font-size:var(--ui-fs-small);vertical-align:top}.evt th{color:var(--text-muted);font-weight:var(--ui-fw-semibold)}
 .evt .mono{font-family:var(--font-mono, "JetBrains Mono", monospace)}
 @media (prefers-reduced-motion:reduce){.tipd::after{transition:none}}
+html,body{overflow-x:clip}
+@media (max-width:1180px){#ws,#tgAll{display:none}.top{gap:var(--space-3)}}
+@media (max-width:1000px){.top .clock{display:none}#acctName{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}}
 </style>`);
 
 /* ---------- evidence ---------- */
@@ -665,17 +668,23 @@ const rel = iso => {
   return days + " days earlier";
 };
 function evHTML(x){
-  const head = `<p class="meta" style="margin:0 0 var(--space-2)">Source · Trading Grid · Insights · documents Trading Grid carried, as each side may see them</p>`;
+  const head = `<p class="meta" style="margin:0 0 var(--space-2)">Source · Trading Grid · Insights · newest first</p>`;
   if (!x.rows.length) return head + `<p><b>Source record not linked</b></p>${x.note ? `<p class="meta">${esc(x.note)}</p>` : ""}`;
-  return head + `<table class="evt"><thead><tr><th>Document</th><th>Reference</th><th>Interface</th><th>Sent</th></tr></thead><tbody>${x.rows.map(r => {
+  const all = x.rows.slice().sort((a, b) => String(b[2] || "").localeCompare(String(a[2] || ""))), rows = x.more ? all : all.slice(0, 10);
+  return head + `<table class="evt"><thead><tr><th>Document</th><th>Reference</th><th>Interface</th><th>Sent</th></tr></thead><tbody>${rows.map(r => {
     const nm = E.EV_NAMES[r[0]] || [r[0], ""];
     return `<tr><td>${esc(nm[0])}${r[3] ? `<br><span class="meta">${esc(r[3])}${r[4] ? " to " + esc(r[4]) : ""}</span>` : ""}</td><td class="mono">${esc(r[1])}</td><td>${esc(nm[1])}</td><td>${r[2] ? esc(rel(r[2])) : ""}</td></tr>`; }).join("")}</tbody></table>`
+    + (all.length > rows.length ? `<p style="margin-top:var(--space-2)"><button class="lnk" type="button" data-evmore="1">Show all ${all.length}</button></p>` : "")
     + (x.note ? `<p class="meta" style="margin-top:var(--space-2)">${esc(x.note)}</p>` : "");
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-ev]"); if (!b) return;
   e.preventDefault(); e.stopPropagation();
-  const x = E.EV[b.dataset.ev]; if (x) E.openDrawer("Evidence · " + x.title, evHTML(x), true);
+  const x = E.EV[b.dataset.ev]; if (x) { x.more = false; E.EVOPEN = x; E.openDrawer("Evidence · " + x.title, evHTML(x), true); }
+}, true);
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-evmore]"); if (!b || !E.EVOPEN) return;
+  e.preventDefault(); E.EVOPEN.more = true; const body = document.getElementById("dbody"); if (body) body.innerHTML = evHTML(E.EVOPEN);
 }, true);
 
 /* ---------- tooltips ---------- */
@@ -683,11 +692,11 @@ E.TIPS = {};
 const norm = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
 function tipFor(text){
   const t = norm(text); let best = null;
-  for (const k of Object.keys(E.TIPS)) { const nk = norm(k); if ((t === nk || t.startsWith(nk + " ·") || t.startsWith(nk + " ")) && (!best || nk.length > norm(best).length)) best = k; }
+  for (const k of Object.keys(E.TIPS)) { const nk = norm(k); if ((t === nk || t.startsWith(nk + " ·") || t.startsWith(nk + " ") || t.endsWith(" " + nk)) && (!best || nk.length > norm(best).length)) best = k; }
   return best ? E.TIPS[best] : null;
 }
 function decorate(){
-  document.querySelectorAll("#figs .fig > span:first-child, #rec th, #rec .lab, #rec dt, .ow th").forEach(el => {
+  document.querySelectorAll("#figs .fig > span:first-child, #rec th, #rec .lab, #rec dt, .ow th, #list .row .po, #rec .stl b, #rec .stg .sts, #rec .days span").forEach(el => {
     if (el.dataset.tipDone === "1" || el.querySelector(".tipd")) return;
     const tip = tipFor(el.textContent); el.dataset.tipDone = "1"; if (!tip) return;
     const inButton = !!el.closest("button");
@@ -698,8 +707,23 @@ function decorate(){
     el.textContent = ""; el.appendChild(span);
   });
 }
+/* X12 glossary (continuation prompt): every X12 document name and interface tag carries its tooltip, word for word. */
+E.X12 = {"850":"Purchase order: items, price and delivery date ordered.","855":"Order acknowledgment: each order item confirmed, changed or rejected.",
+  "856":"Ship notice: what shipped and how, before it arrives.","861":"Receiving advice: what actually arrived.","810":"Invoice: the bill for what shipped.",
+  "820":"Remittance: what was paid, and any amount taken off.","824":"Application advice: a document rejected or flagged with errors.","846":"Inventory report: stock on hand by location.",
+  "852":"Store activity report: units sold and on hand by store.","753":"Routing request: asks how to ship a collect-freight load.","754":"Routing instructions: carrier and pickup for that load.",
+  "214":"Shipment status: pickup, transit and delivery events.","997":"Technical acknowledgment: received and readable, not accepted."};
+function glossary(){
+  document.querySelectorAll(".tag, .evt td, .iface").forEach(el => {
+    if (el.dataset.x12Done === "1") return; el.dataset.x12Done = "1";
+    const m = el.textContent.match(/EDI ((?:\d{3}(?:, )?)+)/); if (!m) return;
+    const codes = m[1].split(/, /).filter(c => E.X12[c]); if (!codes.length) return;
+    el.setAttribute("title", codes.map(c => "EDI " + c + " · " + E.X12[c]).join("\n"));
+    if (!el.matches("button")) { el.tabIndex = 0; el.setAttribute("aria-description", el.getAttribute("title")); }
+  });
+}
 let queued = false;
-new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; decorate(); }); })
+new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; decorate(); glossary(); }); })
   .observe(document.body, {childList:true, subtree:true});
 E.tips = map => { Object.assign(E.TIPS, map); decorate(); };
 })();

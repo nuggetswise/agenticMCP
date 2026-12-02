@@ -24,7 +24,8 @@ ok('a JSON schema becomes closed structured output', toClaude({ contents: [{ rol
 
 const g = fromClaude({ content: [{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: 'hi' }, { type: 'tool_use', id: 'toolu_1', name: 'get_order', input: { po: 'NR-1' } }], stop_reason: 'tool_use', usage: {} });
 ok('the answer comes back in Gemini shape with the call id', g.candidates[0].content.parts[0].text === 'hi' && g.candidates[0].content.parts[1].functionCall.id === 'toolu_1');
-ok('the raw turn is kept off the wire and replayed with its thinking block', !JSON.stringify(g).includes('thinking') && toClaude({ contents: [{ role: 'user', parts: [{ text: 'q' }] }, g.candidates[0].content] }, rt).messages[1].content[0].type === 'thinking');
+{ const m = toClaude({ contents: [{ role: 'user', parts: [{ text: 'q' }] }, g.candidates[0].content] }, rt).messages[1].content;
+  ok('the raw turn is kept off the wire and replayed without its thinking block (bound to the system prompt)', !JSON.stringify(g).includes('thinking') && m.every((b) => b.type !== 'thinking') && m.some((b) => b.type === 'tool_use' && b.id === 'toolu_1')); }
 
 // Fall back: Claude answers 401, Gemini answers.
 const calls = [];

@@ -22,8 +22,9 @@ export function toClaude(body, rt) {
   const push = (role, content) => { if (!content.length) return; const last = msgs.at(-1); if (last && last.role === role) last.content.push(...content); else msgs.push({ role, content: [...content] }); };
   for (const c of body.contents || []) {
     const role = c.role === 'model' ? 'assistant' : 'user';
-    // A turn Claude wrote is sent back exactly as it came (its thinking and tool_use blocks), when this process still holds it.
-    if (role === 'assistant' && c._claude) { for (const b of c._claude) if (b.type === 'tool_use') pending.push({ id: b.id, name: b.name }); push('assistant', c._claude); continue; }
+    // A turn Claude wrote is sent back as it came (its text and tool_use blocks), when this process still holds it. Thinking blocks are
+    // left out: Claude binds each to the system prompt it was made under, and the forced-first-call turn changes that prompt.
+    if (role === 'assistant' && c._claude) { const keep = c._claude.filter((b) => b.type !== 'thinking' && b.type !== 'redacted_thinking'); for (const b of keep) if (b.type === 'tool_use') pending.push({ id: b.id, name: b.name }); push('assistant', keep); continue; }
     const results = []; const rest = [];
     for (const p of c.parts || []) {
       if (p.functionCall) { const id = p.functionCall.id || `toolu_${String(++n).padStart(6, '0')}`; pending.push({ id, name: p.functionCall.name }); rest.push({ type: 'tool_use', id, name: p.functionCall.name, input: p.functionCall.args || {} }); }

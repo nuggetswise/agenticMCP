@@ -8,7 +8,7 @@
 (function(){
 "use strict";
 const {esc, money, $} = E, S = E.S, n0 = E.int;
-const D = window.P27D, C = D.C, N = D.N, NEXT = "https://tg-retail-demo-mcp.onrender.com/p/p7", MAXD = Math.max(...C.map(r => r.dd)), BY = Object.fromEntries([...C, ...N].map(r => [r.n, r]));
+const D = window.P27D, C = D.C, N = D.N, MAXD = Math.max(...C.map(r => r.dd)), BY = Object.fromEntries([...C, ...N].map(r => [r.n, r]));
 const DAYS = ["Wed","Thu","Fri","Sat","Sun","Mon","Tue"];
 E.init({docTitle:"Early Cash", start:9 * 60, days:DAYS, sides:[{id:"ashby", person:"Priya Raman", company:"Ashby Supplier", label:"Receivables", aviator:"ashby"}]});
 document.head.insertAdjacentHTML("beforeend", `<style id="p27-style">.p27box{margin-top:var(--space-3);background:var(--surface-subtle);border-radius:var(--radius-md);padding:var(--space-3)}.p27box.amber{background:var(--ot-warn-tint)}.p27box .th{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}.p27box .tt{font-size:var(--ui-fs-card-title);font-weight:var(--ui-fw-semibold);color:var(--text-heading)}.p27box table.ow th{background:transparent}.p27box .reason{margin:var(--space-2) 0 0}.bulk .lnk{margin-left:var(--space-2)}#rech:focus:not(:focus-visible){outline:none}</style>`);
@@ -67,7 +67,7 @@ function reqRec(){
   const rep = sum(paid, r => r.pv), ff = sum(paid, r => fee(r.v, r.pd)), gap = sum(shortp, r => r.v - r.pv);
   const avg = paid.length ? Math.round(paid.reduce((t, r) => t + r.pd, 0) / paid.length) : 0;
   return {title:"Funding request", chip:["Repaid from Northfield's payments","brand"], meta:`${F.length} invoices · ${money(fv)} advanced`,
-    banner:[`Northfield's payments repaid ${paid.length} of ${F.length} invoices to Kanmon`, `${money(rep)} repaid · fee ${money(ff)}, ${avg} days on average`].concat(shortp.length ? [`Short-paid: ${shortp.length} invoice, ${money(gap)} below its value · difference still owed to Kanmon`] : []).concat(open.length ? [`Not yet paid by Northfield: ${open.length} invoices, ${money(sum(open, r => r.v))} · advance open, fee still running`] : []).concat([`<a class="nextch" href="${NEXT}">Next: Prove the value</a>`]),
+    banner:[`Northfield's payments repaid ${paid.length} of ${F.length} invoices to Kanmon`, `${money(rep)} repaid · fee ${money(ff)}, ${avg} days on average`].concat(shortp.length ? [`Short-paid: ${shortp.length} invoice, ${money(gap)} below its value · difference still owed to Kanmon`] : []).concat(open.length ? [`Not yet paid by Northfield: ${open.length} invoices, ${money(sum(open, r => r.v))} · advance open, fee still running`] : []),
     body:E.facts("Repayment", [{v:`<b>Repaid</b> · ${money(rep)} from Northfield's payments`, tags:[["EDI 820", null],["Kanmon · API", null]]}, {v:`<b>Fee</b> · ${money(ff)} · 1.5% per 30 days, by day to each payment`, tags:[]}]),
     action:null};
 }

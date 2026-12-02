@@ -28,7 +28,8 @@ E.W = {docs:{}};
 $("#sort").hidden = true;
 S.hist.push({t:8 * 60 + 7, text:"Store activity report read · 40 stores · week to Saturday", roles:"Rule · Trading Grid · Trading Grid", sides:"northfield,ashby"});
 
-const NF = D.NF, ASH = D.ASH, AV = D.AV;
+const NF = D.NF, ASH = D.ASH;
+const nextLink = () => `<a class="nextch" href="${NEXT}">Next: Keep shelves full</a>`;
 const svc = () => NF.svc[V.per];
 const MIN = 3; /* fewer received orders than this are too few to rate */
 const big = v => v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : M(v);
@@ -37,7 +38,6 @@ const ranked = () => svc().sup.filter(s => s.otif != null && s.orders >= MIN).so
 const A = () => ASH.per[V.per];
 const dueV = NF.due.reduce((a, x) => a + x.v, 0);
 const cashV = ASH.cash.reduce((a, x) => a + x[2], 0), cashN = ASH.cash.reduce((a, x) => a + x[1], 0);
-const emptyLine = () => { const e = AV.empty, st = new Set(e.map(x => x.store)).size; return e.length ? `${n0(e.length)} empty shelves in ${n0(st)} stores · Store ${e[0].store} is out of the ${e[0].item.toLowerCase()}` : "Every store holds stock"; };
 const PER_LO = {q:"2026-09-27T04:00:00.000Z", closed:"2026-03-29T04:00:00.000Z", all:"2026-01-01T00:00:00.000Z"}, PER_HI = {closed:"2026-06-28T04:00:00.000Z"};
 const holds = () => ASH.holds.filter(h => h.at > PER_LO[V.per] && (!PER_HI[V.per] || h.at <= PER_HI[V.per]));
 const heldNow = () => ASH.holds.filter(h => h.open);
@@ -49,15 +49,13 @@ function sections(){
     {id:"money", t:"Open value by stage", line:`${M(NF.open_v)} across ${n0(NF.open_n)} orders`},
     {id:"due", t:"Due this week", line:`${M(dueV)} · ${n0(NF.due.length)} invoices`},
     {id:"transit", t:"In transit", line:`${M(NF.transit_v)} · ${n0(NF.transit_n)} orders`},
-    {id:"svc", t:"Suppliers by service", line:`${watch().length} of ${ranked().length} below the ${NF.target}% target`},
-    {id:"shelf", t:"Store availability", line:emptyLine()}]
+    {id:"svc", t:"Suppliers by service", line:`${watch().length} of ${ranked().length} below the ${NF.target}% target`}]
   : [
     {id:"perf", t:"Fill rate and on time, in full", line:`Fill rate ${pct(A().fill)} · on time, in full ${pct(A().otif)}`},
     {id:"cash", t:"Cash coming in", line:`${M(cashV)} · ${n0(cashN)} invoices unpaid`},
     {id:"held", t:"Invoices held", line:A().held ? `${M(A().held)} · ${n0(A().held_n)} invoices${heldNow().length ? ` · ${n0(heldNow().length)} still held` : ""}` : "None " + perPhrase()},
     {id:"ded", t:"Deductions taken", line:A().ded ? `${M(A().ded)} · ${n0(A().ded_n)} deductions` : "None " + perPhrase()},
-    {id:"short", t:"Paid short", line:A().paid_short ? `${M(A().paid_short)} · ${n0(A().paid_short_n)} invoices` : "None " + perPhrase()},
-    {id:"shelf", t:"Store availability", line:emptyLine()}];
+    {id:"short", t:"Paid short", line:A().paid_short ? `${M(A().paid_short)} · ${n0(A().paid_short_n)} invoices` : "None " + perPhrase()}];
 }
 function tiles(){
   if (nf()) return [
@@ -99,7 +97,7 @@ function record(id){
     return {title:"Suppliers by service", chip:[w.length ? `${w.length} below target` : "All on target", w.length ? "amber" : ""], meta:`On time, in full against Northfield's ${NF.target}% target · ${perName()}`,
       body:(w.length ? `<span class="lab">Watchlist · below ${NF.target}%</span>` + tbl("w", ["Supplier", "On time, in full", "Fill rate", "Orders received"], w.map(s => `<tr>${td(esc(s.n))}${td(pct(s.otif), 1)}${td(pct(s.fill), 1)}${td(n0(s.orders), 1)}</tr>`)) : "")
         + `<span class="lab" style="margin-top:var(--space-4)">All suppliers</span>` + tbl("r", ["Supplier", "On time, in full", "Fill rate", "Orders received"], ranked().map(s => `<tr>${td(esc(s.n))}${td(pct(s.otif), 1)}${td(pct(s.fill), 1)}${td(n0(s.orders), 1)}</tr>`))
-        + E.details("d:svc", src(["orders", "partners"], "On time: received on or before the requested delivery date. In full: cases received cover cases ordered. Target from Northfield's supplier guide. Suppliers with fewer than 3 orders received are not rated."))}; }
+        + nextLink() + E.details("d:svc", src(["orders", "partners"], "On time: received on or before the requested delivery date. In full: cases received cover cases ordered. Target from Northfield's supplier guide. Suppliers with fewer than 3 orders received are not rated."))}; }
   if (k === "perf") { const a = A();
     return {title:"Fill rate and on time, in full", chip:[perName(), ""], meta:"Ashby's orders from Northfield",
       body:`<div class="fr"><div class="v"><b>Fill rate ${pct(a.fill)}</b> · ${n0(a.cases_s)} of ${n0(a.cases_o)} cases shipped</div></div><div class="fr"><div class="v"><b>On time, in full ${pct(a.otif)}</b> · ${n0(a.otif_n)} orders received by Northfield · target ${NF.target}%</div></div>`
@@ -114,10 +112,7 @@ function record(id){
   if (k === "ded") return {title:"Deductions taken", chip:[perName(), ""], meta:"Taken by Northfield on its remittances",
       body:`<div class="fr"><div class="v"><b>${M(A().ded)}</b> · ${n0(A().ded_n)} deductions</div><div class="tags">${E.tag("Source · Trading Grid · Intelligence")}</div></div>` + E.details("d:ded", src(["intel"], "Causes, disputes and repayments are worked in Trading Grid · Intelligence."))};
   if (k === "short") return {title:"Paid short", chip:[perName(), ""], meta:"Remittances that paid less than the invoice",
-      body:`<div class="fr"><div class="v"><b>${M(A().paid_short)}</b> · ${n0(A().paid_short_n)} invoices</div></div>` + E.details("d:short", src(["orders", "intel"], "Each gap traces to a deduction case in Trading Grid · Intelligence."))};
-  if (k === "shelf") return {title:"Store availability", chip:[AV.empty.length ? `${AV.empty.length} empty shelves` : "In stock", AV.empty.length ? "amber" : ""], meta:`Northfield's store activity report · ${AV.stores} stores · week to Saturday`,
-      body:tbl("shelf", ["Store", "Item", "On hand"], AV.empty.map(e => `<tr>${td("Store " + esc(e.store))}${td(esc(e.item))}${td("0", 1)}</tr>`))
-        + `<a class="nextch" href="${NEXT}">Next: Keep shelves full</a>` + E.details("d:shelf", src("stores"))};
+      body:`<div class="fr"><div class="v"><b>${M(A().paid_short)}</b> · ${n0(A().paid_short_n)} invoices</div></div>` + nextLink() + E.details("d:short", src(["orders", "intel"], "Each gap traces to a deduction case in Trading Grid · Intelligence."))};
   return {title:"", body:""};
 }
 
@@ -130,7 +125,7 @@ E.page = {
   rules:() => [{src:"Trading Grid", text:"A stage is the latest document Trading Grid carried for the order; paid orders leave the view."},
     {src:"Northfield guide", text:`On time, in full target: ${NF.target}% of orders.`},
     {src:"Trading Grid", text:"Fill rate: cases shipped on the supplier's ship notices against cases ordered."}],
-  questions:() => nf() ? ["Which suppliers are below the on-time, in-full target, and why?", "What falls due this week, and from which suppliers?"] : ["Why did Ashby ship short this quarter?", "Which Northfield stores are out of Ashby's items?"],
+  questions:() => nf() ? ["Which suppliers are below the on-time, in-full target, and why?", "What falls due this week, and from which suppliers?"] : ["Why did Ashby ship short this quarter?", "Which invoices has Northfield held, and why?"],
   onSwitch:id => { S.sel[id] = S.sel[id] || "sec:" + (id === "northfield" ? "money" : "perf"); }
 };
 S.sel.northfield = "sec:money"; S.sel.ashby = "sec:perf";

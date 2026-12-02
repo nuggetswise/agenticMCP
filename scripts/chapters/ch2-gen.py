@@ -107,6 +107,6 @@ lat=first("select max(period_end) p from store_activity where sent_at<=?",T)['p'
 emp=sorted(q("select store, sku, sold, on_hand from store_activity where period_end=? and on_hand=0",lat),key=lambda e:(not(e['store']=='114' and e['sku']=='ASH-BWL-4'),int(e['store']),e['sku']))
 items={r['sku']:r['description'] for r in q("select sku,description from items")}
 AV={'week_end':lat,'stores':first("select count(distinct store) n from store_activity where period_end=?",lat)['n'],'empty':[{'store':e['store'],'item':items[e['sku']],'sku':e['sku']} for e in emp]}
-out={'T':T,'NF':NF,'ASH':ASH,'AV':AV}
+out={'T':T,'NF':NF,'ASH':ASH}  # store availability left the Trading view (data rule, 2 December 2026)
 json.dump(out,open(__import__('os').environ.get('OUT','ch2-data.json'),'w'))
-print(json.dumps({'open':[NF['open_n'],NF['open_v']],'transit':[NF['transit_n'],NF['transit_v']],'stages':stages,'unfilled':unfilled,'due':len(due),'svc_q':S['per']['q']['otif'],'svc_closed':S['per']['closed']['otif'],'nsup':len(suppliers),'watch':[s for s in S['per']['q']['sup'] if s['otif'] is not None and s['otif']<TARGET][:5],'A':A,'AV':AV},indent=0)[:3000])
+print(json.dumps({'open':[NF['open_n'],NF['open_v']],'transit':[NF['transit_n'],NF['transit_v']],'stages':stages,'unfilled':unfilled,'due':len(due),'svc_q':S['per']['q']['otif'],'svc_closed':S['per']['closed']['otif'],'nsup':len(suppliers),'watch':[s for s in S['per']['q']['sup'] if s['otif'] is not None and s['otif']<TARGET][:5],'A':A},indent=0)[:3000])

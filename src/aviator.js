@@ -6,12 +6,15 @@ import { z } from 'zod';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 import { takeModelCall, MESSAGES } from './limits.js';
 import { promptBlock } from './copy.js';
+import { callModel, geminiApi } from './model.js';
 
 // GEMINI_API_BASE points a local test at a stand-in model; the server uses Google's endpoint.
-export const modelApi = () => (process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta/models').replace(/\/$/, '');
-// Model routes in order: the primary key with its models, then the secondary key with its model. A quota (429) or busy (503)
-// answer moves to the next route, so a spent primary key falls back to the secondary. Keys never leave the server.
+export const modelApi = geminiApi;
+// Model routes in order: Claude first when ANTHROPIC_API_KEY is set (ANTHROPIC_MODEL, default claude-sonnet-5-5), then the Gemini
+// primary key with its models, then the Gemini secondary key. A refused key, a quota (429) or a busy (503) answer moves to the
+// next route, so a spent Claude key falls back to Gemini. Keys never leave the server.
 export const modelRoutes = (env = process.env) => [
+  ...(env.ANTHROPIC_API_KEY ? (env.ANTHROPIC_MODEL || 'claude-sonnet-5-5').split(',').map((m) => ({ key: env.ANTHROPIC_API_KEY, model: m.trim(), route: 'claude', provider: 'anthropic' })) : []),
   ...(env.GEMINI_API_KEY ? (env.GEMINI_MODEL || 'gemini-3.5-flash-lite').split(',').map((m) => ({ key: env.GEMINI_API_KEY, model: m.trim(), route: 'primary' })) : []),
   ...(env.GEMINI_API_KEY_SECONDARY ? (env.GEMINI_MODEL_SECONDARY || 'gemini-3.8-flash').split(',').map((m) => ({ key: env.GEMINI_API_KEY_SECONDARY, model: m.trim(), route: 'secondary' })) : []),
 ].filter((r) => r.model);
@@ -114,7 +117,7 @@ export async function ask({ question, history = [], tools, callTool, side, clock
   const called = [...preread]; let model = null; let force = false; let rechecks = 0; let reasons = null;
   // A busy (503) or rate-limited (429) answer on every route is retried twice after a short wait; one model call never waits past 60 seconds.
   // Every model call counts against the daily cap; once it is reached the question gets the cap's plain message.
-  const post = async (rt, last) => { if (!takeModelCall()) return { ok: false, status: 429, capped: true, text: async () => MESSAGES.cap }; try { return await fetchImpl(`${modelApi()}/${rt.model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': rt.key }, body: JSON.stringify(body(last)), signal: AbortSignal.timeout(60000) }); } catch (e) { return { ok: false, status: 503, text: async () => `No answer from the model in time (${e.name})` }; } };
+  const post = async (rt, last) => { if (!takeModelCall()) return { ok: false, status: 429, capped: true, text: async () => MESSAGES.cap }; try { return await callModel(rt, body(last), { fetchImpl, signal: AbortSignal.timeout(60000) }); } catch (e) { return { ok: false, status: 503, text: async () => `No answer from the model in time (${e.name})` }; } };
   for (let turn = 0; turn < maxTurns; turn++) {
     let data = null, err = null;
     for (let round = 0; round < 3 && !data; round++) {
@@ -125,7 +128,7 @@ export async function ask({ question, history = [], tools, callTool, side, clock
       if (r.capped) return { ok: false, status: 429, capped: true, message: MESSAGES.cap, tools_called: called };
       const body = await r.text(); err = { status: r.status, text: body.slice(0, 300) };
       if (dailyQuotaSpent(r.status, body)) { SPENT.set(routeId(rt), Date.now() + resetAfter(body)); routes = routes.filter((x) => x !== rt); if (model === rt) model = null; err.spent = true; }
-      if (![403, 404, 429, 500, 503].includes(r.status)) break; // unknown, busy, rate-limited or out-of-quota key: try the next route
+      if (rt.provider !== 'anthropic' && ![403, 404, 429, 500, 503].includes(r.status)) break; // unknown, busy, rate-limited or out-of-quota key: try the next route
     }
     if (err && ![429, 503].includes(err.status)) break;
     if (!routes.length) return { ok: false, status: 429, capped: true, quota_spent: true, message: MESSAGES.cap, tools_called: called };
@@ -162,7 +165,7 @@ export async function extractFromText({ text, side, fetchImpl = fetch }) {
     generationConfig: { responseMimeType: 'application/json', responseSchema: EXTRACT_SCHEMA } };
   for (const rt of routes) {
     if (!takeModelCall()) return { ok: false, error: 'daily_cap' };
-    let r; try { r = await fetchImpl(`${modelApi()}/${rt.model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': rt.key }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) }); } catch { continue; }
+    let r; try { r = await callModel(rt, body, { fetchImpl, signal: AbortSignal.timeout(60000) }); } catch { continue; }
     if (r.status === 429 || r.status === 503) continue; if (!r.ok) return { ok: false, error: 'no_answer' };
     const j = await r.json(); const t = j?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
     try { const out = JSON.parse(t); return { ok: true, rules: Array.isArray(out.rules) ? out.rules.slice(0, 60) : [], model: rt.model, route: rt.route }; } catch { return { ok: false, error: 'no_answer' }; }

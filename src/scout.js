@@ -12,6 +12,7 @@ import { P5, VARIATION_FIELDS } from '../world/p5-physical.js';
 import { fmtET } from '../world/lib.js';
 import * as D from './domain.js';
 import { declarations, modelArgs, modelRoutes, modelApi } from './aviator.js';
+import { callModel } from './model.js';
 import { takeModelCall, ModelCapReached } from './limits.js';
 
 const MIN = 60000;
@@ -387,7 +388,7 @@ export function geminiCaller(routes = modelRoutes(), fetchImpl = fetch) {
     for (const rt of routes) for (let attempt = 0; attempt < 2; attempt++) {
       if (attempt) await new Promise((r) => setTimeout(r, 2500));
       if (!takeModelCall()) throw new ModelCapReached();
-      let r; try { r = await fetchImpl(`${modelApi()}/${rt.model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': rt.key }, body: JSON.stringify(body) }); } catch (e) { err = `${rt.route} ${rt.model}: 599 network ${String(e?.message || e).slice(0, 80)}`; continue; }
+      let r; try { r = await callModel(rt, body, { fetchImpl }); } catch (e) { err = `${rt.route} ${rt.model}: 599 network ${String(e?.message || e).slice(0, 80)}`; continue; }
       if (r.ok) { const j = await r.json(); j._route = `${rt.route} · ${rt.model}`; return j; }
       err = `${rt.route} ${rt.model}: ${r.status} ${(await r.text()).slice(0, 160)}`;
       if (r.status !== 503) break; // 429 and 404 go straight to the next route; 503 retries once first

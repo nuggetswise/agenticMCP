@@ -489,7 +489,7 @@ app.set('trust proxy', 1);
 app.use((req, res, next) => { const json = res.json.bind(res); res.json = (body) => json(present(body)); next(); });
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false }));
-app.get('/healthz', (req, res) => res.json({ status: 'ok', version: '0.4.12', writes: WRITES, connections: [AS, NF], aviator: !!process.env.GEMINI_API_KEY, model_routes: Aviator.modelRoutes().map((r) => `${r.route} · ${r.model}`) }));
+app.get('/healthz', (req, res) => res.json({ status: 'ok', version: '0.4.12', writes: WRITES, connections: [AS, NF], aviator: !!(process.env.ANTHROPIC_API_KEY || process.env.GEMINI_API_KEY), model_routes: Aviator.modelRoutes().map((r) => `${r.route} · ${r.model}`) }));
 const cidOf = (req, res) => { const c = BY_TOKEN[req.params.token]; if (!c) { res.status(404).send('Not found'); return null; } return c; };
 
 app.post('/mcp/:token', async (req, res) => {

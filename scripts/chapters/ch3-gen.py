@@ -129,13 +129,15 @@ def dc_period(lo, hi):
     agg = {}; outstanding = []
     for o in orders:
         shipped_po = any((o['po'], l['line']) in shp for l in OL.get(o['po'], []))
+        # 2 December 2026 (owner decision): fill rate on Northfield's receiving advice (EDI 861), as on the Trading view.
+        received_po = any((o['po'], l['line']) in rcv for l in OL.get(o['po'], []))
         for l in OL.get(o['po'], []):
             k = (o['po'], l['line']); oq = l['qty_ordered']; aq = ack.get(k); sq = shp.get(k, 0); rq = rcv.get(k, 0)
             for key in [(o['dc'], None), (o['dc'], l['sku']), ('ALL', None), ('ALL', l['sku'])]:
                 a = agg.setdefault(key, {'orders': set(), 'ordered': 0, 'accepted': 0, 'shipped': 0, 'received': 0, 'ord_shipped': 0, 'short': 0, 'short_v': 0.0, 'short_orders': set(), 'cycle': []})
                 a['orders'].add(o['po']); a['ordered'] += oq; a['accepted'] += aq or 0; a['shipped'] += sq; a['received'] += rq
-                if shipped_po:
-                    a['ord_shipped'] += oq; gap = max(0, oq - sq); a['short'] += gap; a['short_v'] += gap * l['price']
+                if received_po:
+                    a['ord_shipped'] += oq; gap = max(0, oq - rq); a['short'] += gap; a['short_v'] += gap * l['price']
                     if gap: a['short_orders'].add(o['po'])
             if not shipped_po:
                 outstanding.append({'po': o['po'], 'dc': DCN[o['dc']], 'sku': l['sku'], 'item': desc.get(l['sku'], l['sku']), 'cases': oq, 'v': r2(oq * l['price']),
@@ -153,7 +155,7 @@ DC, outstanding = dc_period(*PERIOD['q'])
 DCP = {p: dc_period(*PERIOD[p])[0] for p in ('prev', 'all')}
 def docs_of(po, types):
     return [[d['doc_type'], d['reference'], d['sent_at']] for d in q("select doc_type, reference, sent_at from documents where po=? and sent_at<=? and doc_type in (%s) order by sent_at" % ','.join('?' * len(types)), po, T, *types)]
-for X in [DC] + list(DCP.values()): X['ev_short'] = [d for po in X.pop('_short') for d in docs_of(po, ['850', '856'])]
+for X in [DC] + list(DCP.values()): X['ev_short'] = [d for po in X.pop('_short') for d in docs_of(po, ['850', '861'])]
 outstanding.sort(key=lambda x: (x['due'], -x['v']))
 OUTS_EV = [d for po in sorted({x['po'] for x in outstanding}) for d in docs_of(po, ['850', '855'])]
 OUTS = {'ev': OUTS_EV, 'n': len({x['po'] for x in outstanding}), 'cases': sum(x['cases'] for x in outstanding), 'v': r2(sum(x['v'] for x in outstanding)), 'rows': outstanding}

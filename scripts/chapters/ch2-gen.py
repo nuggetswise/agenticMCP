@@ -52,11 +52,11 @@ def otif(lo,hi,sup=None):
         if sup and r['supplier_id']!=sup: continue
         ordq=sum(l['qty_ordered'] for l in lines.get(r['po'],[]))
         ontime=r['at'][:10]<=(r['req'] or '9999'); full=(r['rq'] or 0)>=ordq
-        x=out.setdefault(r['supplier_id'],[0,0,0,0]); x[0]+=1; x[1]+= (ontime and full); x[2]+=ordq; x[3]+=min(r['rq'] or 0,ordq)
+        x=out.setdefault(r['supplier_id'],[0,0,0,0,0]); x[0]+=1; x[1]+= (ontime and full); x[2]+=ordq; x[3]+=min(r['rq'] or 0,ordq); x[4]+=(not full)
     return out
 TARGET=95.0
 def svc(per):
-    lo,hi=PER[per]; o=otif(lo,hi); tot=[sum(v[i] for v in o.values()) for i in range(4)]
+    lo,hi=PER[per]; o=otif(lo,hi); tot=[sum(v[i] for v in o.values()) for i in range(5)]
     sup=[{'id':k,'n':names[k],'orders':v[0],'otif':round(100*v[1]/v[0],1) if v[0] else None,'fill':round(100*v[3]/v[2],1) if v[2] else None} for k,v in o.items()]
     return {'otif':round(100*tot[1]/tot[0],1) if tot[0] else None,'orders':tot[0],'sup':sup}
 openv={}
@@ -74,11 +74,13 @@ def ashby(per):
     sh={r['po']:r['q'] for r in q("select sl.po, sum(sl.qty) q from shipment_lines sl join shipments s on s.shipment_id=sl.shipment_id where s.sent_at<=? group by sl.po",hi)}
     shipped=[o for o in ol if o['po'] in sh]; oq=sum(o['ordq'] for o in shipped); sq=sum(min(sh[o['po']],o['ordq']) for o in shipped)
     short=sum(1 for o in shipped if sh[o['po']]<o['ordq'])
-    ot=otif(lo,hi,'ASHBY').get('ASHBY',[0,0,0,0])
+    ot=otif(lo,hi,'ASHBY').get('ASHBY',[0,0,0,0,0])
     ded=q("select a.amount, a.reason, a.reference, a.paid_at from adjustments a where a.payee_id='ASHBY' and a.paid_at>? and a.paid_at<=? and a.amount<0",lo,hi)
     ps=q("select invoice, po, paid, invoice_amount, paid_at from remittance_items where payee_id='ASHBY' and paid_at>? and paid_at<=? and paid<invoice_amount-0.005",lo,hi)
     held=q("select d.reference, e.* from errors e join documents d on d.doc_id=e.doc_id where d.doc_type='810' and d.sender_id='ASHBY' and e.at>? and e.at<=?",lo,hi) if 0 else []
-    return {'fill':round(100*sq/oq,1) if oq else None,'cases_o':oq,'cases_s':sq,'short_orders':short,'otif':round(100*ot[1]/ot[0],1) if ot[0] else None,'otif_n':ot[0],
+    # 2 December 2026 (owner decision): one fill rate on both sides, on Northfield's receiving advice (EDI 861): cases received
+    # against cases ordered, on orders received in the period. The same figure Northfield's scorecard shows for Ashby.
+    return {'fill':round(100*ot[3]/ot[2],1) if ot[2] else None,'cases_o':ot[2],'cases_s':ot[3],'short_orders':ot[4],'otif':round(100*ot[1]/ot[0],1) if ot[0] else None,'otif_n':ot[0],
             'ded':money(-sum(d['amount'] for d in ded)),'ded_n':len(ded),'paid_short':money(sum(p['invoice_amount']-p['paid'] for p in ps)),'paid_short_n':len(ps)}
 # Invoices held: Ashby invoices Northfield rejected (application advice, action TR: the whole invoice) or held in part
 # (action TE: the held value it states), by the advice's date. Open at T while no corrected invoice has followed.

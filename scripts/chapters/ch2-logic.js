@@ -40,13 +40,19 @@ const nextLink = () => `<a class="nextch" href="${NEXT}">Next: Keep shelves full
 const MIN = 3; /* fewer received orders than this are too few to rate */
 const big = v => v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : M(v);
 const day = iso => ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(iso + "T12:00:00Z").getUTCDay()];
+/* No dates on screen (2 December 2026): a day name this week (Monday 26 to Sunday 1 November), then "Next week", "In 2 weeks". */
+const WEEK0 = Date.parse("2026-10-26T12:00:00Z");
+const when = iso => { const w = Math.floor((Date.parse(iso + "T12:00:00Z") - WEEK0) / (7 * 864e5)); return w <= 0 ? day(iso) : w === 1 ? "Next week" : `In ${w} weeks`; };
+const byWhen = rows => { const o = []; rows.forEach(c => { const k = when(c[0]), x = o.find(y => y[0] === k); if (x) { x[1] += c[1]; x[2] += c[2]; } else o.push([k, c[1], c[2]]); }); return o; };
+const plural = (n, one, many) => `${n0(n)} ${n === 1 ? one : many}`;
 
 /* ---------- period figures ---------- */
 const card = p => NF.card[p || P()];
 const share = (a, b) => b ? 100 * a / b : null;
-const rates = p => { const t = card(p).tot; return {otif:t.otif, fill:t.fill, held:share(t.held_n, t.inv_n), ded:share(t.ded_v, t.inv_v)}; };
+/* A period with no application advice on record has no held share to compare: No previous quarter, never 0.0% (2 December 2026). */
+const rates = p => { const t = card(p).tot; return {otif:t.otif, fill:t.fill, held:t.held_n ? share(t.held_n, t.inv_n) : null, ded:share(t.ded_v, t.inv_v)}; };
 const A = p => ASH.per[p || P()];
-const aRates = p => { const a = A(p), i = ASH.inv[p || P()]; return {fill:a.fill, otif:a.otif, held:share(a.held_n, i.n), ded:share(a.ded, i.v)}; };
+const aRates = p => { const a = A(p), i = ASH.inv[p || P()]; return {fill:a.fill, otif:a.otif, held:a.held_n ? share(a.held_n, i.n) : null, ded:share(a.ded, i.v)}; };
 /* Compare marks rates only: higher is better for service, lower is better for held and deducted shares. */
 function mark(cur, prev, higher){
   if (cur == null || prev == null) return "";
@@ -59,12 +65,12 @@ const markTone = m => m === "Worse" ? "warn" : "";
 function rateCell(cur, prev, higher){
   if (!cmp()) return pct(cur);
   const m = mark(cur, prev, higher);
-  return `${pct(cur)} <span class="meta">· previous ${prev == null ? "none" : prev.toFixed(1) + "%"}${m ? " · " + m : ""}</span>`;
+  return `${pct(cur)} <span class="meta">· ${prev == null ? "No previous quarter" : "previous " + prev.toFixed(1) + "%"}${m ? " · " + m : ""}</span>`;
 }
 function rateLine(base, cur, prev, higher){
   if (!cmp()) return base;
   const m = mark(cur, prev, higher);
-  return `Previous ${prev == null ? "none" : prev.toFixed(1) + "%"}${m ? " · " + m : ""}`;
+  return `${prev == null ? "No previous quarter" : "Previous " + prev.toFixed(1) + "%"}${m ? " · " + m : ""}`;
 }
 const moneyLine = (base, prevV) => cmp() ? `Previous quarter ${M(prevV)}` : base;
 
@@ -142,7 +148,7 @@ function sections(){
       {id:"collect", t:"Collect pickup", line:"Unavailable · collect freight not yet started"}],
     o2c:[
       {id:"cash", t:"Cash coming in", line:`${M(cashV)} · ${n0(cashN)} invoices unpaid`},
-      {id:"aopen", t:"Open orders", line:`${M(ASH.open.v)} · ${n0(ASH.open.n)} orders`},
+      {id:"aopen", t:"Open orders", line:`${M(ASH.open.v)} · ${plural(ASH.open.n, "order", "orders")}`},
       {id:"held", t:"Invoices held", line:a.held ? `${M(a.held)} · ${n0(a.held_n)} invoices${heldNow().length ? ` · ${n0(heldNow().length)} still held` : ""}` : "None " + perPhrase()},
       {id:"short", t:"Paid short", line:a.paid_short ? `${M(a.paid_short)} · ${n0(a.paid_short_n)} invoices` : "None " + perPhrase()}],
     rsc:[
@@ -165,11 +171,11 @@ function tiles(){
       ["Due with no ship notice", M(riskV), riskV ? "warn" : "", "noasn", `${n0(NF.risk.noasn.length)} orders · this week`]],
     o2c:[
       ["Cash coming in", M(cashV), "", "cash", `${n0(cashN)} unpaid invoices`],
-      ["Open orders", M(ASH.open.v), "", "aopen", `${n0(ASH.open.n)} orders`],
+      ["Open orders", M(ASH.open.v), "", "aopen", plural(ASH.open.n, "order", "orders")],
       ["Invoices held", M(a.held || 0), "", "held", cmp() ? rateLine("", ar.held, ap.held, false) + ` · ${M(A("prev").held || 0)}` : `${n0(a.held_n)} invoices · ${perName().toLowerCase()}`],
       ["Paid short", M(a.paid_short || 0), "", "short", moneyLine(`${n0(a.paid_short_n)} invoices · ${perName().toLowerCase()}`, A("prev").paid_short || 0)]],
     rsc:[
-      ["Fill rate", pct(a.fill), "", "perf", rateLine(`${n0(a.short_orders)} orders shipped short · ${perName().toLowerCase()}`, ar.fill, ap.fill, true)],
+      ["Fill rate", pct(a.fill), "", "perf", rateLine(`Cases received ÷ ordered · ${plural(a.short_orders, "order", "orders")} received short`, ar.fill, ap.fill, true)],
       ["On time, in full", pct(a.otif), a.otif < NF.target ? "warn" : "", "perf", rateLine(`Target ${NF.target}% · ${perName().toLowerCase()}`, ar.otif, ap.otif, true)],
       ["Deductions taken", M(a.ded || 0), "", "ded", cmp() ? rateLine("", ar.ded, ap.ded, false) + ` · ${M(A("prev").ded || 0)}` : `${n0(a.ded_n)} deductions · ${perName().toLowerCase()}`]]})[tab()];
 }
@@ -198,15 +204,17 @@ function record(id){
         + tbl("due", ["Order", "Supplier", "Amount", "Due"], NF.due.map(x => `<tr>${td("PO " + esc(x.po.slice(3)))}${td(esc(x.sup))}${td(M(x.v), 1)}${td(esc(x.due))}</tr>`))
         + ev("due", "Due this week") + E.details("d:due", src("orders", "Due date: invoice date plus the supplier's payment terms."))}; }
   if (tb === "pov" && k === "transit") return {title:"Coming in by delivery date", chip:[`${n0(NF.transit_n)} orders in transit`, ""], meta:"Shipped, not yet received · by requested delivery day",
-      body:tbl("tr", ["Requested delivery", "Orders", "Value"], NF.coming.map(c => `<tr>${td(esc(day(c[0])) + " " + esc(c[0].slice(5).replace("-", "/")))}${td(n0(c[1]), 1)}${td(M(c[2]), 1)}</tr>`))
+      body:tbl("tr", ["Requested delivery", "Orders", "Value"], byWhen(NF.coming).map(c => `<tr>${td(esc(c[0]))}${td(n0(c[1]), 1)}${td(M(c[2]), 1)}</tr>`))
         + ev("transit", "In transit") + nextTab("card", "Supplier scorecard") + E.details("d:tr", src("orders", "In transit: a ship notice and no receiving advice yet."))};
   /* Northfield · Supplier scorecard */
   if (tb === "card" && k === "svc") { const w = watch();
     const row = s => { const p = prevSup(s.n);
       return `<tr>${td(esc(s.n))}${td(rateCell(s.otif, p && p.otif, true), 1)}${td(rateCell(s.fill, p && p.fill, true), 1)}${td(M(s.held_v), 1)}${td(M(s.ded_v), 1)}${td(n0(s.orders), 1)}</tr>`; };
     const head = ["Supplier", "On time, in full", "Fill rate", "Invoices held", "Deductions taken", "Orders received"];
+    /* Each watchlist supplier opens the receiving advice behind its rates (2 December 2026). */
+    const wrow = s => row(s).replace(/<\/tr>$/, td(E.ev("w-" + P() + "-" + s.n, s.n, (EV["svc:" + P()] || []).filter(r => r[4] === s.n || r[3] === s.n), "")) + "</tr>");
     return {title:"Suppliers below target", chip:[w.length ? `${w.length} below target` : "All on target", w.length ? "amber" : ""], meta:`On time, in full against Northfield's ${NF.target}% target · ${perName().toLowerCase()}`,
-      body:cmpNote() + (w.length ? `<span class="lab">Watchlist · below ${NF.target}%</span>` + tbl("w", head, w.map(row)) : "")
+      body:cmpNote() + (w.length ? `<span class="lab">Watchlist · below ${NF.target}%</span>` + tbl("w", head.concat(["Evidence"]), w.map(wrow)) : "")
         + `<span class="lab" style="margin-top:var(--space-4)">All rated suppliers</span>` + tbl("r", head, svcRows().slice().sort((a, b) => b.otif - a.otif).map(row))
         + evp("svc", "On time, in full") + nextLink()
         + E.details("d:svc", src(["orders", "partners"], "On time: received on or before the requested delivery date. In full: cases received cover cases ordered. Target from Northfield's supplier guide. Suppliers with fewer than 3 orders received are not rated."))}; }
@@ -223,8 +231,8 @@ function record(id){
   /* Northfield · Inbound order risk */
   if (tb === "risk" && k === "noasn") { const by = {}; NF.risk.noasn.forEach(x => { by[x.sup] = by[x.sup] || [0, 0]; by[x.sup][0]++; by[x.sup][1] += x.v; });
     return {title:"Due with no ship notice", chip:[`${n0(NF.risk.noasn.length)} orders`, "amber"], meta:"Requested delivery this week · no ship notice from the supplier yet",
-      body:`<div class="days">${Object.entries(by).sort((a, b) => b[1][1] - a[1][1]).map(([s, v]) => `<div><span>${esc(s)} · ${n0(v[0])} orders</span><b>${M(v[1])}</b></div>`).join("")}</div>`
-        + tbl("na", ["Order", "Supplier", "Value", "Requested delivery", "Ship to"], NF.risk.noasn.map(x => `<tr>${td("PO " + esc(x.po.slice(3)))}${td(esc(x.sup))}${td(M(x.v), 1)}${td(esc(day(x.req)))}${td(esc(x.to))}</tr>`))
+      body:`<div class="days">${Object.entries(by).sort((a, b) => b[1][1] - a[1][1]).map(([s, v]) => `<div><span>${esc(s)} · ${plural(v[0], "order", "orders")}</span><b>${M(v[1])}</b></div>`).join("")}</div>`
+        + tbl("na", ["Order", "Supplier", "Value", "Requested delivery", "Ship to", "Evidence"], NF.risk.noasn.map(x => `<tr>${td("PO " + esc(x.po.slice(3)))}${td(esc(x.sup))}${td(M(x.v), 1)}${td(esc(day(x.req)))}${td(esc(x.to))}${td(E.ev("na-" + x.po, "PO " + x.po.slice(3), (EV.risk || []).filter(r => r[1] === x.po), ""))}</tr>`))
         + ev("risk", "Due with no ship notice", "Each order's purchase order. No ship notice has arrived for any of them.")
         + `<p class="meta">Receiving and buying re-plan in Northfield's own systems; the supplier sends the ship notice from its own.</p>`
         + E.details("d:na", src("orders", "Due: requested delivery date falls this week. No ship notice: Trading Grid has carried no ship notice for the order."))}; }
@@ -236,7 +244,7 @@ function record(id){
         + E.details("d:co", src("orders", "When collect freight starts, a missed pickup shows here with its routing request and instructions (EDI 753, 754) and the carrier's shipment status (EDI 214)."))};
   /* Ashby · Order to cash */
   if (tb === "o2c" && k === "cash") return {title:"Cash coming in", chip:[`${n0(cashN)} invoices`, ""], meta:"Unpaid Ashby invoices to Northfield, by due date",
-      body:tbl("cash", ["Due", "Invoices", "Amount"], ASH.cash.map(c => `<tr>${td(esc(c[0].slice(5).replace("-", "/")))}${td(n0(c[1]), 1)}${td(M(c[2]), 1)}</tr>`))
+      body:tbl("cash", ["Due", "Invoices", "Amount"], byWhen(ASH.cash).map(c => `<tr>${td(esc(c[0]))}${td(n0(c[1]), 1)}${td(M(c[2]), 1)}</tr>`))
         + ev("cash", "Cash coming in") + E.details("d:cash", src("orders", "Due date: invoice date plus Northfield's 30-day terms."))};
   if (tb === "o2c" && k === "aopen") { const mx = Math.max(...ASH.open.stages.map(s => s.v));
     return {title:"Open orders", chip:["Current position", ""], meta:"Ashby's Northfield orders not yet paid, by stage",
@@ -253,7 +261,7 @@ function record(id){
   /* Ashby · Retailer scorecard */
   if (tb === "rsc" && k === "perf") { const a = A(), ar = aRates(), ap = aRates("prev");
     return {title:"Fill rate and on time, in full", chip:[perName(), ""], meta:"Ashby's orders from Northfield, against Northfield's target",
-      body:cmpNote() + `<div class="fr"><div class="v"><b>Fill rate ${rateCell(ar.fill, ap.fill, true)}</b> · ${n0(a.cases_s)} of ${n0(a.cases_o)} cases shipped</div></div><div class="fr"><div class="v"><b>On time, in full ${rateCell(ar.otif, ap.otif, true)}</b> · ${n0(a.otif_n)} orders received by Northfield · target ${NF.target}%</div></div>`
+      body:cmpNote() + `<div class="fr"><div class="v"><b>Fill rate ${rateCell(ar.fill, ap.fill, true)}</b> · ${n0(a.cases_s)} of ${n0(a.cases_o)} cases received by Northfield</div></div><div class="fr"><div class="v"><b>On time, in full ${rateCell(ar.otif, ap.otif, true)}</b> · ${n0(a.otif_n)} orders received by Northfield · target ${NF.target}%</div></div>`
         + evp("aperf", "Fill rate and on time, in full") + nextLink()
         + E.details("d:perf", src("orders", "Fill rate: cases on Ashby's ship notices against cases ordered. On time, in full: from Northfield's receiving advice."))}; }
   if (tb === "rsc" && k === "ded") return {title:"Deductions taken", chip:[perName(), ""], meta:"Taken by Northfield on its remittances",
@@ -276,7 +284,7 @@ E.tips({
   "In transit":"Orders with a ship notice and no receiving advice yet. Source · EDI 856, 861",
   "Requested delivery":"The delivery date on the purchase order. Source · EDI 850",
   "On time, in full":"Orders received on or before the requested delivery date with every case ordered. Target from Northfield's supplier guide. Source · EDI 850, 861",
-  "Fill rate":"Cases delivered ÷ cases ordered. Northfield's scorecard counts cases received (EDI 861); Ashby's counts cases on its ship notices (EDI 856).",
+  "Fill rate":"Cases on Northfield's receiving advice ÷ cases ordered, on orders received in the period. Both companies see the same figure. Source · EDI 850, 861",
   "Cash coming in":"Ashby's unpaid Northfield invoices, by due date. Source · EDI 810",
   "Deductions taken":"Amounts Northfield deducted on its remittances. Source · Trading Grid · Intelligence",
   "Paid short":"Remittances that paid less than the invoice. Source · EDI 820",
@@ -305,7 +313,7 @@ E.page = {
   record,
   rules:() => [{src:"Trading Grid", text:"A stage is the latest document Trading Grid carried for the order; paid orders leave the view."},
     {src:"Northfield guide", text:`On time, in full target: ${NF.target}% of orders.`},
-    {src:"Trading Grid", text:"Fill rate: cases shipped on the supplier's ship notices against cases ordered."},
+    {src:"Trading Grid", text:"Fill rate: cases on Northfield's receiving advice against cases ordered, on orders received in the period."},
     {src:"Trading Grid", text:"Flag an order due this week with no ship notice."}],
   questions:() => nf() ? ["Which suppliers are below the on-time, in-full target, and why?", "Which orders due this week have no ship notice?"] : ["Why did Ashby ship short this quarter?", "Which invoices has Northfield held, and why?"],
   onSwitch:id => { S.sel[id] = S.sel[id] || "sec:" + FIRST[V.tab[id]]; }

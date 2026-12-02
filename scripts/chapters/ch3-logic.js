@@ -14,6 +14,9 @@ const M = E.money, n0 = E.int;
 const M0 = v => "$" + Math.round(v).toLocaleString("en-US");
 const pct = v => v == null ? "Not calculated" : v.toFixed(1) + "%";
 const sgn = v => v == null ? "New" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%";
+const WEEK0 = Date.parse("2026-10-26T12:00:00Z"), DAYN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+/* No dates on screen: a day name this week, then "Next week", "In 2 weeks"; overdue reads Overdue. */
+const when = iso => { const t = Date.parse(iso + "T12:00:00Z"), w = Math.floor((t - WEEK0) / (7 * 864e5)); return t < Date.parse(D.T) - 864e5 ? "Overdue" : w <= 0 ? DAYN[new Date(t).getUTCDay()] : w === 1 ? "Next week" : `In ${w} weeks`; };
 const days = v => v == null ? "Not calculated" : v.toFixed(1) + " days";
 const NEXT = "https://tg-retail-demo-mcp.onrender.com/p/p28";
 /* Period switch (2 December 2026): This quarter, Previous quarter (29 March to 27 June), Compare, All trading. Store sales,
@@ -74,7 +77,7 @@ const AF = () => D.AFTER[P()];
 function tiles(){
   const t = [["Sales at retail", M(salesP()), "", "sec:items", cmp() ? `Last week · previous quarter's average week ${M(D.SP.prev.dollars)}` : P() === "q" ? `Last week · ${sgn(ROS.chg)} on the week before` : perLine()]];
   const dc = DCX();
-  if (ash()) t.push(["Fill rate", pct(dc.all.fill), "", "sec:dc", cmp() ? `Previous quarter ${pctP(D.DCP.prev.all.fill)}${mark(DC.all.fill, D.DCP.prev.all.fill) ? " · " + mark(DC.all.fill, D.DCP.prev.all.fill) : ""}` : "Cases shipped against ordered · DC 2 and DC 4"], ["Still to ship", M(OU.v), "", "sec:outs", `${n0(OU.n)} orders · ${n0(OU.cases)} cases`]);
+  if (ash()) t.push(["Fill rate", pct(dc.all.fill), "", "sec:dc", cmp() ? `Previous quarter ${pctP(D.DCP.prev.all.fill)}${mark(DC.all.fill, D.DCP.prev.all.fill) ? " · " + mark(DC.all.fill, D.DCP.prev.all.fill) : ""}` : "Cases received against ordered · DC 2 and DC 4"], ["Still to ship", M(OU.v), "", "sec:outs", `${n0(OU.n)} orders · ${n0(OU.cases)} cases`]);
   else t.push(["Sell-through", pct(ST.st_all), "", "sec:health", "Last 4 weeks · Ashby's band 40% to 80%"]);
   t.push(["Sales after restock", M(AF().v), "", "sec:after", cmp() ? `${n0(AF().n)} restocks · previous quarter ${M(D.AFTER.prev.v)}` : `${n0(AF().n)} restocks after zero stock · at retail`]);
   if (!ash()) t.push(["Stock above 12 weeks", M(ST.over_v), "", "sec:health", `At retail · ${n0(ST.over_n)} store items`]);
@@ -115,7 +118,7 @@ function lowRec(x){
   const tr = `<table class="ow"><thead><tr><th>Week</th>${lab.map(l => `<th class="num">${esc(l)}</th>`).join("")}</tr></thead><tbody>`
     + [["Sold", 0], ["Reported stock", 1], ["Received", 2]].map(([n, k]) => `<tr>${td(n)}${x.trend.map(t => td(t == null || t[k] == null ? "Not reported" : n0(t[k]), 1)).join("")}</tr>`).join("") + `</tbody></table>`;
   const it = DC.item_all[x.sku];
-  const dc = !it ? "No DC orders this quarter" : it.short ? `${n0(it.short)} cases short-shipped · fill rate ${pct(it.fill)} · ${n0(it.pending)} cases ordered, not yet shipped` : `Orders shipped in full · ${n0(it.pending)} cases ordered, not yet shipped`;
+  const dc = !it ? "No DC orders this quarter" : it.short ? `${n0(it.short)} cases received short · fill rate ${pct(it.fill)} · ${n0(it.pending)} cases ordered, not yet shipped` : `Orders shipped in full · ${n0(it.pending)} cases ordered, not yet shipped`;
   const rf = is114 ? REF.find(d => d.type === "861") : null;
   let body = `<div class="fr"><div class="v"><b>${esc(status(x))}</b></div><div class="tags">${E.ev("st-" + id, `Store ${x.store} · ${x.item}`, (x.ev || []).map(d => ["852", d[0], d[1], "Northfield Retailer", "Ashby Supplier"]), "")}</div></div>`
     + `<span class="lab" style="margin-top:var(--space-4)">Store activity · ${esc(x.item.toLowerCase())}</span>` + tr
@@ -145,13 +148,13 @@ function record(id){
         + E.details("d:items", src(["stores", "retail"], "Rate of sale: units sold last week ÷ stores carrying the item, at Northfield's retail price. Sell-through: units sold over the last 4 reports ÷ (units sold + reported stock). Weeks of supply: reported stock ÷ the 4-report weekly average. Worst item first: most stores at zero stock, then fewest weeks of supply."))}; }
   if (k === "dc") { const X = DCX(), PV = D.DCP.prev;
     const fillC = (cur, prev) => cmp() ? cmpLine(cur, prev, pctP) : pct(cur);
-    return {title:"Replenishment by DC", chip:[`${n0(X.all.short_orders)} orders shipped short`, X.all.short_orders ? "amber" : ""], meta:`${({q:"This quarter", prev:"Previous quarter", all:"All trading"})[P()]} · ${n0(X.all.orders)} orders into DC 2 and DC 4`,
+    return {title:"Replenishment by DC", chip:[`${n0(X.all.short_orders)} orders received short`, X.all.short_orders ? "amber" : ""], meta:`${({q:"This quarter", prev:"Previous quarter", all:"All trading"})[P()]} · ${n0(X.all.orders)} orders into DC 2 and DC 4`,
       body:X.dcs.map(d => bar(d.dc, d.fill || 0, 100, `Fill rate ${fillC(d.fill, (PV.dcs.find(x => x.dc === d.dc) || {}).fill)} · ${n0(d.short)} cases short · ${M(d.short_v)} at cost`)).join("")
         + tbl("dcs", ["DC", "Orders", "Ordered", "Acknowledged", "Shipped", "Received", "Order to receipt"], X.dcs.map(d => `<tr>${td(esc(d.dc))}${td(n0(d.orders), 1)}${td(n0(d.ordered), 1)}${td(n0(d.accepted), 1)}${td(n0(d.shipped), 1)}${td(n0(d.received), 1)}${td(days(d.cycle), 1)}</tr>`))
         + `<span class="lab" style="margin-top:var(--space-4)">By item and DC</span>`
         + tbl("dci", ["Item", "DC", "Ordered", "Shipped", "Fill rate", "Cases short"], X.items.map(i => `<tr>${td(esc(i.name))}${td(esc(i.dc))}${td(n0(i.ordered), 1)}${td(n0(i.shipped), 1)}${td(fillC(i.fill, (PV.items.find(x => x.sku === i.sku && x.dc === i.dc) || {}).fill), 1)}${td(n0(i.short), 1)}</tr>`))
-        + (X.ev_short && X.ev_short.length ? `<div class="fr"><div class="v">Short-shipped orders</div><div class="tags">${E.ev("dc-" + P(), "Short-shipped orders", X.ev_short.map(d => [d[0], d[1], d[2]]), "")}</div></div>` : "")
-        + E.details("d:dc", src(["orders"], "Fill rate: cases on Ashby's ship notices against cases ordered, on orders with a ship notice. Order to receipt: median days from the purchase order to Northfield's first receiving advice. Northfield orders Ashby's goods into its DCs, so fill rate is measured by DC, not by store."))}; }
+        + (X.ev_short && X.ev_short.length ? `<div class="fr"><div class="v">Orders received short</div><div class="tags">${E.ev("dc-" + P(), "Orders received short", X.ev_short.map(d => [d[0], d[1], d[2]]), "")}</div></div>` : "")
+        + E.details("d:dc", src(["orders"], "Fill rate: cases on Northfield's receiving advice against cases ordered, on orders received. Order to receipt: median days from the purchase order to Northfield's first receiving advice. Northfield orders Ashby's goods into its DCs, so fill rate is measured by DC, not by store."))}; }
   if (k === "after") { const A = AF();
     return {title:"Sales after restock", chip:[`${n0(A.n)} restocks`, ""], meta:`${({q:"This quarter", prev:"Previous quarter", all:"All trading"})[P()]} · stores that reported zero stock, then received stock`,
       body:`<div class="fr"><div class="v"><b>${M(A.v)}</b> sold at retail after restock · ${n0(A.units)} units${cmp() ? ` · previous quarter ${M(D.AFTER.prev.v)} · ${n0(D.AFTER.prev.units)} units` : ""}</div><div class="tags">${E.ev("after-" + P(), "Sales after restock", [...new Map(A.rows.flatMap(r => r.ev).map(d => [d[0], d])).values()].map(d => ["852", d[0], d[1], "Northfield Retailer", "Ashby Supplier"]), "")}</div></div>`
@@ -164,7 +167,7 @@ function record(id){
         + E.details("d:peak", src(["stores", "orders"], "Holiday week last year: average weekly units sold across Northfield's stores in last year's holiday weeks. Holiday weeks covered: units in store stock ÷ that weekly average. Ordered, not shipped and shipped, not received: units on this quarter's DC orders. Read from actual store activity reports."))}; }
   if (k === "outs") {
     return {title:"Still to ship", chip:[`${n0(OU.n)} orders`, ""], meta:"Northfield's DC orders with no ship notice yet · by requested delivery",
-      body:tbl("outs", ["Due", "Order", "DC", "Item", "Cases", "Value", "Acknowledged"], OU.rows.map(o => `<tr>${td(esc(o.due.slice(5).replace("-", "/")))}${td("PO " + esc(o.po.slice(3)))}${td(esc(o.dc))}${td(esc(o.item))}${td(n0(o.cases), 1)}${td(M(o.v), 1)}${td(o.acked ? "Yes" : "No")}</tr>`))
+      body:tbl("outs", ["Due", "Order", "DC", "Item", "Cases", "Value", "Acknowledged"], OU.rows.map(o => `<tr>${td(esc(when(o.due)))}${td("PO " + esc(o.po.slice(3)))}${td(esc(o.dc))}${td(esc(o.item))}${td(n0(o.cases), 1)}${td(M(o.v), 1)}${td(o.acked ? "Yes" : "No")}</tr>`))
         + `<div class="fr"><div class="v">Orders still to ship</div><div class="tags">${E.ev("outs", "Orders still to ship", (OU.ev || []).map(d => [d[0], d[1], d[2]]), "")}</div></div>`
         + E.details("d:outs", src(["orders", "inv"], "An order is still to ship until Ashby's ship notice is sent. Value at Northfield's order price."))}; }
   if (k === "health") { const b = ST.bands;
@@ -192,7 +195,7 @@ E.page = {
   rules:() => (ash() ? [{src:"Ashby's replenishment rules", text:"More than 12 weeks of supply is overstock; a transfer leaves 8 weeks at the sending store."},
       {src:"Ashby's replenishment rules", text:"Sell-through target: 40% to 80% over 4 weeks."}] : [])
     .concat([{src:"Trading Grid", text:`Low stock: under ${D.low_days} days of supply at the store's rate of sale.`},
-      {src:"Trading Grid", text:"Fill rate: cases on the supplier's ship notices against cases ordered, measured by DC."},
+      {src:"Trading Grid", text:"Fill rate: cases on Northfield's receiving advice against cases ordered, measured by DC."},
       {src:"Trading Grid", text:"Sell-through: units sold over the last 4 reports ÷ (units sold + reported stock)."}]),
   questions:() => ash() ? ["Which items will run out first in Northfield's stores?", "Which outstanding orders should Ashby ship first?"] : ["Which items sell fastest against their stock?", "Which stores report zero stock of Ashby's items, and for how long?"],
   onSwitch:id => { S.sel[id] = S.sel[id] || OPEN; }
@@ -205,8 +208,8 @@ E.tips({
   "Weeks of supply":"Reported stock ÷ average weekly sales over the last 4 reports. Source · EDI 852",
   "Stores at zero stock":"Stores whose latest report shows no stock of the item while it sold at least 1 unit a week before. Source · EDI 852",
   "Reported stock":"Stock on hand the store reported at the end of the week. Not proof of what is on the shelf. Source · EDI 852",
-  "Fill rate":"Cases on Ashby's ship notices ÷ cases ordered, on orders with a ship notice, measured by DC. Source · EDI 850, 856",
-  "Short-shipped":"Cases ordered but not on the ship notice, valued at Northfield's order price. Source · EDI 850, 856",
+  "Fill rate":"Cases on Northfield's receiving advice ÷ cases ordered, on orders received, measured by DC. Source · EDI 850, 861",
+  "Received short":"Cases ordered but not on Northfield's receiving advice, valued at Northfield's order price. Source · EDI 850, 861",
   "Still to ship":"Northfield's DC orders with no ship notice yet, at the order price. Source · EDI 850",
   "Stock above 12 weeks":"Reported stock beyond 12 weeks of supply at the current rate of sale, at retail. Ashby's overstock rule.",
   "Order to receipt":"Median days from Northfield's purchase order to its first receiving advice. Source · EDI 850, 861",

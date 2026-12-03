@@ -1,0 +1,71 @@
+/* one fold per use case */
+html.sl-on{overflow:hidden}
+#slide{position:fixed;inset:0;z-index:200;background:var(--surface-page,#f4f6f5);overflow:auto}
+#slide .sl{box-sizing:border-box;min-height:100vh;max-width:1400px;margin:0 auto;padding:22px 40px 20px;display:flex;flex-direction:column;gap:16px}
+#slide .slh{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;border-bottom:1px solid var(--border-default,#e7e9ec);padding-bottom:14px}
+#slide .sle{margin:0;font-size:13px;font-weight:600;color:var(--color-primary,#00008a)}
+#slide .slq{margin:4px 0 0;font-size:17px;color:var(--text-heading,#0f1b2d)}
+#slide .slc{display:flex;align-items:center;gap:12px;color:var(--text-muted,#66677b);font-size:13px;white-space:nowrap}
+#slide section,#slide header,#slide footer{padding:0;margin:0;background:none;border:0;min-height:0}
+#slide .slh{padding-bottom:14px;border-bottom:1px solid var(--border-default,#e7e9ec)}
+#slide .slm{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px 28px;align-items:start;align-content:start}
+#slide h2{margin:0 0 10px;font-size:34px;line-height:1.1;color:var(--text-heading,#0f1b2d)}
+#slide .slp{margin:0 0 16px;font-size:17px;line-height:1.5;color:var(--text-body,#373848)}
+#slide .slk{display:block;font-size:12px;font-weight:600;color:var(--text-muted,#66677b);margin-bottom:4px}
+#slide .slw,#slide .slr{padding:12px 16px;border-radius:12px;margin-bottom:12px}
+#slide .slw{background:var(--surface-card,#fff);border:1px solid var(--border-default,#e7e9ec)}
+#slide .slw p{margin:0;font-size:16px;color:var(--text-heading,#0f1b2d)}
+#slide .slw .sls{margin-top:4px;font-size:12px;color:var(--text-muted,#66677b)}
+#slide .slr{background:var(--action-soft,#e8f0ff)}
+#slide .slr p{margin:0;font-size:16px;color:var(--text-heading,#0f1b2d)}
+#slide .slf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+#slide .slf>div{background:var(--surface-card,#fff);border:1px solid var(--border-default,#e7e9ec);border-radius:12px;padding:10px 14px}
+#slide .slf .wide{grid-column:1/-1}
+#slide .slf b{font-size:15px;color:var(--text-heading,#0f1b2d);font-weight:600}
+#slide .slf p{margin:0;font-size:14px;color:var(--text-body,#373848)}
+#slide .sla{background:var(--surface-card,#fff);border:1px solid var(--border-default,#e7e9ec);border-radius:12px;padding:10px 14px}
+#slide .sla p{margin:6px 0 0;font-size:14px;color:var(--action-text,#1163ff)}
+#slide .slv{margin:8px 0 0;font-size:13px;color:var(--text-muted,#66677b)}
+#slide .slflow{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+#slide .slflow li{background:var(--surface-card,#fff);border:1px solid var(--border-default,#e7e9ec);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.4;color:var(--text-body,#373848);position:relative}
+#slide .slflow li span{display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:var(--color-primary,#00008a)}
+#slide .slflow li.k-gap span{color:var(--text-muted,#66677b)}
+#slide .slflow li.k-per{border-color:var(--ot-warn-bar,#e6c766)}
+#slide .slflow li.k-res{background:var(--color-primary,#00008a);border-color:var(--color-primary,#00008a);color:#fff}
+#slide .slflow li.k-res span{color:#fff}
+#slide .slt{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:16px}
+#slide .slb{height:40px;padding:0 18px;border-radius:10px;border:1px solid var(--border-strong,#d3d7dd);background:var(--surface-card,#fff);font:inherit;font-size:14px;font-weight:500;color:var(--text-heading,#0f1b2d);cursor:pointer}
+#slide .slb[disabled]{opacity:.45;cursor:default}
+#slide .slo{white-space:nowrap;display:inline-flex;align-items:center;height:44px;padding:0 24px;border-radius:10px;background:var(--color-action,#1968ff);color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+#slide .slo.off{background:none;color:var(--text-muted,#66677b);font-weight:500}
+#slide :focus-visible{outline:2px solid var(--color-action,#1968ff);outline-offset:2px}
+.uslide{margin:0 0 0 12px;height:32px;padding:0 14px;border-radius:10px;border:1px solid var(--border-strong,#d3d7dd);background:var(--surface-card,#fff);font:inherit;font-size:13px;cursor:pointer}
+#slide .slm{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+#slide .sld{display:contents}#slide .sldt{display:none}
+#slide .sld .slflow{grid-column:1/-1;margin-top:4px}
+#slide .slm{grid-template-areas:none}
+#slide .sll,#slide .slx{align-self:start}
+#slide .slf>div:only-child{grid-column:1/-1}
+.fbtn{display:none}
+@media (max-width:960px){#slide .slm{grid-template-columns:1fr}#slide .slflow{grid-auto-flow:row}}
+@media (max-width:600px){
+ body,body.nav-off{padding-left:0}.side{display:none}
+ #slide .sl{min-height:100%;padding:8px 16px 0;gap:12px}
+ #slide .slo{padding:0 16px}
+ #slide .slh{flex-direction:column;gap:8px}#slide .slc{align-self:flex-end;order:-1}#slide [data-sl=fs]{display:none}
+ #slide .slh{padding-bottom:10px}#slide .slq{font-size:15px}#slide h2{font-size:26px}#slide .slp{font-size:15px}
+ #slide .slw p,#slide .slr p{font-size:15px}
+ #slide .sld{display:none}#slide.sldopen .sld{display:block}#slide .sld>*+*{margin-top:12px}
+ #slide .sldt{display:block;width:100%;min-height:44px;text-align:left;background:none;border:0;border-top:1px solid var(--border-default,#e7e9ec);font:600 14px var(--font,inherit);color:var(--action-text,#1163ff);cursor:pointer;padding:0}
+ #slide .slf{grid-template-columns:1fr}
+ #slide footer.slt{position:sticky;bottom:0;background:var(--surface-page,#f4f6f5);padding:10px 0 12px;margin-top:0}
+ #slide .slc span{display:none}
+ .bar .fbtn{display:inline-flex;align-items:center;height:40px;margin:0 16px;padding:0 16px;border-radius:10px;border:1px solid var(--border-strong,#d3d7dd);background:var(--surface-card,#fff);font:600 14px var(--font,inherit);color:var(--text-heading,#0f1b2d)}
+ .bar>.wrap{display:none}.bar.fopen>.wrap{display:flex;padding-top:10px}
+}
+#slide .slip{margin:0;font-size:14px;color:var(--text-body,#373848);text-align:center}
+#slide .slip b{font-weight:600;color:var(--text-heading,#0f1b2d);margin-right:6px}
+#slide .slip{margin-top:auto}#slide .slip+.slt{margin-top:0}
+@media (max-width:600px){#slide .slip{text-align:left;margin-top:0}}
+#slide .slsc{margin:0;padding:10px 16px;border-left:3px solid var(--color-primary,#00008a);background:var(--surface-card,#fff);font-size:15px;font-weight:500;color:var(--text-heading,#0f1b2d)}
+/* end one fold */

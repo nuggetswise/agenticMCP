@@ -175,7 +175,7 @@
    "url": "https://tg-retail-demo-mcp.onrender.com/p/p22",
    "problem": "Open orders, service levels, invoice holds and deductions sit in separate reports, so neither side sees what is late or owed until a payment comes up short.",
    "why": "Walmart fines suppliers 3% of the cost of goods on orders that miss its on-time, in-full goals. Source: Supply Chain Dive.",
-   "result": "Northfield sees open value by stage, its suppliers against the on-time, in-full target and the inbound orders at risk; Ashby sees its orders to cash and how it performs against Northfield’s targets.",
+   "result": "The retailer sees open value by stage, its suppliers against the on-time, in-full target and inbound orders at risk; the supplier sees its orders to cash and how it performs against the retailer’s targets.",
    "viz": [
     [
      "Today",
@@ -204,7 +204,6 @@
     ]
    ],
    "checks": "Every figure names the documents it is built from. Deduction and hold figures come from Trading Grid Intelligence.",
-   "tabs": "Northfield: Purchase order visibility, Supplier scorecard, Inbound order risk. Ashby: Order to cash, Retailer scorecard. Periods: This quarter, Previous quarter, Compare, All trading.",
    "questions": [
     "Which suppliers are below the on-time, in-full target, and why?",
     "What falls due this week, and from which suppliers?"
@@ -218,7 +217,11 @@
     "Data Platform",
     "Trading Grid Intelligence"
    ],
-   "base": "Data Platform"
+   "base": "Data Platform",
+   "lines": [
+    "Retailer tabs: purchase order visibility, supplier scorecard, inbound order risk. Supplier tabs: order to cash, retailer scorecard.",
+    "Periods: this quarter, previous quarter, compare, all trading."
+   ]
   },
   {
    "id": "inbound-order-risk",
@@ -230,7 +233,7 @@
    "url": "https://tg-retail-demo-mcp.onrender.com/p/p22",
    "problem": "Buying, receiving and finance each see part of an inbound order. A failed pickup shows only when the truck does not arrive.",
    "why": "70% of retailers name on-time orders as a holiday-season concern. Source: Accenture holiday survey, via MH&L, October 2025.",
-   "result": "Northfield knows which orders will reach the dock late or short, and why, while it can still act in its own systems.",
+   "result": "The retailer knows which orders will reach the dock late or short, and why, while it can still act in its own systems.",
    "viz": [
     [
      "Today",
@@ -272,7 +275,7 @@
     "Data Platform",
     "Trading Grid Intelligence"
    ],
-   "note": "Northfield’s third tab in the Trading view",
+   "note": "The retailer’s third tab in the Trading view",
    "base": "Data Platform"
   },
   {
@@ -286,7 +289,7 @@
    "url": "https://tg-retail-demo-mcp.onrender.com/p/p9",
    "problem": "Store sales, stock and replenishment records arrive every week from every store. Nobody reads them line by line, so shortfalls surface only when shelves run empty.",
    "why": "Out-of-stocks and overstocks cost retailers $1.73 trillion in 2025, 6.5% of global retail sales. Source: IHL Group, via Chain Store Age.",
-   "result": "Rate of sale, stock health and new-item tracking by item, category and store, with replenishment shortfalls by item and DC, so Northfield acts before shelves run empty.",
+   "result": "Rate of sale, stock health and new-item tracking by item, category and store, with replenishment shortfalls by item and DC, so the retailer acts before shelves run empty.",
    "viz": [
     [
      "Today",
@@ -305,7 +308,7 @@
     ],
     [
      "Decision",
-     "Northfield picks the stores and items to replenish; Ashby the outstanding quantities to prioritize",
+     "The retailer picks the stores and items to replenish; the supplier picks the outstanding quantities to prioritize",
      "per"
     ],
     [
@@ -317,7 +320,7 @@
    "checks": "Sales and stock analytics need a store-level product activity and inventory feed; replenishment performance uses Trading Grid’s own orders, ship notices and receipts. No lost-sales or on-shelf figures. The retailer decides every order in its own system.",
    "questions": [
     "Which stores ran out of stock this month, and on which items?",
-    "Which Ashby items ship below ordered quantities, and to which DC?"
+    "Which supplier items ship below ordered quantities, and to which DC?"
    ],
    "found": {
     "primary": "Data Platform",
@@ -327,7 +330,11 @@
    "prods": [
     "Data Platform"
    ],
-   "base": "Data Platform"
+   "base": "Data Platform",
+   "lines": [
+    "Periods: current, Holiday peak (retailer only)."
+   ],
+   "views": "Views for the retailer’s sales director and the supplier’s account manager"
   },
   {
    "id": "vmi-refill",
@@ -338,9 +345,9 @@
     "ret"
    ],
    "url": "https://tg-retail-demo-mcp.onrender.com/p/p28",
-   "problem": "Low stock is visible, but Ashby and Northfield still need to decide how much to replenish.",
+   "problem": "Low stock is visible, but the supplier and the retailer still need to decide how much to replenish.",
    "why": "When a regular item is out of stock, 45% of shoppers buy from another retailer. Source: DOSS survey of 1,000 US consumers, via Chain Store Age.",
-   "result": "Ashby proposes a refill quantity from Northfield’s sales, stock and open orders; Northfield accepts, adjusts or rejects it and raises the purchase order in its own process.",
+   "result": "The supplier proposes a refill quantity from the retailer’s sales, stock and open orders; the retailer accepts, adjusts or rejects it and raises the purchase order in its own process.",
    "viz": [
     [
      "Today",
@@ -359,19 +366,19 @@
     ],
     [
      "Decision",
-     "Ashby proposes, Northfield approves",
+     "The supplier proposes, the retailer approves",
      "per"
     ],
     [
      "Result",
-     "Northfield’s purchase order (EDI 850) linked to the accepted proposal",
+     "The retailer’s purchase order (EDI 850) linked to the accepted proposal",
      "res"
     ]
    ],
    "checks": "Open orders already supplying the item are counted before a quantity is proposed. Accepting a proposal never creates the purchase order.",
    "questions": [
     "Which items need a refill this week, and how much?",
-    "Which proposals has Northfield still to decide?"
+    "Which proposals has the retailer still to decide?"
    ],
    "found": {
     "primary": "Supplier Hub VMI and Data Platform",
@@ -392,9 +399,9 @@
     "ret"
    ],
    "url": "https://tg-retail-demo-mcp.onrender.com/p/p9",
-   "problem": "Northfield sees orders and inventory but cannot tell whether stock and inbound supply are building fast enough for Holiday peak.",
+   "problem": "The retailer sees orders and inventory but cannot tell whether stock and inbound supply are building fast enough for Holiday peak.",
    "why": "Out-of-stock items top shoppers’ worst retail experiences, cited by 41%. Source: Alchemer 2026 Holiday Shopper Report.",
-   "result": "Northfield sees, by item and store, where stock and inbound supply trail last year’s peak sales, in time to act.",
+   "result": "The retailer sees, by item and store, where stock and inbound supply trail last year’s peak sales, in time to act.",
    "viz": [
     [
      "Today",
@@ -413,7 +420,7 @@
     ],
     [
      "Decision",
-     "Northfield picks the items and stores needing replenishment or supplier follow-up",
+     "The retailer picks the items and stores needing replenishment or supplier follow-up",
      "per"
     ],
     [
@@ -469,6 +476,11 @@
      "Intelligence",
      "Proves each invoice clean against the order and receipt",
      "rule"
+    ],
+    [
+     "Decision",
+     "Supplier requests funding",
+     "per"
     ],
     [
      "Result",

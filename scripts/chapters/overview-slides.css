@@ -25,7 +25,7 @@ html.sl-on{overflow:hidden}
 #slide .slf p{margin:0;font-size:14px;color:var(--text-body,#373848)}
 #slide .sla{background:var(--surface-card,#fff);border:1px solid var(--border-default,#e7e9ec);border-radius:12px;padding:10px 14px}
 #slide .sla p{margin:6px 0 0;font-size:14px;color:var(--action-text,#1163ff)}
-#slide .slv{margin:10px 0 0;font-size:13px;color:var(--text-muted,#66677b)}
+#slide .slv{margin:8px 0 0;font-size:13px;color:var(--text-muted,#66677b)}
 #slide .slflow{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 #slide .slflow li{background:var(--surface-card,#fff);border:1px solid var(--border-default,#e7e9ec);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.4;color:var(--text-body,#373848);position:relative}
 #slide .slflow li span{display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:var(--color-primary,#00008a)}

@@ -80,7 +80,7 @@ const moneyLine = (base, prevV) => cmp() ? `Previous quarter ${M(prevV)}` : base
 const TABS = {
   northfield:[["pov", "Purchase order visibility"], ["card", "Supplier scorecard"], ["risk", "Inbound order risk"]],
   ashby:[["o2c", "Order to cash"], ["rsc", "Retailer scorecard"]]};
-const FIRST = {pov:"money", card:"svc", risk:"noasn", o2c:"cash", rsc:"perf"};
+const FIRST = {pov:"money", card:"svc", risk:"noack", o2c:"cash", rsc:"perf"};
 document.head.insertAdjacentHTML("beforeend", `<style>
 .tabs{display:flex;gap:var(--space-1);margin:0 auto 0 var(--space-5);align-self:flex-end}
 .tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:var(--space-1) var(--space-3);font:inherit;font-size:var(--ui-fs-body);color:var(--text-muted);cursor:pointer;margin-bottom:-1px}
@@ -107,11 +107,19 @@ function setTab(id, focus){
   E.say(TABS[S.side].find(t => t[0] === id)[1]);
 }
 const baseHead = E.renderHead;
-E.renderHead = () => { baseHead(); renderTabs(); };
+/* Top bar names the Data Platform module each tab shows, in the deck's terms (3 December 2026) */
+const MODULE = {pov:"Inbound visibility for retailers", risk:"Inbound visibility for retailers", card:"Supplier performance", rsc:"Supplier performance", o2c:"One order-to-cash view"};
+const markMod = () => { const m = document.querySelector(".mark .mod"); if (m) m.textContent = " · " + MODULE[tab()]; };
+E.renderHead = () => { baseHead(); renderTabs(); markMod(); };
 
 /* ---------- Northfield figures ---------- */
 const dueV = NF.due.reduce((a, x) => a + x.v, 0);
 const riskV = NF.risk.noasn.reduce((a, x) => a + x.v, 0);
+/* Inbound order risk (3 December 2026): orders due this week with no acknowledgment, a shortfall or no ship notice */
+const sumV = (L, f) => L.reduce((a, x) => a + (f ? x[f] : x.v), 0);
+const ackV = sumV(NF.risk.noack), shortV = sumV(NF.risk.short), stockV = sumV(NF.risk.stock);
+const atRisk = (() => { const m = {}; NF.risk.noack.forEach(x => m[x.po] = x.v); NF.risk.noasn.forEach(x => m[x.po] = x.v); NF.risk.short.forEach(x => m[x.po] = x.ov); return Object.values(m); })();
+const shortOrders = new Set(NF.risk.short.map(x => x.po)).size;
 const svcRows = p => card(p).sup.filter(s => s.otif != null && s.orders >= MIN);
 const watch = () => svcRows().filter(s => s.otif < NF.target).sort((a, b) => a.otif - b.otif);
 const prevSup = id => (card("prev").sup.find(s => s.n === id) || null);
@@ -127,7 +135,7 @@ function problem(){
   return ({
     pov:`${M(NF.open_v)} is open across ${n0(NF.suppliers.length)} suppliers; ${M(dueV)} falls due this week.`,
     card:`On time, in full is ${pct(r.otif)} against a ${NF.target}% target; ${w.length} of ${svcRows().length} rated suppliers are below it.`,
-    risk:`${n0(NF.risk.noasn.length)} orders worth ${M(riskV)} are due this week with no ship notice.`,
+    risk:`${n0(atRisk.length)} of ${n0(NF.risk.due_n)} orders due this week, worth ${M(atRisk.reduce((a, v) => a + v, 0))}, have no acknowledgment, a shortfall or no ship notice.`,
     o2c:`${M(cashV)} of Ashby's Northfield invoices is unpaid; ${M(heldNow().reduce((a, h) => a + h.v, 0))} is still held.`,
     rsc:`Ashby filled ${pct(A().fill)} of Northfield's cases ${perPhrase()}; on time, in full is ${pct(A().otif)} against ${NF.target}%.`})[tab()];
 }
@@ -145,7 +153,11 @@ function sections(){
       {id:"held", t:"Invoices held", line:card().tot.held_n ? `${M(card().tot.held_v)} · ${n0(card().tot.held_n)} invoices` : "None " + perPhrase()},
       {id:"ded", t:"Deductions taken", line:card().tot.ded_n ? `${M(card().tot.ded_v)} · ${n0(card().tot.ded_n)} deductions` : "None " + perPhrase()}],
     risk:[
+      {id:"noack", t:"No order acknowledgment", line:`${M(ackV)} · ${plural(NF.risk.noack.length, "order", "orders")}`},
+      {id:"short", t:"Acknowledged or shipped short", line:NF.risk.short.length ? `${M(shortV)} short · ${plural(shortOrders, "order", "orders")}` : "None this week"},
       {id:"noasn", t:"Due with no ship notice", line:`${M(riskV)} · ${n0(NF.risk.noasn.length)} orders`},
+      {id:"chg", t:"Order change not acknowledged", line:NF.risk.chg.length ? plural(NF.risk.chg.length, "order", "orders") + " · still to deliver" : "None open"},
+      {id:"stock", t:"Supplier stock short", line:NF.risk.stock.length ? `${M(stockV)} short · ${plural(NF.risk.stock.length, "item", "items")}` : "None this week"},
       {id:"carrier", t:"Carrier delivery exceptions", line:NF.risk.carrier.length ? `${n0(NF.risk.carrier.length)} open` : "None open"},
       {id:"collect", t:"Collect pickup", line:"Unavailable · collect freight not yet started"}],
     o2c:[
@@ -169,7 +181,10 @@ function tiles(){
       ["Invoices held", M(t.held_v), "", "held", cmp() ? rateLine("", r.held, rp.held, false) + ` · ${M(tp.held_v)}` : `${n0(t.held_n)} of ${n0(t.inv_n)} invoices`],
       ["Deductions taken", M(t.ded_v), "", "ded", cmp() ? rateLine("", r.ded, rp.ded, false) + ` · ${M(tp.ded_v)}` : `${n0(t.ded_n)} deductions · ${perName().toLowerCase()}`]],
     risk:[
-      ["Due with no ship notice", M(riskV), riskV ? "warn" : "", "noasn", `${n0(NF.risk.noasn.length)} orders · this week`]],
+      ["No order acknowledgment", M(ackV), ackV ? "warn" : "", "noack", `${plural(NF.risk.noack.length, "order", "orders")} · this week`],
+      ["Short of the order", M(shortV), "", "short", `${plural(shortOrders, "order", "orders")} · acknowledged or shipped short`],
+      ["Due with no ship notice", M(riskV), riskV ? "warn" : "", "noasn", `${n0(NF.risk.noasn.length)} orders · this week`],
+      ["Supplier stock short", M(stockV), "", "stock", NF.risk.stock.length ? `${plural(NF.risk.stock.reduce((a, x) => a + x.cs, 0), "case", "cases")} below open orders` : "None this week"]],
     o2c:[
       ["Cash coming in", M(cashV), "", "cash", `${n0(cashN)} unpaid invoices`],
       ["Open orders", M(ASH.open.v), "", "aopen", plural(ASH.open.n, "order", "orders")],
@@ -229,6 +244,27 @@ function record(id){
         + (rows.length ? tbl("nd", ["Supplier", "Deductions", "Amount", "Evidence"], rows.map(s => `<tr>${td(esc(s.n))}${td(n0(s.ded_n), 1)}${td(M(s.ded_v), 1)}${td(evSup("nd-" + P(), "ded:" + P(), s.n))}</tr>`)) : "")
         + evp("ded", "Deductions taken") + nextTab("risk", "Inbound order risk") + E.details("d:nd", src(["intel"], "Causes, disputes and repayments are worked in Trading Grid · Intelligence."))}; }
   /* Northfield · Inbound order risk */
+  const bySup = L => { const by = {}; L.forEach(x => { by[x.sup] = by[x.sup] || [0, 0]; by[x.sup][0]++; by[x.sup][1] += x.v; });
+    return `<div class="days">${Object.entries(by).sort((a, b) => b[1][1] - a[1][1]).map(([s, v]) => `<div><span>${esc(s)} · ${plural(v[0], "order", "orders")}</span><b>${M(v[1])}</b></div>`).join("")}</div>`; };
+  if (tb === "risk" && k === "noack") return {title:"No order acknowledgment", chip:[plural(NF.risk.noack.length, "order", "orders"), NF.risk.noack.length ? "amber" : ""], meta:"Requested delivery this week · the supplier has not acknowledged the purchase order",
+      body:bySup(NF.risk.noack)
+        + tbl("nk", ["Supplier", "Value", "Requested delivery", "Ship to", "Evidence"], NF.risk.noack.map(x => `<tr>${td(esc(x.sup))}${td(M(x.v), 1)}${td(esc(day(x.req)))}${td(esc(x.to))}${td(E.ev("nk-" + x.po, "PO " + x.po.slice(3), (EV.noack || []).filter(r => r[1] === x.po), ""))}</tr>`))
+        + ev("noack", "No order acknowledgment", "Each order's purchase order. No order acknowledgment has arrived for any of them.")
+        + `<p class="meta">Until the supplier acknowledges, Northfield cannot see which items, quantities or dates it has confirmed.</p>`
+        + E.details("d:nk", src("orders", "Due: requested delivery date falls this week. No acknowledgment: Trading Grid has carried no order acknowledgment for the order."))};
+  if (tb === "risk" && k === "short") return {title:"Acknowledged or shipped short", chip:[`${M(shortV)} short`, ""], meta:"Orders due this week where the supplier confirmed or shipped fewer cases than ordered",
+      body:tbl("sh", ["Supplier", "Short on", "Cases short", "Value short", "Requested delivery", "Evidence"], NF.risk.short.map(x => `<tr>${td(esc(x.sup))}${td(x.k === "ack" ? "Order acknowledgment" : "Ship notice")}${td(n0(x.cs), 1)}${td(M(x.v), 1)}${td(esc(day(x.req)))}${td(E.ev("sh-" + x.po + x.k, "PO " + x.po.slice(3), EV["sh:" + x.po + x.k] || [], ""))}</tr>`))
+        + ev("short", "Acknowledged or shipped short")
+        + E.details("d:sh", src("orders", "Acknowledged short: cases the supplier did not accept on its order acknowledgment. Shipped short: cases ordered and not on any ship notice so far. Value at Northfield's order price."))};
+  if (tb === "risk" && k === "chg") return {title:"Order change not acknowledged", chip:[NF.risk.chg.length ? plural(NF.risk.chg.length, "order", "orders") : "None open", NF.risk.chg.length ? "amber" : ""], meta:"Orders still to deliver where Northfield sent an order change and the supplier has not acknowledged it",
+      body:(NF.risk.chg.length ? tbl("cg", ["Supplier", "Change", "Value before", "Value now", "Requested delivery", "Evidence"], NF.risk.chg.map(x => `<tr>${td(esc(x.sup))}${td(esc(x.what))}${td(M(x.v), 1)}${td(M(x.now), 1)}${td(esc(day(x.req)))}${td(E.ev("cg-" + x.po, "PO " + x.po.slice(3), (EV.chg || []).filter(r => r[1].indexOf(x.po) === 0), ""))}</tr>`)) : `<div class="fr"><div class="v"><b>None open</b> · every order change has a change acknowledgment</div></div>`)
+        + `<p class="meta">Without a change acknowledgment the supplier may still ship to the order as first sent.</p>`
+        + E.details("d:cg", src("orders", "Order change: Northfield's order change (EDI 860). Change acknowledgment: the supplier's reply (EDI 865)."))};
+  if (tb === "risk" && k === "stock") return {title:"Supplier stock short", chip:[NF.risk.stock.length ? `${M(stockV)} short` : "None this week", ""], meta:"Suppliers' latest inventory advice against their open orders due this week with no ship notice",
+      body:(NF.risk.stock.length ? tbl("st", ["Item", "Supplier", "Open cases", "Available", "Cases short", "Value short"], NF.risk.stock.map(x => `<tr>${td(esc(x.item))}${td(esc(x.sup))}${td(n0(x.open), 1)}${td(n0(x.avail), 1)}${td(n0(x.cs), 1)}${td(M(x.v), 1)}</tr>`)) : `<div class="fr"><div class="v"><b>None this week</b> · advised stock covers every open order due</div></div>`)
+        + (NF.risk.stock.length ? `<div class="fr"><div class="v">${NF.risk.stock.map(x => `${esc(x.item)} · on ${plural(x.n, "order", "orders")} due this week`).join(" · ")}</div></div>` : "")
+        + ev("stock", "Supplier stock short", "The supplier's inventory advice for each warehouse it reports.")
+        + E.details("d:st", src("orders", "Available: cases on the supplier's latest inventory advice (EDI 846), summed across its warehouses. Open cases: cases on its orders due this week with no ship notice yet. Only suppliers that send inventory advice are checked."))};
   if (tb === "risk" && k === "noasn") { const by = {}; NF.risk.noasn.forEach(x => { by[x.sup] = by[x.sup] || [0, 0]; by[x.sup][0]++; by[x.sup][1] += x.v; });
     return {title:"Due with no ship notice", chip:[`${n0(NF.risk.noasn.length)} orders`, "amber"], meta:"Requested delivery this week · no ship notice from the supplier yet",
       body:`<div class="days">${Object.entries(by).sort((a, b) => b[1][1] - a[1][1]).map(([s, v]) => `<div><span>${esc(s)} · ${plural(v[0], "order", "orders")}</span><b>${M(v[1])}</b></div>`).join("")}</div>`
@@ -294,6 +330,20 @@ E.tips({
   "All rated suppliers":"Suppliers with at least 3 orders received in the period.",
   "Orders received":"Orders with receiving advice in the period. Source · EDI 861",
   "Due with no ship notice":"Orders whose requested delivery falls this week with no ship notice carried yet. Source · EDI 850, 856",
+  "No order acknowledgment":"Orders due this week with no order acknowledgment from the supplier. Source · EDI 850, 855",
+  "Acknowledged or shipped short":"Orders due this week confirmed or shipped with fewer cases than ordered. Source · EDI 855, 856",
+  "Short of the order":"Value of cases the supplier did not confirm or has not shipped, on orders due this week. Source · EDI 855, 856",
+  "Order change not acknowledged":"Orders still to deliver with an order change the supplier has not acknowledged. Source · EDI 860, 865",
+  "Supplier stock short":"Cases a supplier's inventory advice shows below its open orders due this week. Source · EDI 846, 850",
+  "Short on":"The document that showed fewer cases than ordered. Source · EDI 855, 856",
+  "Cases short":"Cases ordered minus cases confirmed, shipped or available. Source · EDI 850, 855, 856, 846",
+  "Value short":"Cases short at Northfield's order price. Source · EDI 850",
+  "Change":"What Northfield's order change did. Source · EDI 860",
+  "Value before":"Order value before the change. Source · EDI 850",
+  "Value now":"Order value after the change. Source · EDI 860",
+  "Open cases":"Cases on the supplier's orders due this week with no ship notice yet. Source · EDI 850, 856",
+  "Available":"Cases available on the supplier's latest inventory advice. Source · EDI 846",
+  "Item":"The supplier's item on the order. Source · EDI 850",
   "Ship to":"The Northfield location on the purchase order. Source · EDI 850",
   "Held value":"The value the application advice holds. Source · Trading Grid · Intelligence",
   "Ordered":"Open orders whose latest document is Northfield's purchase order. Source · EDI 850",

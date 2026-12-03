@@ -44,7 +44,8 @@ const TABS = () => [["avail", `Available for financing ${C.length}`], ["not", `N
 const lim = v => LIMIT == null ? "Unavailable" : money(Math.max(0, LIMIT - v));
 const sum = (rows, f) => Math.round(rows.reduce((t, r) => t + f(r), 0) * 100) / 100;
 S.picked = new Set();
-const picked = () => C.filter(r => S.picked.has(r.n));
+const isF = r => !!(FUND && FUND.set.has(r.n));
+const picked = () => C.filter(r => S.picked.has(r.n) && !isF(r));
 let FUND = null, PAID = false;
 const funded = () => FUND ? FUND.rows : [];
 
@@ -82,26 +83,27 @@ function rowSub(r){ if (r.why) return r.why; const s = st(r)[0];
   return "Received in full · available for financing"; }
 
 function reqRec(){
-  const P = picked(), pv = sum(P, r => r.v);
-  const kfacts = KD ? [{v:`<b>Kanmon's decision</b> · ${esc(KD.decision)} · limit ${money(KD.limit)} · ${lim(FUND ? sum(funded(), r => r.v) : 0)} available`, tags:[["Kanmon · API","kdec"]]}] : [{v:"<b>Kanmon's decision</b> · Unavailable", tags:[]}];
+  const P = picked(), pv = sum(P, r => r.v), fv0 = sum(funded(), r => r.v);
+  const kfacts = KD ? [{v:`<b>Kanmon's decision</b> · ${esc(KD.decision)} · limit ${money(KD.limit)} · ${lim(fv0)} available`, tags:[["Kanmon · API","kdec"]]}] : [{v:"<b>Kanmon's decision</b> · Unavailable", tags:[]}];
+  const over = LIMIT != null && pv > LIMIT - fv0;
+  const card = P.length ? `<div class="p27box amber"><div class="th"><span class="tt">Request financing</span></div>${E.nowAfter([["Request financing", `${P.length} ${P.length === 1 ? "invoice" : "invoices"} waiting for payment`, `${money(pv)} advanced to Ashby`, "Kanmon", "API"]])}<p class="reason"><b>Reason.</b> Each selected invoice is clean: Northfield's receiving advice covers every order item and no application advice rejects it. Kanmon decides each advance.</p></div>` : "";
+  const says = `Sends ${P.length} ${P.length === 1 ? "invoice" : "invoices"}, ${money(pv)}, to Kanmon by API for a 100% advance to Ashby. Nothing goes to Northfield; its payments repay Kanmon.`;
   if (!FUND) {
-    const over = LIMIT != null && pv > LIMIT;
     const facts = E.facts("Financing request", kfacts.concat([
       {v:`<b>Selected</b> · ${P.length} of ${C.length} invoices available for financing · ${money(pv)}${over ? ' · <span class="st-amber">above the available limit</span>' : ""}`, tags:[]},
       {v:`<b>Advance</b> · ${money(pv)} · 100% of each invoice`, tags:[["Kanmon · API", null]]},
       {v:"<b>Repaid from</b> · Northfield's payments, as each one arrives", tags:[["EDI 820", null]]},
       {v:aheadLine(0), tags:[]}, {v:dtpLine(), tags:[["EDI 810", null], ["EDI 820", null]]}]))
       + `<div class="fr"><div class="v">Trading history shared with Kanmon</div><div class="tags">${E.ev("app", "Financing application", KA ? [["kanmon", "Financing application", KA.at, "Ashby Supplier", "Kanmon"]].concat(KD ? [["kanmon", "Financing decision", KD.at, "Kanmon", "Ashby Supplier"]] : []) : [], "No financing application on record.")}</div></div>`;
-    const card = P.length ? `<div class="p27box amber"><div class="th"><span class="tt">Request financing</span></div>${E.nowAfter([["Request financing", `${P.length} ${P.length === 1 ? "invoice" : "invoices"} waiting for payment`, `${money(pv)} advanced to Ashby`, "Kanmon", "API"]])}<p class="reason"><b>Reason.</b> Each selected invoice is clean: Northfield's receiving advice covers every order item and no application advice rejects it. Kanmon decides each advance.</p></div>` : "";
     return {title:"Financing request", chip:P.length ? ["Ready for review","amber"] : ["Nothing selected",""], meta:`Kanmon · ${LIMIT != null ? "limit " + money(LIMIT) + " · " : ""}100% advance · repaid from Northfield's payments`,
       body:facts + card + E.details("d:req", rules().map(x => `<p>${esc(x.text)} <span class="k">· ${esc(x.src)}</span></p>`).join("") + E.who3([["Recommended by","Rule · Ashby agreement"],["Authorised by","Priya Raman, on Request financing"],["Carried out by","Trading Grid and Kanmon"]])),
-      action:{says:P.length ? `Sends ${P.length} ${P.length === 1 ? "invoice" : "invoices"}, ${money(pv)}, to Kanmon by API for a 100% advance to Ashby. Nothing goes to Northfield; its payments repay Kanmon.` : "Sends the selected invoices to Kanmon by API for a 100% advance to Ashby.", buttons:[{id:"fund", label:"Request financing", busyLabel:"Requesting", locked:!P.length || over}, ...(P.length || FUND ? [] : [{id:"all", label:"Select all available", primary:false}])], nod:"If nobody requests financing, Ashby waits for Northfield to pay each invoice on its terms."}};
+      action:{says:P.length ? says : "Sends the selected invoices to Kanmon by API for a 100% advance to Ashby.", buttons:[{id:"fund", label:"Request financing", busyLabel:"Requesting", locked:!P.length || over}, ...(P.length || FUND ? [] : [{id:"all", label:"Select all available", primary:false}])], nod:"If nobody requests financing, Ashby waits for Northfield to pay each invoice on its terms."}};
   }
-  const F = funded(), fv = sum(F, r => r.v);
-  if (!PAID) return {title:"Financing request", chip:["Advanced by Kanmon","brand"], meta:`${pl(F.length, "invoice", "invoices")} · ${money(fv)} · repaid from Northfield's payments`,
-    body:E.facts("Advance", [{v:`<b>Advanced by Kanmon</b> · ${money(fv)} against ${pl(F.length, "invoice", "invoices")}`, tags:[["Kanmon · API","kanmon"]]}, {v:aheadLine(fv), tags:[]}, {v:dtpLine(), tags:[["EDI 810", null], ["EDI 820", null]]}, {v:`<b>Limit available</b> · ${lim(fv)} of ${LIMIT != null ? money(LIMIT) : "an unavailable limit"}`, tags:KD ? [["Kanmon · API","kdec"]] : []}, {v:`<b>Repayment</b> · Northfield pays the last of them in ${pl(Math.max(...F.map(r => r.dd)), "day", "days")}`, tags:[]}])
-      + E.details("d:req2", E.who3([["Recommended by","Rule · Ashby agreement"],["Authorised by","Priya Raman"],["Carried out by","Trading Grid and Kanmon"]])),
-    action:{says:"Northfield's remittances reach Trading Grid as each invoice is paid; Trading Grid passes each payment to Kanmon by API.", buttons:[{id:"next", label:"Next: Northfield's payments", primary:false}], nod:"Kanmon's advance stays open until Northfield pays."}};
+  const F = funded(), fv = sum(F, r => r.v), more = C.filter(r => !isF(r)).length;
+  if (!PAID) return {title:"Financing request", chip:P.length ? ["Ready for review","amber"] : ["Advanced by Kanmon","brand"], meta:`${pl(FUND.draws.length, "advance", "advances")} · ${pl(F.length, "invoice", "invoices")} · ${money(fv)} · repaid from Northfield's payments`,
+    body:E.facts("Advance", [{v:`<b>Advanced by Kanmon</b> · ${money(fv)} against ${pl(F.length, "invoice", "invoices")}${FUND.draws.length > 1 ? ` · ${FUND.draws.slice(0, -1).map(d => money(d.v)).join(", ") + " and " + money(FUND.draws[FUND.draws.length - 1].v)}` : ""}`, tags:[["Kanmon · API","kanmon"]]}, {v:aheadLine(fv), tags:[]}, {v:dtpLine(), tags:[["EDI 810", null], ["EDI 820", null]]}, {v:`<b>Limit available</b> · ${lim(fv)} of ${LIMIT != null ? money(LIMIT) : "an unavailable limit"}`, tags:KD ? [["Kanmon · API","kdec"]] : []}, {v:`<b>Repayment</b> · Northfield pays the last of them in ${pl(Math.max(...F.map(r => r.dd)), "day", "days")}`, tags:[]}].concat(P.length ? [{v:`<b>Selected</b> · ${P.length} of ${pl(more, "clean invoice", "clean invoices")} not yet financed · ${money(pv)}${over ? ' · <span class="st-amber">above the available limit</span>' : ""}`, tags:[]}] : []))
+      + card + E.details("d:req2", E.who3([["Recommended by","Rule · Ashby agreement"],["Authorised by","Priya Raman, on Request financing"],["Carried out by","Trading Grid and Kanmon"]])),
+    action:{says:P.length ? says : "Northfield's remittances reach Trading Grid as each invoice is paid; Trading Grid passes each payment to Kanmon by API.", buttons:(P.length ? [{id:"fund", label:"Request financing", busyLabel:"Requesting", locked:over}] : []).concat([{id:"next", label:"Next: Northfield's payments", primary:false}], P.length || !more ? [] : [{id:"all", label:"Select all available", primary:false}]), nod:"Kanmon's advance stays open until Northfield pays."}};
   const paid = F.filter(r => r.pd != null), open = F.filter(r => r.pd == null), shortp = paid.filter(r => r.pv < r.v - 0.004);
   const rep = sum(paid, r => r.pv), gap = sum(shortp, r => r.v - r.pv);
   const avg = paid.length ? Math.round(paid.reduce((t, r) => t + r.pd, 0) / paid.length) : 0;
@@ -117,7 +119,7 @@ function invRec(n){
     {v:`<b>Invoice</b> · ${money(r.v)} · ${items(r.it)} · ${n0(r.cs)} cases · ${dueNow(r)}`, tags:[["EDI 810","810-" + r.n]]},
     {v:`<b>Receiving advice</b> · ${r.why ? (/No receiving/.test(r.why) ? '<span class="st-amber">Missing</span>' : `<span class="st-red">${esc(r.why)}</span>`) : "every order item received in full"}`, tags:/No receiving/.test(r.why || "") ? [] : [["EDI 861","861-" + r.n]]},
     {v:`<b>Application advice</b> · ${r.why && !/receiv/i.test(r.why) ? `<span class="st-red">${esc(r.why)}</span>` : "none"}`, tags:[]},
-    ...(r.why ? [] : FUND && FUND.set.has(r.n) ? [{v:`<b>Financed</b> · ${money(r.v)} advanced by Kanmon`, tags:[["Kanmon · API","kanmon"]]}] : [{v:`<b>Available for financing</b> · ${money(r.v)} · 100% advance`, tags:[]}]),
+    ...(r.why ? [] : isF(r) ? [{v:`<b>Financed</b> · ${money(r.v)} advanced by Kanmon`, tags:[["Kanmon · API","kanmon"]]}] : [{v:`<b>Available for financing</b> · ${money(r.v)} · 100% advance`, tags:[]}]),
     ...(PAID && r.pd == null && FUND && FUND.set.has(r.n) ? [{v:"<b>Northfield's payment</b> · <span class=\"st-amber\">not received</span> · advance open", tags:[]}] : []),
     ...(PAID && r.pd != null && FUND && FUND.set.has(r.n) ? [{v:`<b>Northfield's payment</b> · ${money(r.pv)} · day ${r.pd}${r.pv < r.v - 0.004 ? ` · <span class="st-amber">${money(r.v - r.pv)} short</span>` : ""}`, tags:[["EDI 820","820-" + r.n]]}] : [])]);
   const own = r.why ? `<div class="p27box"><div class="th"><span class="tt">${/No receiving/.test(r.why) ? "Clean once Northfield's receiving advice arrives" : "Not clean: billed above what Northfield received"}</span></div><p class="reason">${/No receiving/.test(r.why) ? "Owner · Northfield's DC · no receiving advice yet" : "Owner · Ashby billing · fixed by a corrected invoice from the Supplier ERP"}</p></div>` : "";
@@ -132,14 +134,18 @@ function rules(){ return [
 let lastAct = 0;
 function act(aid){
   const now = Date.now(); if (now - lastAct < 450) return null; lastAct = now;
-  if (aid === "all") { if (FUND) return null; C.forEach(r => S.picked.add(r.n)); S.sel.ashby = "req"; E.say(`${C.length} clean invoices selected`); return "x"; }
-  if (aid === "none") { if (FUND) return null; S.picked.clear(); E.say("Selection cleared"); return "x"; }
-  if (aid === "fund") { const P = picked(); if (FUND || !P.length) return null;
+  if (aid === "all") { if (PAID) return null; C.filter(r => !isF(r)).forEach(r => S.picked.add(r.n)); S.sel.ashby = "req"; E.say(`${pl(picked().length, "clean invoice", "clean invoices")} selected`); return "x"; }
+  if (aid === "none") { if (PAID) return null; S.picked.clear(); E.say("Selection cleared"); return "x"; }
+  if (aid === "fund") { const P = picked(); if (PAID || !P.length) return null;
+    if (LIMIT != null && sum(P, r => r.v) > LIMIT - sum(funded(), r => r.v)) return null;
     return E.wait(700).then(() => { const pv = sum(P, r => r.v);
-      FUND = {rows:P.slice(), set:new Set(P.map(r => r.n)), at:S.clock + 5};
-      W.docs.kanmon.kv = [["Advanced to Ashby", money(pv)], ["Invoices", String(P.length)], ["Terms", "100% advance · repaid from Northfield's payments"]];
+      if (!FUND) FUND = {rows:[], set:new Set(), draws:[]};
+      FUND.rows.push(...P); P.forEach(r => FUND.set.add(r.n)); FUND.draws.push({v:pv, n:P.length, at:S.clock + 5}); FUND.at = S.clock + 5; S.picked.clear();
+      const k = "kanmon-" + FUND.draws.length, tot = sum(FUND.rows, r => r.v);
+      W.docs[k] = {name:"Advance confirmation", ref:"", iface:"Kanmon · API", from:"Kanmon", to:"Trading Grid", kv:[["Advanced to Ashby", money(pv)], ["Invoices", String(P.length)], ["Terms", "100% advance · repaid from Northfield's payments"]]};
+      W.docs.kanmon.kv = [["Advanced to Ashby", money(tot)], ["Advances", String(FUND.draws.length)], ["Invoices", String(FUND.rows.length)], ["Terms", "100% advance · repaid from Northfield's payments"]];
       E.hist(S.clock + 2, `Financing request sent to Kanmon · ${pl(P.length, "invoice", "invoices")} · ${money(pv)}`, "Rule · Priya Raman · Trading Grid", "");
-      E.hist(S.clock + 5, `Advance confirmed by Kanmon · ${money(pv)}`, "Kanmon", "kanmon");
+      E.hist(S.clock + 5, `Advance confirmed by Kanmon · ${money(pv)}`, "Kanmon", k);
       S.clock += 5; S.sel.ashby = "req";
       E.event(`Kanmon advanced ${money(pv)} against ${pl(P.length, "clean invoice", "clean invoices")}.`, true); E.say("Financing requested"); return "x"; }); }
   if (aid === "next") { if (!FUND || PAID) return null;
@@ -155,7 +161,8 @@ function act(aid){
 S.sel = {ashby:"req"};
 S.tile = {ashby:"clean"};
 E.renderBulk = () => { const el = $("#bulk"); if (!el) return; const P = picked();
-  el.innerHTML = FUND ? `<span>${pl(FUND.rows.length, "invoice", "invoices")} financed</span>` : P.length ? `<span>${P.length} selected · ${money(sum(P, r => r.v))}</span><button class="lnk" type="button" data-act="none">Clear</button>` : `<span>${C.length} available for financing</span><button class="lnk" type="button" data-act="all">Select all available</button>`;
+  const more = C.filter(r => !isF(r)).length;
+  el.innerHTML = PAID || (FUND && !P.length && !more) ? `<span>${pl(FUND.rows.length, "invoice", "invoices")} financed</span>` : FUND && !P.length ? `<span>${pl(FUND.rows.length, "invoice", "invoices")} financed · ${more} more available</span><button class="lnk" type="button" data-act="all">Select all available</button>` : P.length ? `<span>${P.length} selected · ${money(sum(P, r => r.v))}</span><button class="lnk" type="button" data-act="none">Clear</button>` : `<span>${C.length} available for financing</span><button class="lnk" type="button" data-act="all">Select all available</button>`;
   if (S.started) { E.renderHead(); if (S.sel.ashby === "req") E.renderRec(); } };
 E.page = {
   head:() => { const P = picked();
@@ -164,24 +171,25 @@ E.page = {
         figs:[["Advanced", money(sum(F, r => r.v)), "", "tile:adv", `${F.length} ${F.length === 1 ? "invoice" : "invoices"}`, E.tileOn("adv")], ["Repaid", money(sum(paid, r => r.pv)), "", "tile:rep", `${paid.length} ${paid.length === 1 ? "invoice" : "invoices"}`, E.tileOn("rep")]], period:{options:PERIODS, value:V.per}}; }
     if (FUND) { const F = funded();
       return {title:`Kanmon advanced ${money(sum(F, r => r.v))} against ${pl(F.length, "clean invoice", "clean invoices")}; Northfield's payments repay it`, event:"", goal:`Ashby has the cash today, not in ${MAXD} days.`,
-        figs:[["Available limit", lim(sum(F, r => r.v)), "", "tile:lim", LIMIT != null ? `Of ${money(LIMIT)} · Kanmon's decision` : "Kanmon's decision not on record", E.tileOn("lim")], ["Advanced today", money(sum(F, r => r.v)), "", "tile:adv", `${F.length} ${F.length === 1 ? "invoice" : "invoices"}`, E.tileOn("adv")], ["Not eligible", money(sum(N, r => r.v)), "warn", "tile:nc", `${N.length} ${N.length === 1 ? "invoice" : "invoices"}`, E.tileOn("nc")]], period:{options:PERIODS, value:V.per}}; }
+        figs:[["Available limit", lim(sum(F, r => r.v)), "", "tile:lim", LIMIT != null ? `Of ${money(LIMIT)} · Kanmon's decision` : "Kanmon's decision not on record", E.tileOn("lim")], ["Advanced today", money(sum(F, r => r.v)), "", "tile:adv", `${F.length} ${F.length === 1 ? "invoice" : "invoices"}${FUND.draws.length > 1 ? ` · ${pl(FUND.draws.length, "advance", "advances")}` : ""}`, E.tileOn("adv")]].concat(C.some(r => !isF(r)) ? [["Selected", money(sum(P, r => r.v)), "", "tile:sel", `${P.length} of ${C.filter(r => !isF(r)).length} not yet financed`, E.tileOn("sel")]] : [], [["Not eligible", money(sum(N, r => r.v)), "warn", "tile:nc", `${N.length} ${N.length === 1 ? "invoice" : "invoices"}`, E.tileOn("nc")]]), period:{options:PERIODS, value:V.per}}; }
     return {title:`${money(sum(C, r => r.v))} in clean Northfield invoices waits up to ${MAXD} days for payment`,
       event:"Store 114's refill invoice is clean and unpaid.", goal:`Ashby gets cash for clean invoices today, not in ${MAXD} days.`,
       figs:[["Available limit", lim(0), "", "tile:lim", LIMIT != null ? "Kanmon's decision" : "Kanmon's decision not on record", E.tileOn("lim")], ["Available for financing", money(sum(C, r => r.v)), "", "tile:clean", `${C.length} ${C.length === 1 ? "invoice" : "invoices"}`, E.tileOn("clean")], ["Selected", money(sum(P, r => r.v)), "", "tile:sel", `${P.length} ${P.length === 1 ? "invoice" : "invoices"}`, E.tileOn("sel")], ["Not eligible", money(sum(N, r => r.v)), "warn", "tile:nc", `${N.length} ${N.length === 1 ? "invoice" : "invoices"}`, E.tileOn("nc")]], period:{options:PERIODS, value:V.per}}; },
   setPeriod:v => { V.per = v; },
   sortLabel:() => "Longest until due first",
   groups:() => [
-    {label:"Financing", count:"", rows:[{id:"req", title:"Financing request", text:"Financing request Kanmon", line:FUND ? `${pl(FUND.rows.length, "invoice", "invoices")} · ${money(sum(funded(), r => r.v))}` : `${picked().length} selected · ${money(sum(picked(), r => r.v))}`, sub:"100% advance, repaid from Northfield's payments"}]},
-    ...(V.tab === "not" ? [] : PAID ? [["Short-paid", r => st(r)[0] === "Short-paid"], ["Not paid", r => st(r)[0] === "Not paid"], ["Repaid to Kanmon", r => st(r)[0] === "Repaid to Kanmon"]] : [[FUND ? "Financed" : "Available for financing", () => true]]).flatMap(([label, f]) => { const rs = C.filter(f).sort((a, b) => (b.n === D.open) - (a.n === D.open) || b.dd - a.dd || b.v - a.v);
-      const row = r => ({id:r.n, pick:!FUND, title:"Invoice " + r.n, text:"Invoice " + r.n + " " + r.v, line:`${money(r.v)} · ${dueNow(r)}`, sub:rowSub(r), chip:PAID && st(r)[1] === "amber" ? st(r) : null});
-      return rs.length > 5 ? [{label, count:String(rs.length), rows:rs.slice(0, 5).map(row)}, {label:FUND ? "More financed invoices" : "More available invoices", count:String(rs.length - 5), fold:true, rows:rs.slice(5).map(row)}] : [{label, count:String(rs.length), rows:rs.map(row)}]; }),
+    {label:"Financing", count:"", rows:[{id:"req", title:"Financing request", text:"Financing request Kanmon", line:FUND && !picked().length ? `${pl(FUND.rows.length, "invoice", "invoices")} financed · ${money(sum(funded(), r => r.v))}` : `${FUND ? pl(FUND.rows.length, "invoice", "invoices") + " financed · " : ""}${picked().length} selected · ${money(sum(picked(), r => r.v))}`, sub:"100% advance, repaid from Northfield's payments"}]},
+    ...(V.tab === "not" ? [] : PAID ? [["Short-paid", r => st(r)[0] === "Short-paid"], ["Not paid", r => st(r)[0] === "Not paid"], ["Repaid to Kanmon", r => st(r)[0] === "Repaid to Kanmon"]] : FUND ? [["Financed", r => isF(r)], ["Available for financing", r => !isF(r)]] : [["Available for financing", () => true]]).flatMap(([label, f]) => { const rs = C.filter(f).sort((a, b) => (b.n === D.open) - (a.n === D.open) || b.dd - a.dd || b.v - a.v);
+      if (!rs.length) return [];
+      const row = r => ({id:r.n, pick:!PAID && !isF(r), title:"Invoice " + r.n, text:"Invoice " + r.n + " " + r.v, line:`${money(r.v)} · ${dueNow(r)}`, sub:rowSub(r), chip:PAID && st(r)[1] === "amber" ? st(r) : null});
+      return rs.length > 5 ? [{label, count:String(rs.length), rows:rs.slice(0, 5).map(row)}, {label:label === "Financed" ? "More financed invoices" : "More available invoices", count:String(rs.length - 5), fold:true, rows:rs.slice(5).map(row)}] : [{label, count:String(rs.length), rows:rs.map(row)}]; }),
     ...(V.tab === "avail" ? [] : [{label:"Not eligible", count:String(N.length), rows:N.map(r => ({id:r.n, title:"Invoice " + r.n, text:"Invoice " + r.n + " " + r.why, line:`${money(r.v)} · ${due(r.dd)}`, sub:r.why, chip:["Not eligible", /receiving advice/i.test(r.why) ? "amber" : "red"]}))}])],
   record:id => id === "req" || !id ? reqRec() : invRec(id),
   inTile:(k, id) => { if (id === "req") return true; const r = BY[id], inC = C.includes(r), inN = N.includes(r);
-    if (k === "lim") return inC; if (k === "nc") return inN; if (k === "clean") return inC; if (k === "sel") return inC && S.picked.has(id);
+    if (k === "lim") return inC; if (k === "nc") return inN; if (k === "clean") return inC; if (k === "sel") return inC && S.picked.has(id) && !isF(r);
     if (k === "adv") return !!(FUND && FUND.set.has(id)); if (k === "rep") return !!(FUND && FUND.set.has(id) && r.pd != null);
     return true; },
-  rules:id => rules().map(x => ({...x, found:id === "req" ? (/^Clean/.test(x.text) ? `${C.length} available for financing, ${N.length} not eligible` : /^Payment terms/.test(x.text) ? `Northfield pays in ${days1(dtp("q").days)} on average` : FUND ? `${pl(FUND.rows.length, "invoice", "invoices")} financed` : `${picked().length} selected`) : (BY[id] && BY[id].why) || "Clean"})),
+  rules:id => rules().map(x => ({...x, found:id === "req" ? (/^Clean/.test(x.text) ? `${C.length} available for financing, ${N.length} not eligible` : /^Payment terms/.test(x.text) ? `Northfield pays in ${days1(dtp("q").days)} on average` : FUND ? `${pl(FUND.rows.length, "invoice", "invoices")} financed${picked().length ? ` · ${picked().length} selected` : ""}` : `${picked().length} selected`) : (BY[id] && BY[id].why) || "Clean"})),
   questions:() => ["Which invoices can't be financed, and why?", "Which invoices can be financed today?"],
   act
 };
@@ -189,7 +197,7 @@ E.page = {
 (() => { const f0 = window.fetch; if (!f0) return;
   window.fetch = function(url){ const p = f0.apply(this, arguments);
     if (typeof url === "string" && /\/aviator\/[^/]+\/cards\//.test(url)) p.then(r => r.clone().json()).then(j => {
-      const card = j && j.card; if (!j || !j.ok || !card || card.action !== "request_funding" || card.state !== "Approved" || FUND || !picked().length) return;
+      const card = j && j.card; if (!j || !j.ok || !card || card.action !== "request_funding" || card.state !== "Approved" || PAID || !picked().length) return;
       const r = act("fund"); if (r && r.then) r.then(() => E.render("x")); }).catch(() => {});
     return p; };
 })();

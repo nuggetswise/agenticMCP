@@ -220,7 +220,7 @@
     "Data Platform",
     "Trading Grid Intelligence"
    ],
-   "base": "Data Platform",
+   "base": "Data Platform · Inbound visibility for retailers",
    "lines": [
     "Retailer tabs: purchase order visibility, supplier scorecard, inbound order risk. Supplier tabs: order to cash, retailer scorecard.",
     "Periods: this quarter, previous quarter, compare, all trading."
@@ -246,12 +246,12 @@
     ],
     [
      "Data Platform",
-     "Links each order’s ship notice and carrier status",
+     "Links each order’s acknowledgment, changes, ship notice and carrier status",
      "rule"
     ],
     [
      "Intelligence",
-     "Flags a ship notice missing before the delivery day",
+     "Flags a missing acknowledgment, a shortfall or a missing ship notice before the delivery day",
      "rule"
     ],
     [
@@ -265,7 +265,7 @@
      "res"
     ]
    ],
-   "checks": "The ship notice arrives before the delivery day. From 6 December, collect freight is ready at the assigned pickup.",
+   "checks": "The order acknowledgment and ship notice arrive before the delivery day. From 6 December, collect freight is ready at the assigned pickup.",
    "questions": [
     "Which inbound orders will arrive late, and why?",
     "Has the supplier sent a ship notice for the last order due Thursday?"
@@ -280,8 +280,8 @@
     "Trading Grid Intelligence"
    ],
    "note": "The retailer’s third tab in the Trading view",
-   "base": "Data Platform",
-   "inproto": "Orders due with no ship notice before the delivery day, and the carrier’s delivery exceptions."
+   "base": "Data Platform · Inbound visibility for retailers",
+   "inproto": "Orders due this week with no acknowledgment, a shortfall or no ship notice; order changes not acknowledged; supplier stock below open orders; carrier delivery exceptions."
   },
   {
    "id": "keep-shelves-full",
@@ -335,7 +335,7 @@
    "prods": [
     "Data Platform"
    ],
-   "base": "Data Platform",
+   "base": "Data Platform · Sell-through and store stock",
    "lines": [
     "Periods: this quarter, previous quarter, compare, all trading; Holiday peak for the retailer."
    ],
@@ -395,7 +395,7 @@
     "Supplier Hub",
     "Data Platform"
    ],
-   "base": "Supplier Hub VMI and Data Platform",
+   "base": "Supplier Hub VMI and Data Platform · Collaborative replenishment",
    "inproto": "A recommended refill quantity for each store item, and the retailer’s decision on each proposal.",
    "scope": "Co-managed inventory: the supplier proposes each refill; the retailer approves it and raises the purchase order. The supplier never places orders."
   },
@@ -451,7 +451,7 @@
     "Data Platform"
    ],
    "note": "The Holiday peak period on Store sales and replenishment",
-   "base": "Data Platform",
+   "base": "Data Platform · Sell-through and store stock",
    "inproto": "Last year’s holiday weeks against current sales, stock, open orders and shipments, by item."
   },
   {

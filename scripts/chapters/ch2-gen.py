@@ -143,6 +143,49 @@ locs={r['id']:r['name'] for r in q("select id,name from locations")}
 NF['risk']={'noasn':[{'po':r['po'],'sup':names[r['sup']],'v':money(r['v']),'req':r['req'],'to':locs.get(r['ship_to'],r['ship_to'])} for r in risk],
   'carrier':[{'po':r['po'],'at':r['at'],'ex':r['exceptions']} for r in q("select po, at, exceptions from carrier_events where at<=? and exceptions not in ('None','') and kind='delivery_receipt'",T)],
   'week':[wk_lo,wk_hi]}
+# ---- Inbound order risk, all orders due this week (3 December 2026): no acknowledgment, short, change not acknowledged, stock short ----
+dueall=q("""select o.po, o.supplier_id sup, o.order_value v, o.requested_delivery req, o.ship_to from orders o where o.retailer_id='NORTHFIELD' and o.stream!='marketplace'
+ and o.received_at<=? and o.requested_delivery>=? and o.requested_delivery<=? order by o.requested_delivery, o.order_value desc""",T,wk_lo,wk_hi)
+def hasdoc(po,t): return bool(q("select 1 from documents where po=? and doc_type=? and sent_at<=? and test=0",po,t,T))
+NF['risk']['due_n']=len(dueall); NF['risk']['due_v']=money(sum(r['v'] for r in dueall))
+NF['risk']['noack']=[{'po':r['po'],'sup':names[r['sup']],'v':money(r['v']),'req':r['req'],'to':locs.get(r['ship_to'],r['ship_to'])} for r in dueall if not hasdoc(r['po'],'855')]
+short=[]
+for r in dueall:
+    ls=q("select line, qty_ordered, qty_accepted, price from order_lines where po=?",r['po'])
+    if hasdoc(r['po'],'855'):
+        g=[(l['qty_ordered']-l['qty_accepted'],l['price']) for l in ls if l['qty_accepted'] is not None and l['qty_accepted']<l['qty_ordered']]
+        if g: short.append({'po':r['po'],'sup':names[r['sup']],'k':'ack','ov':money(r['v']),'cs':sum(x for x,_ in g),'v':money(sum(x*p for x,p in g)),'req':r['req']})
+    if hasdoc(r['po'],'856'):
+        g=[]
+        for l in ls:
+            sq=q("select coalesce(sum(sl.qty),0) q from shipment_lines sl join shipments s on s.shipment_id=sl.shipment_id where sl.po=? and sl.line=? and s.sent_at<=?",r['po'],l['line'],T)[0]['q']
+            if sq<l['qty_ordered']: g.append((l['qty_ordered']-sq,l['price']))
+        if g: short.append({'po':r['po'],'sup':names[r['sup']],'k':'ship','ov':money(r['v']),'cs':sum(x for x,_ in g),'v':money(sum(x*p for x,p in g)),'req':r['req']})
+NF['risk']['short']=short
+CHG={'DI':'Item removed','QD':'Quantity reduced','QI':'Quantity increased','PC':'Price changed','RS':'Item reinstated'}
+chg=[]
+# Order changes reach past this week: any open order still to be delivered whose latest change has no change acknowledgment
+chgpos=q("""select o.po, o.supplier_id sup, o.order_value v, o.requested_delivery req, o.ship_to from orders o where o.retailer_id='NORTHFIELD' and o.stream!='marketplace'
+ and o.received_at<=? and o.requested_delivery>=? and exists(select 1 from order_changes x where x.po=o.po and x.sent_at<=?) order by o.requested_delivery""",T,wk_lo,T)
+for r in chgpos:
+    cs=q("select code, line, sent_at from order_changes where po=? and sent_at<=? and state='Latest'",r['po'],T)
+    if cs and not hasdoc(r['po'],'865'):
+        lv=q("select sum(qty_ordered*price) v from order_lines where po=?",r['po'])[0]['v'] or 0
+        chg.append({'po':r['po'],'sup':names[r['sup']],'v':money(r['v']),'now':money(lv),'req':r['req'],'to':locs.get(r['ship_to'],r['ship_to']),'what':', '.join(sorted({CHG.get(x['code'],'Order changed') for x in cs})),'n':len(cs)})
+NF['risk']['chg']=chg
+# Supplier stock short: Ashby's latest inventory advice to Northfield (EDI 846) against its open, unshipped orders due this week
+iadocs=q("select doc_id, reference, sent_at, body from documents where doc_type='846' and sender_id='ASHBY' and receiver_id='NORTHFIELD' and sent_at<=? order by sent_at desc",T)
+last=iadocs[0]['sent_at'][:10] if iadocs else None
+ia=[d for d in iadocs if d['sent_at'][:10]==last]
+avail={}
+for d in ia:
+    for it in json.loads(d['body'])['items']:
+        v=[x['qty'] for x in it['readings'] if x['code']=='33']
+        avail[it['sku']]=avail.get(it['sku'],0)+(v[0] if v else 0)
+need=q("""select l.sku, i.description d, sum(l.qty_ordered) q, max(l.price) p, count(distinct o.po) n from order_lines l join orders o on o.po=l.po join items i on i.sku=l.sku
+ where o.supplier_id='ASHBY' and o.retailer_id='NORTHFIELD' and o.stream!='marketplace' and o.received_at<=? and o.requested_delivery>=? and o.requested_delivery<=?
+ and not exists(select 1 from documents x where x.po=o.po and x.doc_type='856' and x.sent_at<=?) group by l.sku order by l.sku""",T,wk_lo,wk_hi,T)
+NF['risk']['stock']=[{'item':r['d'],'sup':'Ashby Supplier','open':r['q'],'avail':avail.get(r['sku'],0),'cs':r['q']-avail.get(r['sku'],0),'v':money((r['q']-avail.get(r['sku'],0))*r['p']),'n':r['n']} for r in need if r['q']>avail.get(r['sku'],0)]
 # ---- Ashby: open value with Northfield at T ----
 ao=[o for o in open_ if o['supplier_id']=='ASHBY']
 ASH['open']={'n':len(ao),'v':money(sum(o['order_value'] for o in ao)),'stages':[{'s':s,'n':sum(1 for o in ao if o['stage']==s),'v':money(sum(o['order_value'] for o in ao if o['stage']==s))} for s in STG]}
@@ -151,7 +194,7 @@ out={'T':T,'NF':NF,'ASH':ASH}
 
 # ---- Evidence rows: [type, reference, sent, from, to] for each figure (Source · Trading Grid · Insights) ----
 DOCS={}
-for d in q("select doc_type t, reference r, po, sent_at at, sender_id a, receiver_id b from documents where test=0 and sent_at<=? and doc_type in ('850','855','856','861','810','820','824')",T):
+for d in q("select doc_type t, reference r, po, sent_at at, sender_id a, receiver_id b from documents where test=0 and sent_at<=? and doc_type in ('850','855','856','860','861','810','820','824')",T):
     DOCS.setdefault(d['po'],[]).append(d)
 def evrow(d): return [d['t'],d['r'],d['at'],names.get(d['a'],d['a']),names.get(d['b'],d['b'])]
 def latest(po):
@@ -168,6 +211,11 @@ EV['money']=[r for r in (latest(o['po']) for o in open_) if r]
 EV['due']=bytype([x['po'] for x in due],'810')
 EV['transit']=bytype([o['po'] for o in intransit],'856')
 EV['risk']=bytype([r['po'] for r in risk],'850')
+EV['noack']=bytype([r['po'] for r in NF['risk']['noack']],'850')
+EV['short']=sorted(bytype([x['po'] for x in short if x['k']=='ack'],'855')+bytype([x['po'] for x in short if x['k']=='ship'],'856'),key=lambda r:r[2],reverse=True)
+for x in short: EV['sh:'+x['po']+x['k']]=bytype([x['po']],'855' if x['k']=='ack' else '856')
+EV['chg']=bytype([x['po'] for x in chg],'860')
+EV['stock']=[[ '846',d['reference'],d['sent_at'],'Ashby Supplier','Northfield Retailer'] for d in ia]
 for k,(lo,hi) in PER.items():
     pos=[o['po'] for o in q("select po from orders where retailer_id='NORTHFIELD' and stream!='marketplace'")]
     EV['svc:'+k]=bytype(pos,'861',lo,hi)
@@ -189,4 +237,4 @@ out['EVX']={'P':_P,'D':[[r[0],r[1],r[2],_pi[r[3]],_pi[r[4]]] for r in _rows],'K'
 
 #out={'T':T,'NF':NF,'ASH':ASH}  # store availability left the Trading view (data rule, 2 December 2026)
 json.dump(out,open(__import__('os').environ.get('OUT','ch2-data.json'),'w'),separators=(',',':'))
-print(json.dumps({'open':[NF['open_n'],NF['open_v']],'transit':[NF['transit_n'],NF['transit_v']],'stages':stages,'unfilled':unfilled,'due':len(due),'svc_q':S['per']['q']['otif'],'svc_prev':S['per']['prev']['otif'],'nsup':len(suppliers),'watch':[s for s in S['per']['q']['sup'] if s['otif'] is not None and s['otif']<TARGET][:5],'A':A},indent=0)[:3000])
+#print(json.dumps({'open':[NF['open_n'],NF['open_v']],'transit':[NF['transit_n'],NF['transit_v']],'stages':stages,'unfilled':unfilled,'due':len(due),'svc_q':S['per']['q']['otif'],'svc_prev':S['per']['prev']['otif'],'nsup':len(suppliers),'watch':[s for s in S['per']['q']['sup'] if s['otif'] is not None and s['otif']<TARGET][:5],'A':A},indent=0)[:3000])

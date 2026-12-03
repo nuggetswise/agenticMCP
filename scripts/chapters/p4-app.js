@@ -87,7 +87,7 @@ const fixed = () => F.st >= 2;
 const P4EV = window.P4EV || {};
 const asOf = () => new Date(Date.parse("2026-09-27T04:00:00Z") + F.clock * 60000).toISOString();
 E.openDrawer = (t, h) => openDrawer(t, h);
-E.TIPSEL = ".drow .nm, .drow .chip, .ow .chip, .ps .a, .tile .tl, .ph .lab, .pl b";
+E.TIPSEL = ".drow .nm, .drow .chip, .ow .chip, .ps .a, .tile .tl, .ph .lab, .pl b, .wrong > .lab";
 E.GLOSSEL = ".r3, .says, .vals, .kv dd, .cb, .ow td, .rc";
 Object.assign(E.EV_NAMES, {inv:["Programme invitation","API"], acc:["Programme acceptance","Trading Grid"], sub:["Item setup submission","Item records"],
   gs1:["GS1 check","Item records"], dec:["Item setup decision","Item records"], appr:["Wholesale approval","Trading Grid"], act:["Wholesale activation","Trading Grid"],
@@ -120,7 +120,7 @@ function head(){
     "Both Ashby items match Ashby's catalogue; Wholesale is not approved.",
     "Wholesale is approved for Ashby; it is not yet active.",
     "Wholesale is active for Ashby; Marketplace stays live, unchanged.",
-    `Northfield's first Wholesale order, PO 449510 for ${money(PO_VALUE)}, is arriving in Ashby's ERP.`,
+    `Northfield's first Wholesale order, PO 449510 for ${money(PO_VALUE)}, waits on Ashby's acknowledgment.`,
     "Ashby's catalogue, orders and stock reach Northfield in both programmes on one connection."][F.st];
   const ash = F.st < 5 ? ["Northfield invited Ashby to Wholesale for 2 Marketplace items; not accepted.",
       "Ashby accepted Wholesale; its catalogue goes through the GS1 check on arrival.",
@@ -128,10 +128,10 @@ function head(){
       "Both Ashby items are in sync in both programmes; Wholesale waits on Jordan Ellis.",
       "Northfield approved Ashby for Wholesale; activation waits on Jordan Ellis.",
       "Wholesale is active with Northfield; Marketplace stays live, unchanged."][F.st + 1]
-    : F.st === 5 ? `Northfield's first Wholesale order, PO 449510 for ${money(PO_VALUE)}, is arriving in Ashby's ERP.`
+    : F.st === 5 ? (F.anim ? `Northfield's first Wholesale order, PO 449510 for ${money(PO_VALUE)}, is arriving in the Supplier ERP.` : `Northfield's first Wholesale order, PO 449510 for ${money(PO_VALUE)}, waits on Ashby's acknowledgment.`)
     : "Ashby's catalogue, orders and stock reach Northfield in both programmes on one connection.";
   let tt = NF() ? nf : ash;
-  if (F.st === 4 && F.mk) tt = F.mk === 1 ? "A Northfield Marketplace order is arriving in Ashby's ERP through Trading Grid." : "Northfield's Marketplace order reached Ashby's ERP; acceptance and tracking went back to the platform.";
+  if (F.st === 4 && F.mk) tt = F.mk === 1 ? `A Northfield Marketplace order is arriving in ${NF() ? "Ashby's system" : "the Supplier ERP"} through Trading Grid.` : `Northfield's Marketplace order reached ${NF() ? "Ashby's system" : "the Supplier ERP"}; acceptance and tracking went back to the platform.`;
   $("#title").textContent = tt; pipe();
   $("#tile").hidden = F.st < 5;
   $("#evline").textContent = F.st >= 5 ? (NF() ? "PO 449510 sent to Ashby." : "PO 449510 arrived from Northfield.") : NF() ? (F.st >= 1 ? "Ashby's catalogue arrived: 2 items." : "Wholesale invitation sent to Ashby.") : "Northfield's Wholesale invitation arrived.";
@@ -161,7 +161,7 @@ function rows(){
 }
 function renderList(){
   const r = rows();
-  $("#listlab").textContent = NF() ? "Ashby at Northfield" : "Northfield Wholesale";
+  { const ll = $("#listlab"), t = NF() ? "Ashby at Northfield" : "Northfield Wholesale"; if (ll.textContent !== t) { ll.textContent = t; delete ll.dataset.tipDone; } }
   $("#cnt").textContent = F.st >= 1 ? `${F.st === 1 ? 1 : 2} of 2 items in sync` : "2 items";
   $("#list").innerHTML = r.map(x => `<button class="drow${F.fresh[x.k] ? " enter" : ""}" type="button" data-area="${x.k}" aria-current="${F.cur === x.k}"><div class="r1"><span class="nm">${esc(x.n)}</span>${x.chip ? `<span class="chip ${x.chip[1]}">${esc(x.chip[0])}</span>` : ""}</div><div class="r2">${esc(x.v)}</div><div class="r3">${esc(x.tag)}</div></button>`).join("");
   F.fresh = {};
@@ -185,7 +185,7 @@ function gtinTable(){
     return `<tr><td>${esc(it.name)}<div class="cb">${esc(it.sku)} · ${esc(it.pack)}</div></td><td>${checked ? mono(it.whl) : '<span class="st-muted">Not received</span>'}</td><td>${m}</td><td>${res}</td></tr>`; }).join("")}</tbody></table></div>`;
 }
 function invTable(){
-  return `<div class="tw"><table class="ow"><thead><tr><th>Item</th><th>Northfield item</th><th>Pack</th><th>Case price</th></tr></thead><tbody>${ITEMS.map(it => `<tr><td>${esc(it.name)}<div class="cb">${esc(it.sku)}</div></td><td>${mono(it.item)}</td><td>${esc(it.pack)}</td><td>${money(it.price)}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="tw"><table class="ow"><thead><tr><th>Item</th><th>Pack</th><th>Case price</th></tr></thead><tbody>${ITEMS.map(it => `<tr><td>${esc(it.name)}<div class="cb">${esc(it.sku)}</div></td><td>${esc(it.pack)}</td><td>${money(it.price)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function catTable(){
   return `<div class="tw"><table class="ow"><thead><tr><th>Item</th><th>Ashby's GTIN</th><th>GS1 company prefix</th></tr></thead><tbody>${ITEMS.map(it => `<tr><td>${esc(it.name)}<div class="cb">${esc(it.sku)}</div></td><td>${mono(it.whl)}</td><td>${mono("0614141")}</td></tr>`).join("")}</tbody></table></div>`;
@@ -228,33 +228,36 @@ function card(){
     ${detBtn("d2", ruleList(["NF-4.11","appr"]) + who("Person · Jordan Ellis · Trading Grid"))}</div>`;
   if (F.st === 3) return `<div class="act"><div class="th"><span class="tt">Activate Wholesale for Ashby</span><span class="chip brand">Approved</span></div><p class="vals">Approved by Jordan Ellis · Marketplace stays live · ${evb("appr", "Wholesale approval", HUB)}</p>${detBtn("d3", ruleList(["appr"]) + who("Person · Jordan Ellis · Trading Grid"))}</div>`;
   if (F.st === 4 && !F.mk) return `<div class="act"><div class="th"><span class="tt">Wholesale active for Ashby</span><span class="chip brand">Active</span></div><p class="vals">Activated by Jordan Ellis · Marketplace live, unchanged · ${evb("act", "Wholesale activation", HUB)}</p></div>`;
-  if (F.st === 4 || F.st === 5) return `<div class="act"><div class="th"><span class="tt">${ordHead()}</span><span class="chip ${F.mk === 1 || F.st === 5 ? "live" : "brand"}">${F.mk === 1 || F.st === 5 ? "Orders arriving" : "In Ashby's ERP"}</span></div><p class="vals">${WORK}</p><p class="vals">${F.st === 5 ? evb("po", "PO 449510") : evb("mkt", "Marketplace order")}</p>${hopsHTML()}</div>`;
+  if (F.st === 5 && !F.anim) return nf ? `<div class="act amber"><div class="th"><span class="tt">PO 449510 sent to Ashby</span><span class="chip amber">Awaiting Ashby</span></div>${orderTable(false)}<p class="vals">${evb("po", "PO 449510")}</p></div>`
+    : `<div class="act amber"><div class="th"><span class="tt">Acknowledge PO 449510</span><span class="chip">24-hour rule</span></div>${orderTable(true)}
+    <p class="reason"><b>Reason.</b> The Supplier ERP holds 410 and 186 cases on hand, enough for both order items in full.</p>
+    ${detBtn("d5", ruleList(["NF-1.4"]) + who("Rule · Priya Raman · Trading Grid"))}</div>`;
+  if (F.st === 4 || F.st === 5) return `<div class="act"><div class="th"><span class="tt">${ordHead()}</span><span class="chip ${F.mk === 1 || F.st === 5 ? "live" : "brand"}">${F.mk === 1 || F.st === 5 ? "Orders arriving" : NF() ? "In Ashby's system" : "In Supplier ERP"}</span></div><p class="vals">${F.st === 5 ? evb("po", "PO 449510") : evb("mkt", "Marketplace order")}</p>${hopsHTML()}</div>`;
   const conn = `<div class="act"><div class="th"><span class="tt">One connection</span><span class="chip brand">Both programmes</span></div><div class="tw"><table class="ow"><thead><tr><th>System</th><th>Carried by Trading Grid</th><th>Format</th></tr></thead><tbody>
     ${NF() ? "" : `<tr><td>Supplier ERP</td><td>Sales orders, order acceptance, shipment, stock</td><td>API</td></tr>`}<tr><td>Northfield Marketplace platform</td><td>Marketplace order, order acceptance, tracking, product update, Marketplace stock</td><td>API</td></tr><tr><td>Northfield Wholesale</td><td>Purchase order, order acknowledgment, inventory advice</td><td>EDI 850, 855, 846</td></tr></tbody></table></div></div>`;
   if (F.cur === "conn") return conn;
-  return `<div class="act"><div class="th"><span class="tt">${ordHead()}</span><span class="chip brand">Both programmes</span></div><p class="vals">${WORK}</p>${hopsHTML()}</div>
+  return `${F.anim ? `<div class="act"><div class="th"><span class="tt">${ordHead()}</span><span class="chip live">Orders arriving</span></div>${hopsHTML()}</div>` : ""}
     <div class="act"><div class="th"><span class="tt">Ashby's stock in both programmes</span><span class="chip">Set by Ashby · read only</span></div>${stockTable()}<p class="vals">${evb("stock", "Ashby's stock")}</p>
     ${detBtn("d6", `<p>Ashby's inventory advice sets both columns; Trading Grid splits nothing between programmes. <span class="k">· Supplier ERP</span></p><p class="k">Records</p><p>${tag("Order acknowledgment","ack")} ${tag("Inventory advice to Northfield","ia")} ${tag("Marketplace stock","iam")}</p>`)}</div>${conn}`;
 }
-const WORK = "Ashby works only in its own ERP: no seller-screen login, no retyping, one connection for both programmes.";
-function ordHead(){ if (F.st >= 6) return "Both programmes on one connection"; if (F.st === 5) return "Wholesale order arriving"; return F.mk === 2 ? "Marketplace order in Ashby's ERP" : "Marketplace order arriving"; }
-const INTRO = "Trading Grid receives, converts and delivers each document, so Ashby works only in its own ERP.";
+function ordHead(){ if (F.st >= 6) return "Both programmes on one connection"; if (F.st === 5) return "Wholesale order arriving"; return F.mk === 2 ? (NF() ? "Marketplace order in Ashby's system" : "Marketplace order in the Supplier ERP") : "Marketplace order arriving"; }
 const HOPS = [
   {g:"Marketplace", from:"Marketplace platform", fd:"Order · API", tg:"Receives it and converts it to Ashby's format", to:"Supplier ERP", td:"Sales order · stoneware bowl set, 2 cases", doc:"mo", pill:"Marketplace order"},
   {g:"Marketplace", from:"Supplier ERP", fd:"Both items accepted", tg:"Converts it to the platform's order acceptance", to:"Marketplace platform", td:"Order acceptance · API", doc:"mac", pill:"Order acceptance"},
   {g:"Marketplace", from:"Supplier ERP", fd:"Shipment · carrier ASHF", tg:"Converts it to the platform's tracking update", to:"Marketplace platform", td:"Tracking · API", doc:"trk", pill:"Tracking"},
   {g:"Wholesale", from:"Northfield Wholesale", fd:"Purchase order · EDI 850", tg:"Converts it to Ashby's format", to:"Supplier ERP", td:"Sales order · 120 and 48 cases reserved", doc:"po", pill:"Purchase order"},
+  {g:"Wholesale", from:"Supplier ERP", fd:"Both order items accepted · 120 and 48 cases", tg:"Converts it to EDI 855", to:"Northfield Wholesale", td:"Order acknowledgment · EDI 855", doc:"ack", pill:"Order acknowledgment"},
   {g:"Both", from:"Supplier ERP", fd:"Ashby's stock · 290 and 138 cases", tg:"Converts it once for each programme", to:"Wholesale and Marketplace", td:"Inventory advice · EDI 846 · Marketplace stock · API", doc:"ia", pill:"Ashby's stock"}];
-function doneCount(){ if (F.st >= 6) return 5; if (F.st === 5) return 3 + (F.hop || 0); if (F.mk === 2) return 3; return F.mk === 1 ? (F.hop || 0) : 0; }
+function doneCount(){ if (F.st >= 6) return HOPS.length; if (F.st === 5) return 3 + (F.hop || 0); if (F.mk === 2) return 3; return F.mk === 1 ? (F.hop || 0) : 0; }
 const ROUTES = [
-  {d:"Catalogue · 2 items", from:"Ashby's ERP", tg:"Item records · GS1 check", to:"Northfield", when:() => F.st >= 1, doc:"cat"},
-  {d:"Product update · tablecloth GTIN", from:"Ashby's ERP", tg:"Item records · Document exchange", to:"Marketplace platform · API", when:() => F.st >= 2, doc:"pu"},
-  {d:"Marketplace order · stoneware bowl set, 2 cases", from:"Marketplace platform · API", tg:"Document exchange", to:"Ashby's ERP · sales order", mk:0, doc:"mo"},
-  {d:"Order acceptance", from:"Ashby's ERP", tg:"Document exchange", to:"Marketplace platform · API", mk:1, doc:"mac"},
-  {d:"Tracking", from:"Ashby's ERP", tg:"Document exchange", to:"Marketplace platform · API", mk:2, doc:"trk"},
-  {d:"Purchase order · PO 449510", from:"Northfield Wholesale · EDI 850", tg:"Document exchange", to:"Ashby's ERP · 120 and 48 cases reserved", wh:0, doc:"po"},
-  {d:"Order acknowledgment", from:"Ashby's ERP", tg:"Document exchange", to:"Northfield Wholesale · EDI 855", wh:0, doc:"ack", ack:true},
-  {d:"Stock · 290 and 138 cases", from:"Ashby's ERP", tg:"Document exchange", to:"Wholesale · EDI 846 and Marketplace · API", wh:1, doc:"ia"}];
+  {d:"Catalogue · 2 items", from:"Supplier ERP", tg:"Item records · GS1 check", to:"Northfield", when:() => F.st >= 1, doc:"cat"},
+  {d:"Product update · tablecloth GTIN", from:"Supplier ERP", tg:"Item records · Document exchange", to:"Marketplace platform · API", when:() => F.st >= 2, doc:"pu"},
+  {d:"Marketplace order · stoneware bowl set, 2 cases", from:"Marketplace platform · API", tg:"Document exchange", to:"Supplier ERP · sales order", mk:0, doc:"mo"},
+  {d:"Order acceptance", from:"Supplier ERP", tg:"Document exchange", to:"Marketplace platform · API", mk:1, doc:"mac"},
+  {d:"Tracking", from:"Supplier ERP", tg:"Document exchange", to:"Marketplace platform · API", mk:2, doc:"trk"},
+  {d:"Purchase order · PO 449510", from:"Northfield Wholesale · EDI 850", tg:"Document exchange", to:"Supplier ERP · 120 and 48 cases reserved", wh:0, doc:"po"},
+  {d:"Order acknowledgment", from:"Supplier ERP", tg:"Document exchange", to:"Northfield Wholesale · EDI 855", wh:1, doc:"ack"},
+  {d:"Stock · 290 and 138 cases", from:"Supplier ERP", tg:"Document exchange", to:"Wholesale · EDI 846 and Marketplace · API", wh:2, doc:"ia"}];
 function routeShown(rw){
   if (rw.when) return rw.when();
   const n = doneCount();
@@ -263,18 +266,22 @@ function routeShown(rw){
   return F.st === 5 && (n - 3) > rw.wh && !rw.ack;
 }
 function routeTable(){
-  const sys = x => NF() ? x.replace("Ashby's ERP", "Ashby's system") : x;
+  /* P4's one exception to the no-route-map rule (skill section 11): sender, Trading Grid's job and receiver in their own columns, 5 rows open. */
+  const sys = x => NF() ? x.replace("Supplier ERP", "Ashby's system") : x;
   const rs = ROUTES.filter(routeShown); if (!rs.length) return "";
-  return `<div class="act"><div class="th"><span class="tt">Documents through Trading Grid</span><span class="chip brand">One connection</span></div><div class="tw"><table class="ow hopt"><thead><tr><th>Document</th><th>Route</th></tr></thead><tbody>${rs.map(rw => `<tr class="hrow on"><td><b>${esc(rw.d)}</b><div class="cb">${tag("Open", rw.doc)}</div></td><td><span class="rc">${esc(sys(rw.from))}</span><span class="ra">→</span><span class="rc tgc2">Trading Grid · ${esc(rw.tg)}</span><span class="ra">→</span><span class="rc">${esc(sys(rw.to))}</span></td></tr>`).join("")}</tbody></table></div></div>`;
+  const show = F.routeAll ? rs : rs.slice(-5);
+  const more = rs.length > 5 ? `<button class="lnk" type="button" data-routeall="1" aria-expanded="${!!F.routeAll}" style="margin-top:var(--space-2)">${F.routeAll ? "Show latest 5" : "Show all " + rs.length}</button>` : "";
+  return `<div class="act"><div class="th"><span class="tt">Documents through Trading Grid</span><span class="chip brand">One connection</span></div><div class="tw"><table class="ow rt"><thead><tr><th>Document</th><th>From</th><th class="ra" aria-hidden="true"></th><th>Trading Grid</th><th class="ra" aria-hidden="true"></th><th>To</th></tr></thead><tbody>${show.map(rw => `<tr><td><b>${esc(rw.d)}</b><div class="cb">${tag("Open", rw.doc)}</div></td><td><span class="rc">${esc(sys(rw.from))}</span></td><td class="ra" aria-hidden="true">→</td><td><span class="rc tgc2">${esc(rw.tg)}</span></td><td class="ra" aria-hidden="true">→</td><td><span class="rc">${esc(sys(rw.to))}</span></td></tr>`).join("")}</tbody></table></div>${more}</div>`;
 }
+document.head.insertAdjacentHTML("beforeend", `<style id="p4-route">.rt td,.rt th{vertical-align:middle}.rt th.ra,.rt td.ra{width:24px;padding-left:0;padding-right:0;text-align:center;color:var(--text-muted)}.rt .rc{white-space:normal;margin:0;border-radius:var(--radius-md)}.rt td:first-child{min-width:180px}</style>`);
 function hopsHTML(){
-  const n = doneCount(), playing = F.mk === 1 || F.st === 5;
-  const live = playing && n < 5 ? `<div class="hopt"><div class="hl live"><i></i><em class="pill">${esc(HOPS[n].pill)}</em></div></div>` : "";
+  const n = doneCount(), playing = F.mk === 1 || !!F.anim;
+  const live = playing && n < HOPS.length ? `<div class="hopt"><div class="hl live"><i></i><em class="pill">${esc(HOPS[n].pill)}</em></div></div>` : "";
   return `${live}${convCard(n, playing)}`;
 }
-const CONV = [["Marketplace order · API","Sales order · Ashby's format"],["Order acceptance · Ashby's format","Order acceptance · API"],["Shipment · Ashby's format","Tracking · API"],["Purchase order · EDI 850","Sales order · Ashby's format"],["Ashby's stock · Ashby's format","Inventory advice · EDI 846 · Marketplace stock · API"]];
+const CONV = [["Marketplace order · API","Sales order · Ashby's format"],["Order acceptance · Ashby's format","Order acceptance · API"],["Shipment · Ashby's format","Tracking · API"],["Purchase order · EDI 850","Sales order · Ashby's format"],["Order acknowledgment · Ashby's format","Order acknowledgment · EDI 855"],["Ashby's stock · Ashby's format","Inventory advice · EDI 846 · Marketplace stock · API"]];
 function convCard(n, playing){
-  if (!playing || n >= 5) return "";
+  if (!playing || n >= HOPS.length) return "";
   return `<div class="conv" aria-hidden="true"><div class="cf"><span class="k">Received</span><b>${esc(CONV[n][0])}</b></div><div class="cb2"><span class="k">Converted by Trading Grid</span><b>${esc(CONV[n][1])}</b></div></div>`;
 }
 function orderTable(answer){
@@ -286,8 +293,8 @@ function banner(){
   return `<div class="bnr enter"><div class="bt">Ashby trades Marketplace and Wholesale with Northfield on one connection</div><p>Order acknowledgment and inventory advice delivered to Northfield; Marketplace stock set to 290 and 138 cases.</p><p>Remaining: ship notice and invoice for PO 449510.</p><a class="nextch" href="https://tg-retail-demo-mcp.onrender.com/p/p2">Next: Programme readiness</a></div>`;
 }
 function chipHead(){
-  if (F.st >= 5) return F.st === 5 ? ["Orders arriving","live"] : ["Both programmes","brand"];
-  if (F.st === 4 && F.mk) return F.mk === 1 ? ["Orders arriving","live"] : ["In Ashby's ERP","brand"];
+  if (F.st >= 5) return F.st === 5 ? (F.anim ? ["Orders arriving","live"] : NF() ? ["Awaiting Ashby","amber"] : ["Not acknowledged","amber"]) : ["Both programmes","brand"];
+  if (F.st === 4 && F.mk) return F.mk === 1 ? ["Orders arriving","live"] : [NF() ? "In Ashby's system" : "In Supplier ERP","brand"];
   if (F.st < 1) return F.st < 0 ? ["Not accepted","amber"] : [NF() ? "Awaiting catalogue" : "Catalogue not sent","amber"];
   return [null,["1 GTIN outside prefix","red"],[NF() ? "Ready for review" : "Awaiting Jordan Ellis","amber"],["Approved","brand"],["Active","brand"]][F.st];
 }
@@ -301,7 +308,7 @@ function actionBar(){
     if (F.st === 1) return bar("bSave", "Save and send", "Checks the GTIN against GS1, saves it in Ashby's catalogue and sends a product update to the Northfield Marketplace platform.", "Without a fix, the tablecloth's two records keep different GTINs.");
     if (F.st < 4) return note("Northfield approves and activates Wholesale.");
     if (F.st === 4) return F.mk === 0 ? bar("bMkt", "Next: Marketplace order", "Moves to Monday 07:40, when a Northfield Marketplace order for Ashby's stoneware bowl set arrives.", null, "next") : F.mk === 2 ? bar("bNext", "Next: first Wholesale order", "Moves to Monday 08:05, when Northfield's first Wholesale purchase order arrives.", null, "next") : note("Marketplace order arriving through Trading Grid.");
-    if (F.st === 5) return note("Wholesale order arriving through Trading Grid.");
+    if (F.st === 5) return F.anim ? note("Documents travelling through Trading Grid.") : bar("bAck", "Send acknowledgment", "Sends Ashby's order acknowledgment for PO 449510, both order items accepted at 120 and 48 cases, to Northfield, and Ashby's stock, 290 and 138 cases, to Northfield Wholesale and the Marketplace platform. The sales order in the Supplier ERP stays as it is.", "Without an acknowledgment, PO 449510 stays unanswered against Northfield's 24-hour rule.");
     return note("Next for PO 449510: ship notice and invoice.");
   }
   if (F.st < 1) return note("Awaiting Ashby's catalogue.");
@@ -310,7 +317,7 @@ function actionBar(){
   if (F.st === 2) return bar("bAppr", "Approve Wholesale", "Records Northfield's approval of Wholesale for Ashby's 2 items. Activation stays a separate step.", "Without approval, Ashby cannot receive Wholesale orders.");
   if (F.st === 3) return bar("bAct", "Activate Wholesale", "Activates Wholesale for Ashby Supplier. Marketplace stays live, unchanged.", "Without activation, Wholesale stays approved and inactive.");
   if (F.st === 4) return F.mk === 0 ? bar("bMkt", "Next: Marketplace order", "Moves to Monday 07:40, when a Northfield Marketplace order for Ashby's stoneware bowl set arrives.", null, "next") : F.mk === 2 ? bar("bNext", "Next: first Wholesale order", "Moves to Monday 08:05, when Northfield's first Wholesale purchase order arrives.", null, "next") : note("Marketplace order arriving through Trading Grid.");
-  if (F.st === 5) return note("Wholesale order arriving through Trading Grid.");
+  if (F.st === 5) return note(F.anim ? "Wholesale order arriving through Trading Grid." : "Awaiting Ashby's acknowledgment.");
   return note("Next for PO 449510: Ashby's ship notice and invoice.");
 }
 function recHead(){
@@ -353,7 +360,7 @@ function openHistory(){ const items = F.hist.filter(h => h.t <= F.clock && (!h.o
 function openRules(){
   const here = {"GS1-1": F.st >= 1 ? "Both GTINs have 14 digits and a valid check digit" : "Not checked", "GS1-2": F.st <= 0 ? "Not checked" : F.st === 1 ? "The tablecloth's Marketplace GTIN carries 0614142" : "Both carry Ashby's 0614141",
     "NF-4.11": "Both items are on Northfield's list for Ashby", appr: F.st >= 4 ? "Approved, then activated" : F.st === 3 ? "Approved; not active" : "Not approved",
-    "NF-1.4": F.st >= 6 ? "Acknowledged 45 minutes after the purchase order" : "No order yet"};
+    "NF-1.4": F.st >= 6 ? "Acknowledged 45 minutes after the purchase order" : F.st === 5 ? "Not yet acknowledged; due within 24 hours of the purchase order" : "No order yet"};
   openDrawer("Rules", RULES.map(r => `<div class="rl"><div class="s">${esc(r.src)}</div><div>${esc(r.text)}</div><div class="f">Here: ${esc(here[r.id])}</div></div>`).join(""));
 }
 
@@ -362,7 +369,7 @@ const C = window.TG_AVIATOR;
 C.side = () => F.side;
 C.asOf = () => new Date(Date.parse("2026-09-27T04:00:00Z") + F.clock * 60000).toISOString();
 C.context = () => F.st >= 5 ? "PO NR-449510, Ashby Supplier's first Wholesale order" : "Ashby Supplier moving from Northfield Marketplace into Wholesale";
-const AVQ = {northfield:["Which suppliers sell in both Marketplace and Wholesale?", "How much of each item can Ashby ship to Wholesale?"],
+const AVQ = {northfield:["Which suppliers sell in both Marketplace and Wholesale?", "Why did this GTIN fail the GS1 check?"],
   ashby:["What does Northfield's first Wholesale order ask for?", "Which items did Northfield move into Wholesale?"]};
 function mountAv(){ C.mount($("#avbody"), {questions: s => AVQ[s] || AVQ[F.side], side: () => F.side}); }
 function toggleAv(on){ const p = $("#avp"), b = $("#avb"); on = on == null ? !p.classList.contains("on") : on; if (on) mountAv(); p.classList.toggle("on", on); b.setAttribute("aria-expanded", on); if (on) $("#avclose").focus(); else b.focus(); }
@@ -415,18 +422,25 @@ const nextMkt = () => run(async () => {
   H(T(1,7,58), "Tracking ASHF0000418827 sent to the Marketplace platform", "Rule · Priya Raman · Trading Grid", "trk");
   await play(0, 3, [T(1,7,40),T(1,7,45),T(1,7,58)]);
   F.mk = 2; F.hop = 0;
-  say("Northfield's Marketplace order reached Ashby's ERP; acceptance and tracking went back to the platform.");
+  say("Northfield's Marketplace order reached the Supplier ERP; acceptance and tracking went back to the platform.");
 });
 const next = () => run(async () => {
-  F.clock = T(1,8,5); F.st = 5; F.hop = 0; F.cur = "po"; render();
+  F.clock = T(1,8,5); F.st = 5; F.hop = 0; F.anim = true; F.cur = "po"; render();
   H(T(1,8,0), "Inventory advice · 410 bowl set and 186 tablecloth cases on hand", "Inventory advice · EDI 846", "erp"); F.hist[F.hist.length - 1].only = "ashby";
   H(T(1,8,5), `Purchase order PO 449510 · 2 order items · ${money(PO_VALUE)} · converted to a sales order`, "Northfield · EDI 850", "po");
+  await play(0, 1, [T(1,8,5)]);
+  F.anim = false; F.fresh.po = 1;
+  say("Northfield's first Wholesale order reached Ashby; Ashby's acknowledgment is next.");
+});
+/* Ashby's own send (skill section 11, P4 row): the acknowledgment and inventory advice reach Northfield only when Priya presses it. */
+const sendAck = () => run(async () => {
+  F.anim = true; F.hop = 1; renderDet(); head();
   H(T(1,8,50), "Order acknowledgment · both order items accepted · 120 and 48 cases", "Rule · Priya Raman · Trading Grid", "ack");
-  H(T(1,8,55), "Inventory advice to Northfield · 290 bowl set and 138 tablecloth cases available", "Ashby · EDI 846", "ia");
-  H(T(1,8,56), "Marketplace stock to Northfield Marketplace · 290 and 138 cases", "Ashby · API", "iam");
-  await play(0, 2, [T(1,8,5),T(1,8,56)]);
-  F.st = 6; F.fresh.po = F.fresh.stock = F.fresh.conn = 1;
-  say("The first Wholesale order reached Ashby's ERP; Ashby's stock reached both programmes.");
+  H(T(1,8,55), "Inventory advice to Northfield · 290 bowl set and 138 tablecloth cases available", "Rule · Priya Raman · Trading Grid", "ia");
+  H(T(1,8,56), "Marketplace stock to Northfield Marketplace · 290 and 138 cases", "Rule · Priya Raman · Trading Grid", "iam");
+  for (const [k, c] of [[1, T(1,8,50)], [2, T(1,8,56)]]) { F.clock = c; F.hop = k; renderDet(); head(); await wait(1500); F.hop = k + 1; renderDet(); await wait(250); }
+  F.anim = false; F.st = 6; F.fresh.po = F.fresh.stock = F.fresh.conn = 1;
+  say("Acknowledgment and inventory advice delivered to Northfield; Ashby's stock reached both programmes.");
 });
 function menu(on){ const mn = $("#menu"), b = $("#acctb"); mn.classList.toggle("on", on); b.setAttribute("aria-expanded", on); if (on) mn.querySelector('[aria-checked="true"]').focus(); }
 function switchSide(s){ if (F.busy || s === F.side) return; F.side = s; F.cur = NEXT[F.st]; render(); say(s === "northfield" ? "Jordan Ellis, Northfield Retailer" : "Priya Raman, Ashby Supplier"); }
@@ -441,7 +455,8 @@ document.body.addEventListener("click", e => {
   if (t.dataset.doc) { openDoc(t.dataset.doc); return; }
   if (t.dataset.gt) { F.gmode = t.dataset.gt; F.err = ""; renderDet(); if (F.gmode === "edit") { const i = $("#gtin"); if (i) i.focus(); } return; }
   if (t.dataset.det) { F[t.dataset.det] = !F[t.dataset.det]; renderDet(); const b = document.querySelector(`[data-det='${t.dataset.det}']`); if (b) b.focus(); return; }
-  const map = {bInv:acceptInv, bCat:sendCat, bSave:save, bAppr:approve, bAct:activate, bMkt:nextMkt, bNext:next};
+  const map = {bInv:acceptInv, bCat:sendCat, bSave:save, bAppr:approve, bAct:activate, bMkt:nextMkt, bNext:next, bAck:sendAck};
+  if (t.dataset.routeall) { F.routeAll = !F.routeAll; renderDet(); return; }
   if (map[t.id]) { map[t.id](); return; }
   if (t.id === "tile") { F.cur = "po"; renderList(); renderDet(); return; }
   if (t.id === "bHist") { openHistory(); return; }
@@ -455,43 +470,49 @@ $("#scrim").addEventListener("click", closeDrawer);
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#menu").classList.contains("on")) { menu(false); $("#acctb").focus(); } else if ($("#avp").classList.contains("on")) toggleAv(false); else closeDrawer(); } });
 
 /* ---------- tooltips: every metric label and concept, with its definition and source ---------- */
-const HUBS = " Source: Trading Grid Partner Hub.", CATS = " Source: Trading Grid Catalogue.";
+const HUBS = " Source · Trading Grid · Partner Hub", CATS = " Source · Trading Grid · Catalogue";
 E.tips({
   "Wholesale invitation": "Northfield's offer to trade with a supplier in its Wholesale programme." + HUBS,
   "Ashby's catalogue": "Ashby's item records for Wholesale: GTIN, pack and case price for each item." + CATS,
   "Wholesale approval": "Northfield's record that the supplier's setup and items meet its Wholesale requirements. Activation is a separate step." + HUBS,
   "Activation": "Turns on trading in a programme after approval, so purchase orders can flow." + HUBS,
-  "Ashby's stock": "Cases Ashby can supply for each item. Source: Ashby's inventory advice (EDI 846).",
-  "One connection": "Ashby's single link to Trading Grid, carrying both programmes' documents. Source: Trading Grid.",
-  "Ashby at Northfield": "Ashby's records with Northfield in Marketplace and Wholesale. Source: Trading Grid.",
-  "Northfield Wholesale": "Ashby's records in Northfield's Wholesale programme. Source: Trading Grid.",
+  "Ashby's stock": "Cases Ashby can supply for each item. Source · EDI 846",
+  "One connection": "Ashby's single link to Trading Grid, carrying both programmes' documents. Source · Trading Grid",
+  "Ashby at Northfield": "Ashby's records with Northfield in Marketplace and Wholesale. Source · Trading Grid",
+  "Northfield Wholesale": "Ashby's records in Northfield's Wholesale programme. Source · Trading Grid",
   "Item": "The supplier's item name and item number." + CATS,
-  "Marketplace product": "The GTIN on Northfield's Marketplace product record. Source: Northfield Marketplace platform.",
+  "Marketplace product": "The GTIN on Northfield's Marketplace product record. Source · Northfield Marketplace platform",
   "GS1 check": "Checks GTIN length, check digit and company prefix against the GS1 standard." + CATS,
-  "Northfield item": "Northfield's own item number for the product. Source: Northfield's item list.",
+  "Northfield item": "Northfield's own item number for the product. Source · Northfield's item list",
   "Pack": "Units in one case." + CATS,
-  "Case price": "Price per case on Northfield's Wholesale order. Source: purchase order (EDI 850).",
+  "Case price": "Price per case on Northfield's Wholesale order. Source · EDI 850",
   "Ashby's GTIN": "The Global Trade Item Number Ashby assigns to the case." + CATS,
-  "GS1 company prefix": "The digits GS1 assigns to a company; every GTIN it issues starts with them. Source: GS1.",
-  "Wholesale · Inventory advice · EDI 846": "Cases available to Northfield Wholesale. EDI 846 · Inventory report: stock on hand by location.",
-  "Marketplace · Marketplace stock · API": "Cases offered on Northfield's Marketplace, set from the same inventory advice. Source: Northfield Marketplace platform.",
-  "Order item": "One row of the purchase order: item, quantity and price. Source: purchase order (EDI 850).",
-  "Northfield requests": "Cases Northfield ordered for each order item. Source: purchase order (EDI 850).",
-  "Your response": "Ashby's answer for each order item. Source: order acknowledgment (EDI 855).",
-  "Ashby's response": "Ashby's answer for each order item. Source: order acknowledgment (EDI 855).",
-  "Supplier ERP": "Ashby's own system of record for orders and stock. Source: Supplier ERP.",
-  "System": "A system that sends or receives documents through Trading Grid. Source: Trading Grid.",
-  "Carried by Trading Grid": "Documents Trading Grid receives, converts and delivers for this system. Source: Trading Grid Insights.",
-  "Format": "How the system exchanges documents: an EDI set or an API. Source: Trading Grid.",
-  "Document": "The business document by its trade name. Source: Trading Grid Insights.",
-  "Route": "Sender, Trading Grid's step and receiver for the document. Source: Trading Grid Insights.",
+  "GS1 company prefix": "The digits GS1 assigns to a company; every GTIN it issues starts with them. Source · GS1",
+  "Wholesale · Inventory advice · EDI 846": "Cases available to Northfield Wholesale. EDI 846 · Inventory advice: stock on hand by location.",
+  "Marketplace · Marketplace stock · API": "Cases offered on Northfield's Marketplace, set from the same inventory advice. Source · Northfield Marketplace platform",
+  "Order item": "One row of the purchase order: item, quantity and price. Source · EDI 850",
+  "Northfield requests": "Cases Northfield ordered for each order item. Source · EDI 850",
+  "Your response": "Ashby's answer for each order item. Source · EDI 855",
+  "Ashby's response": "Ashby's answer for each order item. Source · EDI 855",
+  "Supplier ERP": "Ashby's own system of record for orders and stock. Source · Supplier ERP",
+  "System": "A system that sends or receives documents through Trading Grid. Source · Trading Grid",
+  "Carried by Trading Grid": "Documents Trading Grid receives, converts and delivers for this system. Source · Trading Grid · Insights",
+  "Format": "How the system exchanges documents: an EDI set or an API. Source · Trading Grid",
+  "Document": "The business document by its trade name. Source · Trading Grid · Insights",
+  "From": "The system that sends the document. Source · Trading Grid · Insights",
+  "To": "The system that receives the document. Source · Trading Grid · Insights",
+  "Trading Grid": "What Trading Grid does with the document on its way: checks, converts or delivers it. Source · Trading Grid · Insights",
+  "Records": "The documents and records behind the current step. Source · Trading Grid · Insights",
+  "Stoneware bowl set of 4": "Ashby's item ASH-BWL-4, a case of 6, moving from Marketplace into Wholesale." + CATS,
+  "Linen tablecloth": "Ashby's item ASH-TBC-1, a case of 6, moving from Marketplace into Wholesale." + CATS,
+  "PO 449510": "Northfield's first Wholesale purchase order to Ashby. Source · EDI 850",
   "Invitation": "Supplier invited and has not accepted." + HUBS,
   "Catalogue": "Supplier's item records submitted or in review." + HUBS,
   "Setup": "Supplier entering its programme setup values." + HUBS,
   "Approval": "Setup and items waiting on Northfield's approval." + HUBS,
   "First order": "Programme active; first purchase order awaited or open." + HUBS,
   "suppliers onboarding": "Suppliers in Northfield's Wholesale setup, from invitation to first order." + HUBS,
-  "First Wholesale order": "Value of Northfield's first Wholesale purchase order to Ashby. Source: purchase order (EDI 850).",
+  "First Wholesale order": "Value of Northfield's first Wholesale purchase order to Ashby. Source · EDI 850",
   "In sync": "The catalogue GTIN and the Marketplace product GTIN match and pass the GS1 check." + CATS,
   "Outside Ashby's prefix": "The GTIN does not start with Ashby's GS1 company prefix, 0614141." + CATS,
   "Outside prefix": "The GTIN does not start with Ashby's GS1 company prefix, 0614141." + CATS});

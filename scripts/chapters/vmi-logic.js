@@ -80,13 +80,13 @@ function record(id){
   const k = (id || "").replace(/^sec:/, "");
   if (k === "wait") return {title:"Awaiting decision", chip:[`${n0(WAIT.length)} proposals`, WAIT.length ? "amber" : ""], meta:`Proposed by Ashby · Northfield accepts, adjusts or rejects · worst first`,
     body:`<div class="fr"><div class="v"><b>${M(val(WAIT, cv))}</b> · ${n0(val(WAIT, r => r.cases))} cases proposed</div><div class="tags">${E.ev("wait", "Awaiting decision", evProp(WAIT), "")}</div></div>`
-      + view(WAIT, "wait", HEAD, r => row(r)) + `<p class="meta" style="margin-top:var(--space-2)">${ash() ? "Northfield decides each proposal; its own system sends the purchase order." : "Northfield's own system sends the purchase order after acceptance."}</p>`
+      + view(WAIT, "wait", HEAD, r => row(r)) + `<p class="meta" style="margin-top:var(--space-2)">Northfield's own system sends the purchase order after acceptance.</p>`
       + E.details("d:wait", src(["stores", "rule"], RULE))};
   if (k === "acc") { const rs = ACC.concat(ADJ);
     return {title:"Accepted and adjusted", chip:[`${n0(rs.length)} proposals`, ""], meta:"Northfield's decisions · purchase order not yet received",
       body:`<div class="fr"><div class="v"><b>${M(val(rs, cv))}</b> · ${n0(val(rs, r => r.dcases))} cases accepted</div><div class="tags">${E.ev("acc", "Accepted and adjusted", evProp(rs), "")}</div></div>`
-        + view(rs, "acc", HEAD.concat(["Decision", "Purchase order"]), r => row(r, td(r.state === "Adjusted" ? `Adjusted to ${n0(r.dcases)} ${unit(r.sku, r.dcases)} · ${esc(r.reason || "")}` : "Accepted") + td("Not yet received")))
-        + (ash() ? `<a class="nextch" href="${NEXT}">Next: Get paid sooner</a>` : "")
+        + view(rs, "acc", HEAD.concat(["Decision", "Purchase order"]), r => row(r, td(r.state === "Adjusted" ? `Adjusted to ${n0(r.dcases)} ${unit(r.sku, r.dcases)} · ${esc((r.reason || "").replace(/^./, c => c.toLowerCase()))}` : "Accepted") + td("Not yet received")))
+        + (ash() ? `<a class="nextch" href="${NEXT}">Next: Early cash on a clean invoice</a>` : "")
         + E.details("d:acc", src(["stores", "rule", "orders"], RULE))}; }
   if (k === "rej") return {title:"Rejected", chip:[`${n0(REJ.length)} proposals`, ""], meta:"Northfield's decisions with its reason",
     body:`<div class="fr"><div class="v"><b>${n0(REJ.length)}</b> proposals rejected · ${n0(val(REJ, r => r.cases))} cases</div><div class="tags">${E.ev("rej", "Rejected", evProp(REJ), "")}</div></div>`
@@ -95,7 +95,7 @@ function record(id){
   if (k === "rec") return {title:"Recommended, not proposed", chip:[`${n0(NOTP.length)} store items`, ""], meta:"Under 4 weeks of supply at the latest store activity report",
     body:`<div class="fr"><div class="v"><b>${M(val(NOTP, cv))}</b> · ${n0(val(NOTP, r => r.cases))} cases recommended</div><div class="tags">${E.ev("rec", "Recommended, not proposed", evRep, "")}</div></div>`
       + view(NOTP, "rec", ["Store", "Item", "Rate of sale", "Store stock", "Weeks of supply", "Recommended"], r => row(r))
-      + (ash() ? `<span class="lab" style="margin-top:var(--space-4)">Ashby stock</span>` + E.cap("s846", ["Item", "Available"], Object.entries(D.s846).filter(([, v]) => v).map(([s, v]) => `<tr>${td(esc(NAME(s)))}${td(n0(v) + " cases", 1)}</tr>`), 6) + `<div class="tags">${E.ev("s846", "Ashby's inventory advice", D.ev846.map(d => [d[0], d[1], d[2], "Ashby Supplier", "Northfield Retailer"]), "")}</div>` : "")
+      + (ash() ? `<span class="lab" style="margin-top:var(--space-4)">Ashby stock</span>` + E.cap("s846", ["Item", "Available"], Object.entries(D.s846).filter(([, v]) => v).map(([s, v]) => `<tr>${td(esc(NAME(s)))}${td(n0(v) + " cases", 1)}</tr>`)) + `<div class="tags">${E.ev("s846", "Ashby's inventory advice", D.ev846.map(d => [d[0], d[1], d[2], "Ashby Supplier", "Northfield Retailer"]), "")}</div>` : "")
       + E.details("d:rec", src(["stores", "rule"].concat(ash() ? ["inv"] : []), RULE))};
   if (k === "114") { const P = H.proposal || {}, Dd = H.decision || {};
     return {title:"Store 114's refill", chip:["Accepted", ""], meta:"Stoneware bowl set of 4 · the store reported zero stock",
@@ -104,7 +104,7 @@ function record(id){
         {v:`<b>Decision</b> · ${esc(Dd.decision || "")} by Northfield · ${n0(Dd.cases)} cases`, tags:[]},
         {v:"<b>Purchase order</b> · sent from Northfield's system after the decision", tags:[["Purchase order · EDI 850", null]]}])
         + `<div class="fr"><div class="v">Ordered, shipped, received and invoiced</div><div class="tags">${E.ev("h114", "Store 114's refill", [["Refill proposal", "Store 114 · bowl set", P.at, "Ashby Supplier", "Northfield Retailer"], ["Refill decision", "Accepted · Store 114 · bowl set", Dd.at, "Northfield Retailer", "Ashby Supplier"]].concat(H.docs.map(d => [d[0], d[1], d[2]])), "")}</div></div>`
-        + (ash() ? `<a class="nextch" href="${NEXT}">Next: Get paid sooner</a>` : "")
+        + (ash() ? `<a class="nextch" href="${NEXT}">Next: Early cash on a clean invoice</a>` : "")
         + E.details("d:114", src(["stores", "rule", "orders"], RULE))}; }
   return {title:"", body:""};
 }
@@ -132,7 +132,13 @@ E.tips({
   "Recommended":"Cases the refill rule recommends: rate of sale × 4 weeks, less store stock and open orders, rounded up to the case pack.",
   "Decision":"Northfield's decision on the proposal, recorded in Trading Grid.",
   "Purchase order":"Northfield's purchase order for the refill, sent from its own system. Source · EDI 850",
-  "Available":"Cases available at Ashby's warehouses on its latest inventory advice. Source · EDI 846"
+  "Available":"Cases available at Ashby's warehouses on its latest inventory advice. Source · EDI 846",
+  "Store":"Northfield store number from the store activity report. Source · EDI 852",
+  "Item":"Ashby's item as Northfield's stores report it. Source · EDI 852",
+  "Accepted and adjusted":"Proposals Northfield accepted as proposed or adjusted, with the cases accepted. Source · Trading Grid · Supplier Hub",
+  "Store 114's refill":"The accepted refill for Store 114 and the purchase order, ship notice, receiving advice and invoice that followed. Source · EDI 850, 856, 861, 810",
+  "Proposal and order":"The refill proposal, Northfield's decision and the documents that followed it. Source · Trading Grid · Supplier Hub",
+  "Ashby stock":"Cases available at Ashby's warehouses on its latest inventory advice. Source · EDI 846"
 });
 E.start();
 })();

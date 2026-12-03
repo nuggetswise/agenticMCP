@@ -102,7 +102,7 @@
    ],
    "found": {
     "primary": "Trading Grid Catalogue",
-    "supporting": "Partner Hub for the onboarding pipeline",
+    "supporting": "Trading Grid Partner Hub for the onboarding pipeline",
     "increment": "Moves Marketplace items into Wholesale on one GTIN, with the retailer’s onboarding pipeline beside them."
    },
    "prods": [
@@ -157,7 +157,7 @@
    ],
    "found": {
     "primary": "Trading Grid Catalogue",
-    "supporting": "Partner Hub for the approval; Intelligence for trade testing",
+    "supporting": "Trading Grid Partner Hub for the approval; Trading Grid Intelligence for trade testing",
     "increment": "Reuses the approved setup from the first programme, so the supplier enters only what differs."
    },
    "prods": [
@@ -165,7 +165,7 @@
     "Trading Grid Intelligence"
    ],
    "base": "Trading Grid Catalogue",
-   "inproto": "The supplier’s setup for a second programme, with each first-programme value already marked reusable, different or missing."
+   "inproto": "The supplier’s invitation to a second programme; beside it, the setup already marks 5 values reusable, 1 different and 3 missing."
   },
   {
    "id": "see-the-relationship",
@@ -213,7 +213,7 @@
    ],
    "found": {
     "primary": "Data Platform",
-    "supporting": "Intelligence for invoice holds and deductions; Command Center monitoring",
+    "supporting": "Trading Grid Intelligence for invoice holds and deductions; Command Center Integration Monitor for monitoring",
     "increment": "Joins each trading partner’s orders, shipments, invoices and payments in one view, by stage and by partner."
    },
    "prods": [
@@ -234,7 +234,7 @@
    "side": [
     "ret"
    ],
-   "url": "https://tg-retail-demo-mcp.onrender.com/p/p22",
+   "url": "https://tg-retail-demo-mcp.onrender.com/p/p22#inbound-order-risk",
    "problem": "Buying, receiving and finance each see part of an inbound order. A failed pickup shows only when the truck does not arrive.",
    "why": "70% of retailers name on-time orders as a holiday-season concern. Source: Accenture holiday survey, via MH&L, October 2025.",
    "result": "The retailer knows which orders will reach the dock late or short, and why, while it can still act in its own systems.",
@@ -272,7 +272,7 @@
    ],
    "found": {
     "primary": "Data Platform",
-    "supporting": "Intelligence for ship notice findings",
+    "supporting": "Trading Grid Intelligence for ship notice findings",
     "increment": "Adds carrier freight readiness and ship-notice timing to each inbound order."
    },
    "prods": [
@@ -281,7 +281,7 @@
    ],
    "note": "The retailer’s third tab in the Trading view",
    "base": "Data Platform",
-   "inproto": "Orders due with no ship notice before the delivery day, and the carrier’s delivery exceptions. Open the Inbound order risk tab."
+   "inproto": "Orders due with no ship notice before the delivery day, and the carrier’s delivery exceptions."
   },
   {
    "id": "keep-shelves-full",
@@ -337,7 +337,7 @@
    ],
    "base": "Data Platform",
    "lines": [
-    "Periods: current, Holiday peak (retailer only)."
+    "Periods: this quarter, previous quarter, compare, all trading; Holiday peak for the retailer."
    ],
    "views": "Views for the retailer’s sales director and the supplier’s account manager",
    "inproto": "Sales and stock by item, worst first: rate of sale, weeks of supply and stores at zero stock."
@@ -387,7 +387,7 @@
     "Which proposals has the retailer still to decide?"
    ],
    "found": {
-    "primary": "Supplier Hub VMI and Data Platform",
+    "primary": "Trading Grid Supplier Hub VMI and Data Platform",
     "supporting": "None",
     "increment": "A recommended replenishment quantity based on sales, inventory and open orders, reviewed and approved by people."
    },
@@ -406,7 +406,7 @@
    "side": [
     "ret"
    ],
-   "url": "https://tg-retail-demo-mcp.onrender.com/p/p9",
+   "url": "https://tg-retail-demo-mcp.onrender.com/p/p9#holiday-peak",
    "problem": "The retailer sees orders and inventory but cannot tell whether stock and inbound supply are building fast enough for Holiday peak.",
    "why": "Out-of-stock items top shoppers’ worst retail experiences, cited by 41%. Source: Alchemer 2026 Holiday Shopper Report.",
    "result": "The retailer sees, by item and store, where stock and inbound supply trail last year’s peak sales, in time to act.",
@@ -452,7 +452,7 @@
    ],
    "note": "The Holiday peak period on Store sales and replenishment",
    "base": "Data Platform",
-   "inproto": "Last year’s holiday weeks against current sales, stock, open orders and shipments, by item. Choose the Holiday peak period."
+   "inproto": "Last year’s holiday weeks against current sales, stock, open orders and shipments, by item."
   },
   {
    "id": "get-paid-sooner",
@@ -488,7 +488,7 @@
     ],
     [
      "Decision",
-     "Supplier requests funding",
+     "Supplier requests financing",
      "per"
     ],
     [
@@ -499,13 +499,13 @@
    ],
    "checks": "Clean: receiving advice covers every order item in full and no application advice holds the invoice. Nothing goes to the retailer.",
    "questions": [
-    "Which invoices can’t be funded, and why?",
-    "Which clean invoices can I request funding for?"
+    "Which invoices can’t be financed, and why?",
+    "Which clean invoices can I request financing for?"
    ],
    "found": {
     "primary": "Trading Grid Essentials",
-    "supporting": "Trading Grid Intelligence for the clean-invoice match; a lending partner for underwriting and funding",
-    "increment": "Pre-fills the financing application from trading history and proves each invoice clean by Intelligence’s invoice match. The lending partner owns underwriting, the credit decision and funding."
+    "supporting": "Trading Grid Intelligence for the clean-invoice match; a lending partner for underwriting and financing",
+    "increment": "Pre-fills the financing application from trading history and proves each invoice clean by Trading Grid Intelligence’s invoice match. The lending partner owns underwriting, the credit decision and financing."
    },
    "prods": [
     "Trading Grid Essentials",
@@ -513,7 +513,7 @@
     "Trading Grid Intelligence"
    ],
    "base": "Trading Grid Essentials",
-   "inproto": "The supplier’s available financing limit and the clean invoices it can request funding for."
+   "inproto": "The supplier’s available financing limit and the clean invoices it can request financing for."
   },
   {
    "id": "aviator-and-mcp",
@@ -552,7 +552,7 @@
    "checks": "Aviator answers only from records its side can see. It acts only through a card the person presses.",
    "questions": [
     "Why is this store short on the item?",
-    "Which invoices can’t be funded, and why?"
+    "Which invoices can’t be financed, and why?"
    ],
    "found": {
     "primary": "Trading Grid Platform",

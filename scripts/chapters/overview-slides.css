@@ -69,3 +69,4 @@ html.sl-on{overflow:hidden}
 @media (max-width:600px){#slide .slip{text-align:left;margin-top:0}}
 #slide .slsc{margin:0;padding:10px 16px;border-left:3px solid var(--color-primary,#00008a);background:var(--surface-card,#fff);font-size:15px;font-weight:500;color:var(--text-heading,#0f1b2d)}
 /* end one fold */
+@media (max-width:600px){#slide .slo.off{white-space:normal;text-align:center;min-width:0;flex:1 1 0;padding-left:var(--space-2,8px);padding-right:var(--space-2,8px)}}

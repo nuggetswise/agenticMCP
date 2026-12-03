@@ -25,7 +25,8 @@ const NEXT = "https://tg-retail-demo-mcp.onrender.com/p/p28";
 const PERIODS = [["q", "This quarter"], ["prev", "Previous quarter"], ["cmp", "Compare"], ["all", "All trading"]];
 const V = {per:"q"};
 const cmp = () => V.per === "cmp";
-const P = () => V.per === "cmp" ? "q" : V.per;
+const P = () => V.per === "cmp" || V.per === "hol" ? "q" : V.per;
+const HOLP = ["hol", "Holiday peak"]; /* Northfield only: opens the Holiday peak view on current figures */
 const pctP = v => v == null ? "No previous quarter" : v.toFixed(1) + "%";
 function mark(cur, prev){ if (cur == null || prev == null) return ""; const d = cur - prev; return Math.abs(d) < 0.5 ? "Same" : d > 0 ? "Better" : "Worse"; }
 const cmpLine = (cur, prev, f) => `${f(cur)} · previous ${prev == null ? "none" : f(prev)}${mark(cur, prev) ? " · " + mark(cur, prev) : ""}`.replace("previous none", "no previous quarter");
@@ -40,9 +41,9 @@ const SRC = {
   rules:"Ashby's replenishment rules"};
 const src = (k, extra) => `<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3)"><span class="lab" style="margin:0">Source</span>${[].concat(k).map(x => E.tag(SRC[x])).join("")}</div>${extra ? `<p style="margin:var(--space-2) 0 0">${extra}</p>` : ""}`;
 
-const SIDES = [{id:"northfield", person:"Jordan Ellis", company:"Northfield Retailer", label:"Store sales", aviator:"northfield"},
-  {id:"ashby", person:"Priya Raman", company:"Ashby Supplier", label:"Store sales", aviator:"ashby"}];
-E.init({docTitle:"Keep shelves full", start:2 * 1440 + 600, days:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], sides:SIDES});
+const SIDES = [{id:"northfield", person:"Jordan Ellis", company:"Northfield Retailer", label:"Store sales and replenishment", aviator:"northfield"},
+  {id:"ashby", person:"Priya Raman", company:"Ashby Supplier", label:"Store sales and replenishment", aviator:"ashby"}];
+E.init({docTitle:"Store sales and replenishment", start:2 * 1440 + 600, days:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], sides:SIDES});
 $("#sort").hidden = true;
 const ash = () => S.side === "ashby";
 E.EVNOW = D.T;
@@ -80,7 +81,7 @@ function tiles(){
   if (ash()) t.push(["Fill rate", pct(dc.all.fill), "", "sec:dc", cmp() ? `Previous quarter ${pctP(D.DCP.prev.all.fill)}${mark(DC.all.fill, D.DCP.prev.all.fill) ? " · " + mark(DC.all.fill, D.DCP.prev.all.fill) : ""}` : "Cases received against ordered · DC 2 and DC 4"], ["Still to ship", M(OU.v), "", "sec:outs", `${n0(OU.n)} orders · ${n0(OU.cases)} cases`]);
   else t.push(["Sell-through", pct(ST.st_all), "", "sec:health", "Last 4 weeks · Ashby's band 40% to 80%"]);
   t.push(["Sales after restock", M(AF().v), "", "sec:after", cmp() ? `${n0(AF().n)} restocks · previous quarter ${M(D.AFTER.prev.v)}` : `${n0(AF().n)} restocks after zero stock · at retail`]);
-  if (!ash()) t.push(["Stock above 12 weeks", M(ST.over_v), "", "sec:health", `At retail · ${n0(ST.over_n)} store items`]);
+  if (!ash()) t.push(["Stock above 12 weeks", M(ST.over_v), "", "sec:over", `At retail · ${n0(ST.over_n)} store items`]);
   return t;
 }
 function title(){
@@ -96,7 +97,8 @@ const lowLine = status;
 function groups(){
   const views = [{id:"sec:items", title:"Sales and stock by item", line:`${WORST.name} first · zero stock in ${n0(WORST.zero)} stores`}].concat(ash() ? [{id:"sec:outs", title:"Still to ship", line:`${M(OU.v)} · ${n0(OU.n)} orders`}] : []).concat([
     {id:"sec:dc", title:"Replenishment by DC", line:`Fill rate ${pct(DCX().all.fill)} · ${n0(DCX().all.short)} cases short`},
-    {id:"sec:health", title:"Stock health", line:`${n0(ST.bands["Below 40%"])} store items below 40% sell-through · ${M0(ST.over_v)} above 12 weeks`},
+    {id:"sec:health", title:"Stock health", line:`${n0(ST.bands["Below 40%"])} store items below 40% sell-through`},
+    {id:"sec:over", title:"Stock above 12 weeks", line:`${M(ST.over_v)} at retail · ${n0(ST.over_n)} store items`},
     {id:"sec:after", title:"Sales after restock", line:`${M(AF().v)} · ${n0(AF().n)} restocks after zero stock`}].concat(ash() ? [] : [
     {id:"sec:peak", title:"Holiday peak", line:`Last year's holiday weeks against today's stock · ${esc(D.HOL.rows[0].name.toLowerCase())} first`}]).concat([
     {id:"sec:new", title:"New items", line:"Bowl set and tablecloth against their categories"}]));
@@ -163,25 +165,29 @@ function record(id){
   if (k === "peak" && !ash()) { const H = D.HOL;
     return {title:"Holiday peak", chip:[`${n0(H.rows.filter(h => h.cover != null && h.cover < 2).length)} items under 2 holiday weeks of stock`, "amber"], meta:`Last year's ${n0(H.weeks)} holiday weeks · Northfield's store activity reports`,
       body:`<div class="fr"><div class="v">Last year's holiday sales against today's stock and supply · fewest weeks covered first</div><div class="tags">${E.ev("peak", "Last year's holiday weeks", H.ev.map(d => [d[0], d[1], d[2], "Northfield Retailer", "Ashby Supplier"]), "")}</div></div>`
-        + tbl("peak", ["Item", "Holiday week last year", "Last week", "Stock in stores", "Holiday weeks covered", "Ordered, not shipped", "Shipped, not received"], H.rows.map(h => `<tr>${td(esc(h.name))}${td(n0(h.hol_u) + " units · " + M0(h.hol_v), 1)}${td(n0(h.now_u) + " units", 1)}${td(n0(h.oh), 1)}${td(h.cover == null ? "Not calculated" : h.cover.toFixed(1), 1)}${td(n0(h.ordered), 1)}${td(n0(h.transit), 1)}</tr>`), 6)
+        + tbl("peak", ["Item", "Holiday week last year", "Last week", "Stock in stores", "Holiday weeks covered", "Ordered, not shipped", "Shipped, not received"], H.rows.map(h => `<tr>${td(esc(h.name))}${td(n0(h.hol_u) + " units · " + M0(h.hol_v), 1)}${td(n0(h.now_u) + " units", 1)}${td(n0(h.oh), 1)}${td(h.cover == null ? "Not calculated" : h.cover.toFixed(1), 1)}${td(n0(h.ordered), 1)}${td(n0(h.transit), 1)}</tr>`))
         + E.details("d:peak", src(["stores", "orders"], "Holiday week last year: average weekly units sold across Northfield's stores in last year's holiday weeks. Holiday weeks covered: units in store stock ÷ that weekly average. Ordered, not shipped and shipped, not received: units on this quarter's DC orders. Read from actual store activity reports."))}; }
   if (k === "outs") {
     return {title:"Still to ship", chip:[`${n0(OU.n)} orders`, ""], meta:"Northfield's DC orders with no ship notice yet · by requested delivery",
-      body:tbl("outs", ["Due", "Order", "DC", "Item", "Cases", "Value", "Acknowledged"], OU.rows.map(o => `<tr>${td(esc(when(o.due)))}${td("PO " + esc(o.po.slice(3)))}${td(esc(o.dc))}${td(esc(o.item))}${td(n0(o.cases), 1)}${td(M(o.v), 1)}${td(o.acked ? "Yes" : "No")}</tr>`))
+      body:tbl("outs", ["Due", "DC", "Item", "Cases", "Value", "Acknowledged"], OU.rows.map(o => `<tr>${td(esc(when(o.due)))}${td(esc(o.dc))}${td(esc(o.item))}${td(n0(o.cases), 1)}${td(M(o.v), 1)}${td(o.acked ? "Yes" : "No")}</tr>`))
         + `<div class="fr"><div class="v">Orders still to ship</div><div class="tags">${E.ev("outs", "Orders still to ship", (OU.ev || []).map(d => [d[0], d[1], d[2]]), "")}</div></div>`
         + E.details("d:outs", src(["orders", "inv"], "An order is still to ship until Ashby's ship notice is sent. Value at Northfield's order price."))}; }
   if (k === "health") { const b = ST.bands;
-    return {title:"Stock health", chip:[`${n0(ST.over_n)} above 12 weeks`, ST.over_n ? "amber" : ""], meta:"Sell-through over the last 4 reports and weeks of supply at the latest rate",
-      body:`<div class="days">${[["Below 40%", b["Below 40%"]], ["40% to 80%", b["40% to 80%"]], ["Above 80%", b["Above 80%"]], ["Zero stock", b["Zero stock"]]].map(x => `<div><span>${x[0]}</span><b>${n0(x[1])}</b></div>`).join("")}</div>`
+    return {title:"Stock health", chip:[`${n0(ST.bands["Below 40%"])} below 40% sell-through`, ""], meta:"Sell-through over the last 4 reports and weeks of supply at the latest rate",
+      body:`<div class="fr"><div class="v">Store items by sell-through band · last 4 store activity reports</div><div class="tags">${ev852("health", "Stock health")}</div></div>` + `<div class="days">${[["Below 40%", b["Below 40%"]], ["40% to 80%", b["40% to 80%"]], ["Above 80%", b["Above 80%"]], ["Zero stock", b["Zero stock"]]].map(x => `<div><span>${x[0]}</span><b>${n0(x[1])}</b></div>`).join("")}</div>`
         + `<span class="lab" style="margin-top:var(--space-4)">By item</span>` + tbl("hit", ["Item", "Sell-through", "Weeks of supply", "Reported stock at retail", "Stores to act on"].concat(ash() && s846 ? ["Ashby stock"] : []), ST.by_item.map(i => `<tr>${td(esc(i.name))}${td(pct(i.st), 1)}${td(i.wos.toFixed(1), 1)}${td(M(i.oh_v), 1)}${td(n0(i.low), 1)}${ash() && s846 ? td(stockOf(i.sku), 1) : ""}</tr>`))
-        + `<span class="lab" style="margin-top:var(--space-4)">Stock above 12 weeks</span>` + tbl("over", ["Store", "Item", "Weeks of supply", "Above 12 weeks at retail", "Transfer to"], ST.over.map(o => `<tr>${td("Store " + esc(o.store))}${td(esc(o.item))}${td(o.wos.toFixed(1), 1)}${td(M(o.over_v), 1)}${td(o.to.length ? o.to.map(s => "Store " + s).join(", ") : "No store short")}</tr>`))
         + E.details("d:health", src(["stores", "retail"].concat(ash() && s846 ? ["inv", "rules"] : ash() ? ["rules"] : []), "Sell-through: units sold over the last 4 reports ÷ (units sold + reported stock). Ashby's band is 40% to 80%. Weeks of supply: reported stock ÷ the 4-report average. Above 12 weeks: units beyond 12 weeks of supply, at retail. Transfer to: stores of the same item at zero stock or under 2 weeks of supply; a transfer leaves 8 weeks at the sending store. Northfield decides every transfer."))}; }
+  if (k === "over") {
+    return {title:"Stock above 12 weeks", chip:[`${n0(ST.over_n)} store items`, ST.over_n ? "amber" : ""], meta:"Reported stock beyond 12 weeks of supply at the latest rate · at retail",
+      body:`<div class="fr"><div class="v"><b>${M(ST.over_v)}</b> at retail above 12 weeks of supply</div><div class="tags">${ev852("over", "Stock above 12 weeks")}</div></div>`
+        + tbl("over", ["Store", "Item", "Weeks of supply", "Above 12 weeks at retail", "Transfer to"], ST.over.map(o => `<tr>${td("Store " + esc(o.store))}${td(esc(o.item))}${td(o.wos.toFixed(1), 1)}${td(M(o.over_v), 1)}${td(o.to.length ? o.to.map(s => "Store " + s).join(", ") : "No store short")}</tr>`))
+        + E.details("d:over", src(["stores", "retail"], "Above 12 weeks: units beyond 12 weeks of supply at the 4-report average, at retail. Transfer to: stores of the same item at zero stock or under 2 weeks of supply; a transfer leaves 8 weeks at the sending store. Northfield decides every transfer."))}; }
   if (k === "new") {
     const row = (w, a, c) => `<tr>${td(esc(w))}${td(n0(a.selling) + " · " + n0(a.not) + " not selling", 1)}${td(M(a.d_ps), 1)}${td(M(c.d_ps), 1)}${td(pct(a.stocked), 1)}${td(pct(c.stocked), 1)}</tr>`;
     const wk = ["Week 1", "Week 2", "Week 3"];
     const head = ["Week in Wholesale", "Stores selling", "Rate per selling store", "Category average", "Stores with stock", "Category with stock"];
     return {title:"New items against their categories", chip:["3 weeks in stores", ""], meta:"Bowl set against tableware · tablecloth against kitchen linens · at retail",
-      body:`<span class="lab">Stoneware bowl set of 4</span>` + tbl("nb", head, D.track.map((t, i) => row(wk[i] || t.w, t.BWL, t.Tableware)), 6)
+      body:`<div class="fr"><div class="v">Weekly store activity since each item's first Wholesale delivery</div><div class="tags">${ev852("new", "New items")}</div></div><span class="lab">Stoneware bowl set of 4</span>` + tbl("nb", head, D.track.map((t, i) => row(wk[i] || t.w, t.BWL, t.Tableware)), 6)
         + `<span class="lab" style="margin-top:var(--space-4)">Linen tablecloth</span>` + tbl("nt", head, D.track.map((t, i) => row(wk[i] || t.w, t.TBC, t["Kitchen linens"])), 6)
         + E.details("d:new", src(["stores", "retail"], `Week 1 is the first store activity report after the first Wholesale delivery. Rate per selling store: units sold at retail ÷ stores with a sale. Category average: the category's established item. Stores not selling: Northfield's ${ROS.stores} stores less those with a sale.`))}; }
   return {title:"", body:""};
@@ -189,8 +195,8 @@ function record(id){
 
 E.page = {
   head:() => ({title:title(), event:"Store 114's refill arrived.", goal:ash() ? "Which items run out first, and which orders Ashby ships first." : "Which items sell against their stock, and where to act first.",
-    figs:tiles().map(t => [t[0], t[1], t[2], t[3], t[4]]), period:{options:PERIODS, value:V.per}}),
-  setPeriod:v => { V.per = v; },
+    figs:tiles().map(t => [t[0], t[1], t[2], t[3], t[4]]), period:{options:ash() ? PERIODS : PERIODS.concat([HOLP]), value:V.per}}),
+  setPeriod:v => { V.per = v; if (v === "hol") S.sel.northfield = "sec:peak"; else if (S.sel.northfield === "sec:peak" && V.was === "hol") S.sel.northfield = OPEN; V.was = v; },
   groups, record,
   rules:() => (ash() ? [{src:"Ashby's replenishment rules", text:"More than 12 weeks of supply is overstock; a transfer leaves 8 weeks at the sending store."},
       {src:"Ashby's replenishment rules", text:"Sell-through target: 40% to 80% over 4 weeks."}] : [])
@@ -198,9 +204,11 @@ E.page = {
       {src:"Trading Grid", text:"Fill rate: cases on Northfield's receiving advice against cases ordered, measured by DC."},
       {src:"Trading Grid", text:"Sell-through: units sold over the last 4 reports ÷ (units sold + reported stock)."}]),
   questions:() => ash() ? ["Which items will run out first in Northfield's stores?", "Which outstanding orders should Ashby ship first?"] : ["Which items sell fastest against their stock?", "Which stores report zero stock of Ashby's items, and for how long?"],
-  onSwitch:id => { S.sel[id] = S.sel[id] || OPEN; }
+  onSwitch:id => { if (id === "ashby" && V.per === "hol") V.per = "q"; S.sel[id] = S.sel[id] || OPEN; }
 };
 S.sel.ashby = OPEN; S.sel.northfield = OPEN;
+/* #holiday-peak opens Northfield on the Holiday peak period (overview link, 3 December 2026). */
+if (/^#(holiday-peak|peak)$/.test(location.hash)) { V.per = V.was = "hol"; S.sel.northfield = "sec:peak"; }
 E.tips({
   "Sales at retail":"Units sold last week × Northfield's retail price, from Northfield's store activity reports. Source · EDI 852",
   "Sell-through":"Units sold over the last 4 weekly reports ÷ (units sold + reported stock). Ashby's healthy band is 40% to 80%. Source · EDI 852",
@@ -226,7 +234,43 @@ E.tips({
   "Holiday weeks covered":"Units in store stock ÷ last year's average holiday week. Source · EDI 852",
   "Ordered, not shipped":"Units on this quarter's DC orders with no ship notice yet. Source · EDI 850",
   "Shipped, not received":"Units on Ashby's ship notices not yet on Northfield's receiving advice. Source · EDI 856, 861",
-  "Stock in stores":"Units in stock at the latest store activity report. Source · EDI 852"
+  "Stock in stores":"Units in stock at the latest store activity report. Source · EDI 852",
+  "Sales and stock by item":"Each Ashby item's sales, rate of sale, sell-through and stores at zero stock, worst item first. Source · EDI 852",
+  "Replenishment by DC":"Cases Northfield's DCs ordered, received and still awaited from Ashby, by DC. Source · EDI 850, 855, 856, 861",
+  "Stock health":"Store items grouped by sell-through over the last 4 weekly reports. Source · EDI 852",
+  "Holiday peak":"Last year's holiday weeks against today's store stock and DC supply, by item. Northfield only. Source · EDI 852, 850, 856",
+  "New items":"The bowl set and tablecloth against their category's established item since their first Wholesale delivery. Source · EDI 852",
+  "Stores to act on":"Store items at zero stock or under the low-stock threshold, longest first. Source · EDI 852",
+  "By category":"Sales at retail by Northfield category for Ashby's items. Source · EDI 852",
+  "By item":"Sell-through and weeks of supply for each Ashby item. Source · EDI 852",
+  "Item":"Ashby's item as Northfield's stores report it. Source · EDI 852",
+  "Change":"Sales at retail last week against the week before. Source · EDI 852",
+  "Category":"Northfield's merchandise category for the item. Source · Northfield's item list",
+  "Items":"Ashby items in the category. Source · Northfield's item list",
+  "Per store per week":"Sales at retail per store per week in the category. Source · EDI 852",
+  "Store":"Northfield store number from the store activity report. Source · EDI 852",
+  "Due":"Northfield's requested delivery day for the order. Source · EDI 850",
+  "DC":"The Northfield distribution centre the order ships to. Source · EDI 850",
+  "Cases":"Cases ordered. Source · EDI 850",
+  "Value":"Order value at Northfield's order price. Source · EDI 850",
+  "Above 12 weeks at retail":"Retail value of the units beyond 12 weeks of supply. Source · EDI 852",
+  "Transfer to":"Stores of the same item at zero stock or under 2 weeks of supply. Northfield decides every transfer. Source · EDI 852",
+  "Reported stock at retail":"Reported store stock valued at Northfield's retail price. Source · EDI 852",
+  "Week in Wholesale":"Weeks since the item's first Wholesale delivery to stores. Source · EDI 852",
+  "Rate per selling store":"Units sold at retail ÷ stores with a sale that week. Source · EDI 852",
+  "Category average":"The same rate for the category's established item. Source · EDI 852",
+  "Stores with stock":"Share of Northfield's stores reporting stock of the item. Source · EDI 852",
+  "Category with stock":"The same share for the category's established item. Source · EDI 852",
+  "At retail":"Units sold since the restock, at Northfield's retail price. Source · EDI 852",
+  "Orders":"Northfield's DC orders in the period. Source · EDI 850",
+  "Shipped":"Cases on Ashby's ship notices. Source · EDI 856",
+  "Last week":"The latest weekly store activity report. Source · EDI 852",
+  "Week":"Each weekly store activity report, latest on the right. Source · EDI 852",
+  "weeks earlier":"An earlier weekly store activity report. Source · EDI 852",
+  "week earlier":"The weekly store activity report before last week's. Source · EDI 852",
+  "Ashby stock":"Cases available at Ashby's warehouses on its latest inventory advice. Source · EDI 846",
+  "Stoneware bowl set of 4":"Ashby's item ASH-BWL-4, new to Northfield's stores this quarter. Source · Northfield's item list",
+  "Linen tablecloth":"Ashby's item ASH-TBC-1, new to Northfield's stores this quarter. Source · Northfield's item list"
 });
 E.start();
 setTimeout(() => { const r = document.querySelector('#list [aria-current="true"]'); if (r) r.scrollIntoView({block:"nearest"}); }, 0);

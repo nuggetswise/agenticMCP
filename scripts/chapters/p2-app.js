@@ -25,7 +25,7 @@ const SETUP = [
   {f:"Item reference", w:"ASH-MUG-12", c:"Reusable", mono:true},
   {f:"Fulfilment origin", w:"Ashby's 3PL warehouse, parcels", c:"Different for Wholesale", d:"Ashby's 3PL warehouse, cases"},
   {f:"Returns contact", w:"returns@ashby.example", c:"Not applicable", d:"No consumer returns"},
-  {f:"Return-to-vendor address", w:"Ashby's 3PL warehouse", c:"Not applicable", d:"No consumer returns"},
+  {f:"Returns address", w:"Ashby's 3PL warehouse", c:"Not applicable", d:"No consumer returns"},
   {f:"Ship methods", w:"Ground, Two-day", c:"Not applicable", d:"Northfield routes freight"},
   {f:"Labels", w:"Parcel labels, printed by the 3PL warehouse", c:"Missing", d:"GS1-128 carton labels, printed by the 3PL warehouse", edit:true},
   {f:"Freight", w:"Northfield's parcel carrier account", c:"Missing", d:"Collect, routing request to Northfield", edit:true},
@@ -76,7 +76,7 @@ document.body.insertAdjacentHTML("afterbegin", `
   <button class="tb" id="bRules" type="button">Rules</button>
   <div class="acct"><button class="acctb" id="acctb" type="button" aria-haspopup="menu" aria-expanded="false"><span id="acctN"></span><span class="co" id="acctC"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
     <div class="menu" id="menu" role="menu" aria-label="Account">
-      <button type="button" role="menuitemradio" data-side="ashby" aria-checked="true"><span class="n">Priya Raman</span><span class="c">Ashby Supplier · Supplier operations</span></button>
+      <button type="button" role="menuitemradio" data-side="ashby" aria-checked="true"><span class="n">Priya Raman</span><span class="c">Ashby Supplier · Order operations</span></button>
       <button type="button" role="menuitemradio" data-side="northfield" aria-checked="false"><span class="n">Jordan Ellis</span><span class="c">Northfield Retailer · Supplier operations</span></button></div></div>
 </div>
 <div class="app">
@@ -102,7 +102,7 @@ const missing = () => F.st >= 2 ? 0 : 3;
 const P2EV = window.P2EV || {};
 const asOf = () => new Date(Date.parse("2026-10-12T04:00:00Z") + F.clock * 60000).toISOString();
 E.openDrawer = (t, h) => openDrawer(t, h);
-E.TIPSEL = ".drow .nm, .drow .chip, .ow .chip, .ph .lab";
+E.TIPSEL = ".drow .nm, .drow .chip, .ow .chip, .ph .lab, .wrong > .lab, p.lab";
 E.GLOSSEL = ".r3, .says, .vals, .kv dd, .cb, .ow td";
 Object.assign(E.EV_NAMES, {agree:["Programme agreement","Trading Grid"], cls:["Setup classification","Trading Grid"], setup:["Setup entry","Trading Grid"],
   upl:["Catalogue upload","CSV"], corr:["Catalogue correction","Item records"], sub:["Wholesale submission","Trading Grid"], appr:["Wholesale approval","Trading Grid"], act:["Wholesale activation","Trading Grid"]});
@@ -134,7 +134,7 @@ function head(){
   $("#evline").textContent = NF() ? (F.st < 6 ? "Wholesale invitation sent to Ashby Supplier." : "Ashby's Wholesale submission arrived.") : "Northfield's Wholesale invitation arrived.";
   $("#goal").textContent = " · Add Wholesale from Ashby's approved Drop-ship setup, on one approval record.";
   $("#clock").textContent = when(F.clock) + " ET";
-  $("#ws").textContent = NF() ? "Northfield Retailer · Supplier operations" : "Ashby Supplier · Supplier operations";
+  $("#ws").textContent = NF() ? "Northfield Retailer · Supplier operations" : "Ashby Supplier · Order operations";
   $("#acctN").textContent = NF() ? "Jordan Ellis" : "Priya Raman";
   $("#acctC").textContent = NF() ? "· Northfield Retailer" : "· Ashby Supplier";
   document.querySelectorAll("#menu [data-side]").forEach(b => b.setAttribute("aria-checked", b.dataset.side === F.side));
@@ -252,7 +252,7 @@ function card(){
 }
 function banner(){
   if (F.st !== 8) return "";
-  return `<div class="bnr enter"><div class="bt">Wholesale activated by Jordan Ellis</div><p>Approved and activated in Trading Grid on the setup Ashby submitted. ${evb("act", "Wholesale activation", HUB)}</p><p>Drop-ship stays live, unchanged. Remaining: Ashby's first Wholesale order.</p><a class="nextch" href="https://tg-retail-demo-mcp.onrender.com/p/p22">Next: See the relationship</a></div>`;
+  return `<div class="bnr enter"><div class="bt">Wholesale activated by Jordan Ellis</div><p>Approved and activated in Trading Grid on the setup Ashby submitted. ${evb("act", "Wholesale activation", HUB)}</p><p>Drop-ship stays live, unchanged. Remaining: Ashby's first Wholesale order.</p><a class="nextch" href="https://tg-retail-demo-mcp.onrender.com/p/p22">Next: Trading view</a></div>`;
 }
 function chipHead(){
   if (NF() && F.st < 6) return ["Not submitted",""];
@@ -273,8 +273,8 @@ function actionBar(){
   if (F.st === 1) return bar("bSet", "Confirm setup", "Saves the 12 setup values to Ashby's Wholesale draft. Nothing goes to Northfield until you submit.", "Without confirmation, the draft stays at 3 missing values.");
   if (F.st === 2 && F.cat === 1) return bar("bFix", "Save and check", "Saves the GTIN to Ashby's Wholesale catalogue in Item records and checks every item again.", "Without a fix, the napkin cannot be submitted for Wholesale.");
   if (F.st === 2) return bar("bAttr", "Upload file", "Uploads Ashby's items to its Wholesale catalogue for Northfield in Item records and checks each against Northfield's catalogue rules.", "Without the catalogue, the setup cannot be submitted.");
-  if (F.st === 3) return bar("bT3", "Run 3PL tests", "Sends a test warehouse shipping order (EDI 940) to Ashby's 3PL warehouse, which answers by EDI 945.", "Without the tests, the setup cannot be submitted.");
-  if (F.st === 4) return bar("bTN", "Run Northfield tests", "Receives a test purchase order (EDI 850) from Northfield, which becomes a test sales order in the Supplier ERP, and sends 4 test responses (EDI 855, 856, 846, 810).", "Without the tests, the setup cannot be submitted.");
+  if (F.st === 3) return bar("bT3", "Run 3PL tests", "Sends a test warehouse shipping order to Ashby's 3PL warehouse, which answers with a warehouse shipping advice.", "Without the tests, the setup cannot be submitted.");
+  if (F.st === 4) return bar("bTN", "Run Northfield tests", "Receives a test purchase order from Northfield as a test sales order in the Supplier ERP, then sends the order acknowledgment, ship notice, inventory advice and invoice back.", "Without the tests, the setup cannot be submitted.");
   if (F.st === 5) return bar("bSub", "Submit for approval", "Sends Ashby's Wholesale setup, catalogue and test results to Jordan Ellis at Northfield.", "Without a submission, Northfield cannot approve Wholesale.");
   if (F.st === 6) return note("Northfield approves and activates Wholesale in Trading Grid.");
   if (F.st === 7) return note("Activation follows in Trading Grid.");
@@ -306,7 +306,7 @@ function areaView(k){
   const A = (t, h) => [t, h], D = k => { const d = DOCS[k]; return d ? A(d.name, kv([["Document", d.name],["Interface", d.iface],["From", d.from],["To", d.to]].concat(d.kv))) : null; };
   const P = h => `<p class="vals">${h}</p>`;
   if (k === "inv") { const d = D("inv"); return [d[0], d[1] + P(evb("inv", "Wholesale invitation", HUB, F.st >= 1 ? null : NOINV))]; }
-  if (k === "setup") return A("Setup", kv([["Source","Drop-ship approval, version 1"],["Reuse","Same supplier and retailer, Wholesale draft only"]]) + setupTable(true) + P(evb("setup", "Setup", CATSRC)));
+  if (k === "setup") return A("Setup", kv([["Source","Drop-ship approval, version 1"],["Reuse","Same supplier and retailer, Wholesale draft only"]]) + setupTable(false) + P(evb("setup", "Setup", CATSRC)));
   if (k === "attr") return A("Catalogue", (F.st >= 3 ? kv(DOCS.attr.kv) : "") + catTable(F.st >= 3) + (F.st >= 3 || F.cat ? P(evb("cat", "Catalogue", CATSRC)) : ""));
   if (k === "t3") return A("3PL tests", testTable(T3, F.st >= 4, true) + (F.st >= 4 ? P(evb("t3", "3PL tests")) : ""));
   if (k === "tn") return A("Northfield tests", testTable(TN, F.st >= 5, false) + (F.st >= 5 ? P(evb("tn", "Northfield tests")) : ""));
@@ -429,7 +429,7 @@ $("#scrim").addEventListener("click", closeDrawer);
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#menu").classList.contains("on")) { menu(false); $("#acctb").focus(); } else if ($("#avp").classList.contains("on")) toggleAv(false); else closeDrawer(); } });
 
 /* ---------- tooltips: every metric label and concept, with its definition and source ---------- */
-const HUBS = " Source: Trading Grid Partner Hub.", CATS = " Source: Trading Grid Catalogue.", TT = " Source: Trading Grid trade testing.";
+const HUBS = " Source · Trading Grid · Partner Hub", CATS = " Source · Trading Grid · Catalogue", TT = " Source · Trading Grid · Trade testing";
 E.tips({
   "Supplier readiness": "Each step the supplier completes before the retailer can approve a new programme." + HUBS,
   "Programme invitation": "The retailer's offer to trade with the supplier in a new programme." + HUBS,
@@ -443,23 +443,27 @@ E.tips({
   "Setup value": "One field the retailer's programme requires, such as labels or freight." + CATS,
   "Drop-ship": "The value approved for Ashby's live Drop-ship programme." + CATS,
   "Wholesale": "The value Ashby's Wholesale setup will carry." + CATS,
-  "Class": "How the reuse rule treats the Drop-ship value for Wholesale: reusable, different, missing or not applicable. Source: Trading Grid reuse rule.",
-  "Reusable": "The Drop-ship value meets the Wholesale requirement as it is. Source: Trading Grid reuse rule.",
-  "Different for Wholesale": "Wholesale needs a different value for this field. Source: Trading Grid reuse rule.",
-  "Missing for Wholesale": "Wholesale requires a value Drop-ship never needed. Source: Trading Grid reuse rule.",
-  "Not applicable": "Wholesale does not use this field. Source: Trading Grid reuse rule.",
+  "Class": "How the reuse rule treats the Drop-ship value for Wholesale: reusable, different, missing or not applicable. Source · Trading Grid · reuse rule",
+  "Reusable": "The Drop-ship value meets the Wholesale requirement as it is. Source · Trading Grid · reuse rule",
+  "Different for Wholesale": "Wholesale needs a different value for this field. Source · Trading Grid · reuse rule",
+  "Missing for Wholesale": "Wholesale requires a value Drop-ship never needed. Source · Trading Grid · reuse rule",
+  "Not applicable": "Wholesale does not use this field. Source · Trading Grid · reuse rule",
   "Entered": "The supplier entered the missing value for Wholesale." + CATS,
   "GTIN (UPC)": "The item's Global Trade Item Number from the uploaded file." + CATS,
   "Product name": "The item name from the uploaded file." + CATS,
-  "UOM": "Unit of measure the retailer orders in; Northfield orders in cases (CA). Source: Northfield guide.",
+  "UOM": "Unit of measure the retailer orders in; Northfield orders in cases (CA). Source · Northfield guide",
   "Catalogue rules": "GS1 length, check digit and company prefix, and quantities in cases." + CATS,
   "Compliant": "The item passes every catalogue rule." + CATS,
   "Check digit fails": "The GTIN's last digit does not match the GS1 check digit calculation." + CATS,
   "Test": "What the test exchange proves." + TT,
-  "Document": "The business document exchanged in the test. Source: Trading Grid Insights.",
+  "Document": "The business document exchanged in the test. Source · Trading Grid · Insights",
   "Result": "Passed or not run, from the test record." + TT,
   "Passed": "The test document was exchanged and met every rule it was tested against." + TT,
-  "Confirmed": "The supplier confirmed all setup values." + CATS});
+  "Confirmed": "The supplier confirmed all setup values." + CATS,
+  "Records": "The documents and records behind the current step." + " Source · Trading Grid · Insights",
+  "Trading Grid route": "Test documents that travel through Trading Grid between Ashby and its 3PL warehouse." + TT,
+  "Fulfilment origin": "Where Wholesale orders ship from." + CATS,
+  "Wholesale invitation": "The retailer's offer to trade with the supplier in its Wholesale programme." + HUBS});
 
 render();
 setTimeout(() => $("#readbar").classList.add("gone"), RM() ? 0 : 950);

@@ -71,6 +71,13 @@ s = s.replace("[['all','All'],['Trading Grid Catalogue','Catalogue'],['Trading G
               "[['all','All'],['Trading Grid Catalogue','Catalogue'],['Data Platform','Data Platform'],['Trading Grid Intelligence','Intelligence'],['Supplier Hub','Supplier Hub'],['Trading Grid Essentials','Essentials'],['Partner','Partner'],['Trading Grid Platform','Platform']]")
 assert "['Trading Grid Essentials','Essentials']" in s, 'filter'
 s = s.replace("if(h==='present'){startPresent();return;}", "if(h==='present'||h.startsWith('uc-')){return;}", 1)
+# Cards with no prototype (Aviator and MCP) carry no link: no empty href in the rail or the card (review, 3 December 2026).
+for old, new in [
+    ("""<a class="nx" href="'+url+'" target="_blank" rel="noopener" aria-label="Open '+esc(title)+' prototype" title="Open prototype">'+ARW+'</a></li>';}""",
+     """'+(url?'<a class="nx" href="'+url+'" target="_blank" rel="noopener" aria-label="Open '+esc(title)+' prototype" title="Open prototype">'+ARW+'</a>':'')+'</li>';}"""),
+    ("""c.questions.map(q=>'<a class="q" href="'+c.url+'" target="_blank" rel="noopener">'+esc(q)+'</a>').join('')+'</div><div class="ft"><a class="btn sec" href="'+c.url+'" target="_blank" rel="noopener">'+esc(C.aviator.live)+'</a></div></div>';}""",
+     """c.questions.map(q=>c.url?'<a class="q" href="'+c.url+'" target="_blank" rel="noopener">'+esc(q)+'</a>':'<p class="q">'+esc(q)+'</p>').join('')+'</div>'+(c.url?'<div class="ft"><a class="btn sec" href="'+c.url+'" target="_blank" rel="noopener">'+esc(C.aviator.live)+'</a></div>':'')+'</div>';}""")]:
+    if old in s: s = s.replace(old, new, 1)
 k = s.index('</style>'); s = s[:k] + open(os.path.join(here, 'overview-slides.css')).read() + s[k:]
 k = s.rindex('</body>'); s = s[:k] + '<script>' + open(os.path.join(here, 'overview-slides.js')).read() + '</script>\n' + s[k:]
 open(out, 'w').write(s)

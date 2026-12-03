@@ -79,11 +79,19 @@ function decorate(){
     span.addEventListener("mouseenter", side); span.addEventListener("focus", side); (inButton ? el.closest("button") : span).addEventListener("focus", side);
     el.textContent = ""; el.appendChild(span);
   });
+  /* list group labels keep their count: only the label text takes the tooltip */
+  document.querySelectorAll("#list .gl").forEach(el => {
+    if (el.dataset.tipDone === "1") return; el.dataset.tipDone = "1";
+    const n = [...el.childNodes].find(c => c.nodeType === 3 && c.textContent.trim()); if (!n) return;
+    const tip = tipFor(n.textContent); if (!tip) return;
+    const span = document.createElement("span"); span.className = "tipd"; span.dataset.tip = tip; span.setAttribute("aria-description", tip); span.tabIndex = 0; span.textContent = n.textContent;
+    el.replaceChild(span, n);
+  });
 }
 /* X12 glossary (continuation prompt): every X12 document name and interface tag carries its tooltip, word for word. */
 E.X12 = {"850":"Purchase order: items, price and delivery date ordered.","855":"Order acknowledgment: each order item confirmed, changed or rejected.",
   "856":"Ship notice: what shipped and how, before it arrives.","861":"Receiving advice: what actually arrived.","810":"Invoice: the bill for what shipped.",
-  "820":"Remittance: what was paid, and any amount taken off.","824":"Application advice: a document rejected or flagged with errors.","846":"Inventory report: stock on hand by location.",
+  "820":"Remittance: what was paid, and any amount taken off.","824":"Application advice: a document rejected or flagged with errors.","846":"Inventory advice: stock on hand by location.",
   "852":"Store activity report: units sold and on hand by store.","753":"Routing request: asks how to ship a collect-freight load.","754":"Routing instructions: carrier and pickup for that load.",
   "214":"Shipment status: pickup, transit and delivery events.","997":"Technical acknowledgment: received and readable, not accepted.",
   "832":"Catalogue: items, identifiers and prices offered.","940":"Warehouse shipping order: what the 3PL warehouse is to ship.","945":"Warehouse shipping advice: what the 3PL warehouse shipped."};

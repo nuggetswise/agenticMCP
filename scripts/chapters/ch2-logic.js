@@ -330,7 +330,7 @@ new MutationObserver(() => {
 }).observe(document.body, {childList:true, subtree:true});
 
 E.page = {
-  head:() => ({title:"Trading view", event:"Northfield's store activity report arrived.", goal:problem(),
+  head:() => ({title:"Trading view", event:"This morning's receiving advices and invoices arrived.", goal:problem(),
     figs:tiles().map(t => [t[0], t[1], t[2], "sec:" + t[3], t[4]]), period:{options:PERIODS, value:V.per}}),
   setPeriod:v => { V.per = v; },
   groups:() => [{label:"", count:"", rows:sections().map(x => ({id:"sec:" + x.id, title:x.t, text:x.t + " " + x.line, line:x.line}))}],

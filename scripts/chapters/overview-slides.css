@@ -63,4 +63,9 @@ html.sl-on{overflow:hidden}
  .bar .fbtn{display:inline-flex;align-items:center;height:40px;margin:0 16px;padding:0 16px;border-radius:10px;border:1px solid var(--border-strong,#d3d7dd);background:var(--surface-card,#fff);font:600 14px var(--font,inherit);color:var(--text-heading,#0f1b2d)}
  .bar>.wrap{display:none}.bar.fopen>.wrap{display:flex;padding-top:10px}
 }
+#slide .slip{margin:0;font-size:14px;color:var(--text-body,#373848);text-align:center}
+#slide .slip b{font-weight:600;color:var(--text-heading,#0f1b2d);margin-right:6px}
+#slide .slip{margin-top:auto}#slide .slip+.slt{margin-top:0}
+@media (max-width:600px){#slide .slip{text-align:left;margin-top:0}}
+#slide .slsc{margin:0;padding:10px 16px;border-left:3px solid var(--color-primary,#00008a);background:var(--surface-card,#fff);font-size:15px;font-weight:500;color:var(--text-heading,#0f1b2d)}
 /* end one fold */

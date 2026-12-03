@@ -22,12 +22,12 @@ function render(i){const c=ORDER[i],a=AREA[c.area],w=split(c.why),sup=c.found.su
   '<div class="slc"><span>'+(i+1)+' of '+ORDER.length+'</span>'+(FS?'<button class="slb" type="button" data-sl="fs">'+(document.fullscreenElement?'Exit full screen':'Full screen')+'</button>':'')+'<button class="slb" type="button" data-sl="close">Close</button></div></header>'+
   '<div class="slm"><section class="sll"><h2>'+esc(c.title)+'</h2><p class="slp">'+esc(c.problem)+'</p>'+
    '<div class="slw"><span class="slk">Why it matters</span><p>'+esc(w[0])+'</p>'+(w[1]?'<p class="sls">Source: '+esc(w[1])+'</p>':'')+'</div>'+
-   '<div class="slr"><span class="slk">With Trading Grid</span><p>'+esc(c.result)+'</p></div></section>'+
+   '<div class="slr"><span class="slk">With Trading Grid</span><p>'+esc(c.result)+'</p></div>'+(c.scope?'<p class="slsc">'+esc(c.scope)+'</p>':'')+'</section>'+
   '<button class="sldt" type="button" data-sl="det" aria-expanded="false" aria-controls="sld">Details</button><div class="sld" id="sld"><section class="slx"><div class="slf"><div'+(sup?'':' class="wide"')+'><span class="slk">Primary foundation</span><b>'+esc(c.found.primary)+'</b></div>'+(sup?'<div><span class="slk">Supporting</span><b>'+esc(c.found.supporting)+'</b></div>':'')+'<div class="wide"><span class="slk">Retail increment</span><p>'+esc(c.found.increment)+'</p></div></div>'+
    '<div class="sla"><span class="slk">Ask Aviator</span>'+c.questions.slice(0,2).map(q=>'<p>'+esc(q)+'</p>').join('')+'</div>'+
    (c.lines||[]).map(l=>'<p class="slv">'+esc(l)+'</p>').join('')+'<p class="slv">'+esc(c.views||('Views for '+c.side.map(s=>SIDE[s]).join(' and ')))+'</p></section>'+
   '<ol class="slflow">'+c.viz.map(v=>'<li class="k-'+v[2]+'"><span>'+esc(v[0])+'</span>'+esc(v[1])+'</li>').join('')+'</ol></div></div>'+
-  '<footer class="slt"><button class="slb" type="button" data-sl="prev"'+(i?'':' disabled')+'>Previous</button>'+
+  (c.inproto?'<p class="slip"><b>In the prototype</b> '+esc(c.inproto)+'</p>':'')+'<footer class="slt"><button class="slb" type="button" data-sl="prev"'+(i?'':' disabled')+'>Previous</button>'+
    (c.url?'<a class="slo" href="'+esc(c.url)+'">Open prototype</a>':'<span class="slo off">Works on every prototype</span>')+
    '<button class="slb" type="button" data-sl="next"'+(i<ORDER.length-1?'':' disabled')+'>Next</button></footer></div>';}
 function open(i,push){if(i<0||i>=ORDER.length)return;if(cur<0)back=document.activeElement;cur=i;el.classList.remove('sldopen');render(i);el.hidden=false;document.documentElement.classList.add('sl-on');

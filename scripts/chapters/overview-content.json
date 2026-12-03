@@ -107,7 +107,8 @@
    "prods": [
     "Trading Grid Catalogue"
    ],
-   "base": "Trading Grid Catalogue"
+   "base": "Trading Grid Catalogue",
+   "inproto": "The supplier’s invitation to Wholesale for two Marketplace items, with the retailer’s onboarding pipeline on its side."
   },
   {
    "id": "programme-readiness",
@@ -162,7 +163,8 @@
     "Trading Grid Catalogue",
     "Trading Grid Intelligence"
    ],
-   "base": "Trading Grid Catalogue"
+   "base": "Trading Grid Catalogue",
+   "inproto": "The supplier’s setup for a second programme, with each first-programme value already marked reusable, different or missing."
   },
   {
    "id": "see-the-relationship",
@@ -221,7 +223,8 @@
    "lines": [
     "Retailer tabs: purchase order visibility, supplier scorecard, inbound order risk. Supplier tabs: order to cash, retailer scorecard.",
     "Periods: this quarter, previous quarter, compare, all trading."
-   ]
+   ],
+   "inproto": "The retailer’s open orders by stage, with what falls due this week and the suppliers holding the most open value."
   },
   {
    "id": "inbound-order-risk",
@@ -276,7 +279,8 @@
     "Trading Grid Intelligence"
    ],
    "note": "The retailer’s third tab in the Trading view",
-   "base": "Data Platform"
+   "base": "Data Platform",
+   "inproto": "Orders due with no ship notice before the delivery day, and the carrier’s delivery exceptions. Open the Inbound order risk tab."
   },
   {
    "id": "keep-shelves-full",
@@ -334,7 +338,8 @@
    "lines": [
     "Periods: current, Holiday peak (retailer only)."
    ],
-   "views": "Views for the retailer’s sales director and the supplier’s account manager"
+   "views": "Views for the retailer’s sales director and the supplier’s account manager",
+   "inproto": "Sales and stock by item, worst first: rate of sale, weeks of supply and stores at zero stock."
   },
   {
    "id": "vmi-refill",
@@ -389,7 +394,9 @@
     "Supplier Hub",
     "Data Platform"
    ],
-   "base": "Supplier Hub VMI and Data Platform"
+   "base": "Supplier Hub VMI and Data Platform",
+   "inproto": "A recommended refill quantity for each store item, and the retailer’s decision on each proposal.",
+   "scope": "Co-managed inventory: the supplier proposes each refill; the retailer approves it and raises the purchase order. The supplier never places orders."
   },
   {
    "id": "peak-readiness",
@@ -443,7 +450,8 @@
     "Data Platform"
    ],
    "note": "The Holiday peak period on Store sales and replenishment",
-   "base": "Data Platform"
+   "base": "Data Platform",
+   "inproto": "Last year’s holiday weeks against current sales, stock, open orders and shipments, by item. Choose the Holiday peak period."
   },
   {
    "id": "get-paid-sooner",
@@ -502,7 +510,8 @@
     "Partner",
     "Trading Grid Intelligence"
    ],
-   "base": "Kanmon, through OpenText supplier access"
+   "base": "Kanmon, through OpenText supplier access",
+   "inproto": "The supplier’s available financing limit and the clean invoices it can request funding for."
   },
   {
    "id": "aviator-and-mcp",
@@ -551,7 +560,8 @@
    "prods": [
     "Trading Grid Platform"
    ],
-   "base": "Trading Grid Platform"
+   "base": "Trading Grid Platform",
+   "inproto": "Aviator’s panel on every prototype: ask why, and see which records the answer came from."
   }
  ],
  "next": {

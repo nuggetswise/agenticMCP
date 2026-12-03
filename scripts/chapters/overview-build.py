@@ -68,8 +68,8 @@ assert 'id="how"' not in s and 'View the stages' in s and 'Choose a stage' in s 
 # One fold per use case (2 December 2026): slide view, Present, no Insights in the filter, Aviator card without a link
 s = s.replace("(c.links?'':'<a class=\"uo\"", "(c.links||!c.url?'':'<a class=\"uo\"", 1)
 s = s.replace("[['all','All'],['Trading Grid Catalogue','Catalogue'],['Trading Grid Insights','Insights'],['Data Platform','Data Platform'],['Trading Grid Intelligence','Intelligence'],['Trading Grid Platform','Platform']]",
-              "[['all','All'],['Trading Grid Catalogue','Catalogue'],['Data Platform','Data Platform'],['Trading Grid Intelligence','Intelligence'],['Supplier Hub','Supplier Hub'],['Partner','Partner'],['Trading Grid Platform','Platform']]")
-assert "['Supplier Hub','Supplier Hub']" in s, 'filter'
+              "[['all','All'],['Trading Grid Catalogue','Catalogue'],['Data Platform','Data Platform'],['Trading Grid Intelligence','Intelligence'],['Supplier Hub','Supplier Hub'],['Trading Grid Essentials','Essentials'],['Partner','Partner'],['Trading Grid Platform','Platform']]")
+assert "['Trading Grid Essentials','Essentials']" in s, 'filter'
 s = s.replace("if(h==='present'){startPresent();return;}", "if(h==='present'||h.startsWith('uc-')){return;}", 1)
 k = s.index('</style>'); s = s[:k] + open(os.path.join(here, 'overview-slides.css')).read() + s[k:]
 k = s.rindex('</body>'); s = s[:k] + '<script>' + open(os.path.join(here, 'overview-slides.js')).read() + '</script>\n' + s[k:]

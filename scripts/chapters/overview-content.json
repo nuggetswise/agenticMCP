@@ -20,6 +20,7 @@
   "label": "Built on",
   "items": [
    "Trading Grid Catalogue",
+   "Trading Grid Essentials",
    "B2B Integration",
    "Trading Grid Intelligence",
    "Trading Grid Insights",
@@ -502,15 +503,16 @@
     "Which clean invoices can I request funding for?"
    ],
    "found": {
-    "primary": "Kanmon, through OpenText supplier access",
-    "supporting": "Intelligence for the clean-invoice match",
+    "primary": "Trading Grid Essentials",
+    "supporting": "Trading Grid Intelligence for the clean-invoice match; a lending partner for underwriting and funding",
     "increment": "Pre-fills the financing application from trading history and proves each invoice clean by Intelligence’s invoice match. The lending partner owns underwriting, the credit decision and funding."
    },
    "prods": [
+    "Trading Grid Essentials",
     "Partner",
     "Trading Grid Intelligence"
    ],
-   "base": "Kanmon, through OpenText supplier access",
+   "base": "Trading Grid Essentials",
    "inproto": "The supplier’s available financing limit and the clean invoices it can request funding for."
   },
   {

@@ -3,10 +3,10 @@
  "hero": {
   "eyebrow": "Trading Grid for Retail",
   "title": "TG for Retail: from connectivity to intelligence",
-  "lead": "One supplier and one retailer, one quarter of trade. New items move from Marketplace into Wholesale, sell through the retailer's stores, run out at a store, are refilled and paid for early. Each chapter is a working prototype on Trading Grid records.",
+  "lead": "One supplier and one retailer, one quarter of trade. New items move from Marketplace into Wholesale, sell through the retailer's stores, run out at a store, are refilled and paid for early. Each use case is a working prototype on Trading Grid records.",
   "buttons": [
    [
-    "View the chapters",
+    "View the stages",
     "#use-cases"
    ],
    [
@@ -21,8 +21,8 @@
   "items": [
    "Trading Grid Catalogue",
    "B2B Integration",
-   "TG Intelligence",
-   "Insights",
+   "Trading Grid Intelligence",
+   "Trading Grid Insights",
    "Command Center",
    "Data Platform"
   ]
@@ -30,27 +30,27 @@
  "areas": [
   {
    "key": "c1",
-   "name": "Chapter 1 · Grow the relationship",
+   "name": "Stage 1 · Onboard",
    "question": "Can a supplier and its items start in a second programme without starting over?"
   },
   {
    "key": "c2",
-   "name": "Chapter 2 · See the relationship",
+   "name": "Stage 2 · Order and deliver",
    "question": "What is happening to our orders, and how is the relationship performing?"
   },
   {
    "key": "c3",
-   "name": "Chapter 3 · Keep shelves full",
+   "name": "Stage 3 · Sell and replenish",
    "question": "Where is replenishment falling short, what should we refill, and are we ready for the peak?"
   },
   {
    "key": "c4",
-   "name": "Chapter 4 · Get paid sooner",
+   "name": "Stage 4 · Get paid",
    "question": "Can an eligible trade become cash earlier?"
   },
   {
    "key": "av",
-   "name": "Across every chapter",
+   "name": "Every stage",
    "question": "How do people and their own agents ask Trading Grid why?"
   }
  ],
@@ -299,7 +299,7 @@
      "rule"
     ],
     [
-     "Analytics",
+     "Data Platform",
      "Rate of sale and stock health by item and store; fill rate and short-shipped quantities by item and DC",
      "rule"
     ],
@@ -503,7 +503,7 @@
    "url": "",
    "problem": "Retail users need the why behind each figure, and their own agents (Copilot Studio, SAP Joule, ServiceNow) need the same records.",
    "why": "One supply-chain transaction took about 350 switches across 22 applications. Source: Harvard Business Review, August 2022.",
-   "result": "Aviator answers why from the records each side can see, on every chapter; the same records are open to each company’s own agents through MCP.",
+   "result": "Aviator answers why from the records each side can see, at every stage; the same records are open to each company’s own agents through MCP.",
    "viz": [
     [
      "Base products",
@@ -512,7 +512,7 @@
     ],
     [
      "Retail",
-     "The questions, summaries and next actions retail users need, per chapter",
+     "The questions, summaries and next actions retail users need, per use case",
      "rule"
     ],
     [
@@ -534,7 +534,7 @@
    "found": {
     "primary": "Trading Grid Platform",
     "supporting": "Each base product’s evidence",
-    "increment": "Writes the retail questions each chapter answers; Aviator and MCP carry them."
+    "increment": "Writes the retail questions each use case answers; Aviator and MCP carry them."
    },
    "prods": [
     "Trading Grid Platform"
@@ -547,13 +547,13 @@
   "text": "A buyer action queue, and packaging EPR and Scope 3 reporting, offered to Command Center as Retail use cases."
  },
  "usecases": {
-  "eyebrow": "Four chapters",
+  "eyebrow": "Four stages",
   "title": "One trading relationship, from first item to early cash"
  },
  "close": {
-  "title": "Start with the chapter that costs you most",
+  "title": "Start with the stage that costs you most",
   "button": [
-   "Choose a chapter",
+   "Choose a stage",
    "#use-cases"
   ]
  },
@@ -562,6 +562,6 @@
   "note": "Every company, person and record on this page and the linked prototypes is fictional, except published figures, which name their source."
  },
  "nav": {
-  "label": "Chapters"
+  "label": "Stages"
  }
 }

@@ -581,10 +581,10 @@ const PAGE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-s
 const PAGE_HEADERS = { 'Content-Security-Policy': PAGE_CSP, 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-cache' };
 app.get('/p/:id', (req, res) => {
   const id = String(req.params.id).toLowerCase(); const f = new URL(`${id}.html`, PAGES_DIR);
-  if (!PAGES[id] || !/^(p\d+|_test)$/.test(id) || !existsSync(f)) return res.status(404).set('X-Robots-Tag', 'noindex').type('text').send('No such page');
+  if (!PAGES[id] || !/^(p\d+|_test|intelligence)$/.test(id) || !existsSync(f)) return res.status(404).set('X-Robots-Tag', 'noindex').type('text').send('No such page');
   res.set(PAGE_HEADERS).type('html').send(readFileSync(f));
 });
-// The overview page is the landing page: pages/index.html, linked to every hosted prototype. Same headers as the prototypes.
+// /p/intelligence is the Intelligence-only overview (4 December 2026). The overview page is the landing page: pages/index.html, linked to every hosted prototype. Same headers as the prototypes.
 const OVERVIEW = new URL('index.html', PAGES_DIR);
 app.get('/', (req, res) => { if (!existsSync(OVERVIEW)) return res.status(404).type('text').send('No overview page'); res.set(PAGE_HEADERS).type('html').send(readFileSync(OVERVIEW)); });
 // three.js for the overview's hero, served from this origin so the page policy allows it (pinned in package.json).

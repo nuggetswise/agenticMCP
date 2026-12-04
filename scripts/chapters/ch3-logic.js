@@ -181,6 +181,7 @@ function record(id){
         + (ash() ? `<div class="fr"><div class="v"><b>Ashby stock</b> · ${stockOf(g.sku)}</div><div class="tags">${E.tag(SRC.inv)}</div></div>` : "")
         + (ref ? `<div class="fr"><div class="v">Store 114's refill received after this report · 4 cases</div><div class="tags">${E.tag("Receiving advice · EDI 861", ref.ref)}</div></div>` : "")
         + `<p class="meta" style="margin-top:var(--space-2)">${ash() ? "Ship open DC orders for this item first." : "Northfield decides every store order in its own system."}</p>`
+        + `<a class="nextch" href="${NEXT}#proposals">Refill proposals</a>`
         + E.details("d:zi-" + g.sku, src(["stores", "orders"].concat(ash() ? ["inv"] : []), DOS_RULE))}; }
   if (id.startsWith("low:")) { const x = LOW.find(r => "low:" + r.store + "-" + r.sku === id); return x ? lowRec(x) : {title:"", body:""}; }
   const k = id.replace(/^sec:/, "");

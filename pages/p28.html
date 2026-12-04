@@ -774,7 +774,10 @@ E.W = {docs:{}};
 const R = D.rec, NAME = sku => (R.find(r => r.sku === sku) || {}).item || sku;
 const by = st => R.filter(r => r.state === st);
 const val = (rs, f) => Math.round(rs.reduce((t, r) => t + f(r), 0) * 100) / 100;
-const PROP = R.filter(r => r.state !== "Not proposed"), WAIT = by("Awaiting decision"), ACC = by("Accepted"), ADJ = by("Adjusted"), REJ = by("Rejected"), NOTP = by("Not proposed");
+/* 3 December 2026 (owner): the page leads with the decision. Northfield accepts, adjusts or rejects each proposal on its
+   row; counts, tiles and History follow. Analytics stay on Store sales. */
+const PROP = R.filter(r => r.state !== "Not proposed");
+const WAITf = () => by("Awaiting decision"), ACCf = () => by("Accepted"), ADJf = () => by("Adjusted"), REJ = () => by("Rejected");
 const cv = r => (r.dcases ?? r.cases) * D.price[r.sku];
 const PARTY = {ASHBY:"Ashby Supplier", NORTHFIELD:"Northfield Retailer"};
 const evRep = [["852", D.rep[0], D.rep[1], "Northfield Retailer", "Ashby Supplier"]];
@@ -791,22 +794,20 @@ if (decided.length) S.hist.push({t:mins(decided[decided.length - 1].dat), text:`
 /* ---------- header ---------- */
 const OPEN = ash() ? "sec:acc" : "sec:wait";
 function tiles(){
-  return [["Awaiting decision", M(val(WAIT, cv)), "", "sec:wait", `${n0(WAIT.length)} proposals · ${n0(val(WAIT, r => r.cases))} cases`],
-    ["Accepted", M(val(ACC.concat(ADJ), cv)), "", "sec:acc", `${n0(ACC.length + ADJ.length)} proposals · purchase order not yet received`],
-  ].concat(REJ.length ? [["Rejected", M(val(REJ, r => r.cases * D.price[r.sku])), "", "sec:rej", `${n0(REJ.length)} proposals`]] : []).concat([
-    ["Recommended, not proposed", M(val(NOTP, cv)), "", "sec:rec", `${n0(NOTP.length)} store items under 4 weeks of supply`]]);
+  return [["Awaiting decision", M(val(WAITf(), cv)), "", "sec:wait", `${n0(WAITf().length)} ${WAITf().length === 1 ? "proposal" : "proposals"} · ${n0(val(WAITf(), r => r.cases))} cases`],
+    ["Accepted", M(val(ACCf().concat(ADJf()), cv)), "", "sec:acc", `${n0(ACCf().length + ADJf().length)} ${ACCf().length + ADJf().length === 1 ? "proposal" : "proposals"} · purchase order not yet received`],
+  ].concat(REJ().length ? [["Rejected", M(val(REJ(), r => r.cases * D.price[r.sku])), "", "sec:rej", `${n0(REJ().length)} ${REJ().length === 1 ? "proposal" : "proposals"}`]] : []);
 }
 const title = () => ash()
-  ? `Northfield accepted ${n0(ACC.length + ADJ.length)} of ${n0(PROP.length)} refill proposals; ${M(val(ACC.concat(ADJ), cv))} waits on its purchase orders`
-  : `${n0(PROP.length)} store items are under 1 week of supply; ${n0(WAIT.length)} refill proposals worth ${M(val(WAIT, cv))} await Northfield's decision`;
+  ? `Northfield accepted ${n0(ACCf().length + ADJf().length)} of ${n0(PROP.length)} refill proposals; ${M(val(ACCf().concat(ADJf()), cv))} waits on its purchase orders`
+  : WAITf().length ? `Ashby proposed refills for ${n0(PROP.length)} store items; ${n0(WAITf().length)} worth ${M(val(WAITf(), cv))} ${WAITf().length === 1 ? "awaits" : "await"} Northfield's decision` : `Northfield decided all ${n0(PROP.length)} of Ashby's refill proposals`;
 
 /* ---------- list ---------- */
 function groups(){
   const views = [
-    {id:"sec:wait", title:"Awaiting decision", line:`${n0(WAIT.length)} proposals · ${M(val(WAIT, cv))}`},
-    {id:"sec:acc", title:"Accepted and adjusted", line:`${n0(ACC.length)} accepted · ${n0(ADJ.length)} adjusted · ${M(val(ACC.concat(ADJ), cv))}`},
-  ].concat(REJ.length ? [{id:"sec:rej", title:"Rejected", line:`${n0(REJ.length)} proposals`}] : []).concat([
-    {id:"sec:rec", title:"Recommended, not proposed", line:`${n0(NOTP.length)} store items · 1 to 4 weeks of supply`},
+    {id:"sec:wait", title:"Awaiting decision", line:`${n0(WAITf().length)} ${WAITf().length === 1 ? "proposal" : "proposals"} · ${M(val(WAITf(), cv))}`},
+    {id:"sec:acc", title:"Accepted and adjusted", line:`${n0(ACCf().length)} accepted · ${n0(ADJf().length)} adjusted · ${M(val(ACCf().concat(ADJf()), cv))}`},
+  ].concat(REJ().length ? [{id:"sec:rej", title:"Rejected", line:`${n0(REJ().length)} ${REJ().length === 1 ? "proposal" : "proposals"}`}] : []).concat([
     {id:"sec:114", title:"Store 114's refill", line:"Accepted · ordered, shipped, received and invoiced"}]);
   return [{label:"", rows:views.map(r => ({...r, text:r.title + " " + r.line}))}];
 }
@@ -814,34 +815,55 @@ function groups(){
 /* ---------- views ---------- */
 const td = (v, r) => `<td${r ? ' class="num"' : ""}>${v}</td>`;
 const wos = v => v == null ? "Not calculated" : v.toFixed(1);
-const HEAD = ["Store", "Item", "Rate of sale", "Store stock", "Weeks of supply", "Proposed"];
+const HEAD = ["Store", "Item", "How the quantity is set", "Proposed"];
+const UNITS = sku => (D.units || {})[sku] || 1;
+const math = r => `${n0(r.rate)} a week × 4 − ${n0(r.oh)} in stock − ${n0(r.open || 0)} on order = ${n0(Math.max(0, r.rate * 4 - r.oh - (r.open || 0)))} units`;
 const unit = (sku, n) => sku === "ASH-TRL-09" ? (n === 1 ? "pair" : "pairs") : (n === 1 ? "case" : "cases");
-const row = (r, extra) => `<tr>${td("Store " + esc(r.store))}${td(esc(r.item))}${td(n0(r.rate) + " a week", 1)}${td(n0(r.oh), 1)}${td(wos(r.wos), 1)}${td(n0(r.cases) + " " + unit(r.sku, r.cases) + " · " + M(r.cases * D.price[r.sku]), 1)}${extra || ""}</tr>`;
+const row = (r, extra) => `<tr>${td("Store " + esc(r.store))}${td(esc(r.item))}${td(math(r))}${td(n0(r.cases) + " " + unit(r.sku, r.cases) + (UNITS(r.sku) > 1 ? " of " + n0(UNITS(r.sku)) : "") + " · " + M(r.cases * D.price[r.sku]), 1)}${extra || ""}</tr>`;
+/* Decision controls on Northfield's side: Accept, Adjust (case stepper, then Confirm), Reject (with a reason). */
+const V = {adj:{}, rej:{}};
+const key = r => r.store + "-" + r.sku;
+const decide = r => { const k = key(r);
+  if (ash()) return td("Awaiting Northfield");
+  if (V.rej[k]) return td(`<span class="vmb">${["Transfer from another store planned", "Item leaving this store"].map((x, i) => `<button class="tb" type="button" data-vmi="rejwhy" data-k="${k}" data-i="${i}">${x}</button>`).join("")}<button class="lnk" type="button" data-vmi="back" data-k="${k}">Back</button></span>`);
+  if (V.adj[k] != null) return td(`<span class="vmb"><button class="tb" type="button" data-vmi="dn" data-k="${k}" aria-label="One case fewer">−</button><b>${n0(V.adj[k])} ${unit(r.sku, V.adj[k])}</b><button class="tb" type="button" data-vmi="up" data-k="${k}" aria-label="One case more">+</button><button class="tb pri" type="button" data-vmi="adjok" data-k="${k}">Confirm</button><button class="lnk" type="button" data-vmi="back" data-k="${k}">Back</button></span>`);
+  return td(`<span class="vmb"><button class="tb pri" type="button" data-vmi="acc" data-k="${k}">Accept</button><button class="tb" type="button" data-vmi="adj" data-k="${k}">Adjust</button><button class="tb" type="button" data-vmi="rej" data-k="${k}">Reject</button></span>`); };
+const CLK = {t:3 * 1440 + 600};
+const logDec = (r, text) => { CLK.t += 2; r.dat = D.T; S.hist.push({t:CLK.t, text, roles:"Person · Jordan Ellis · Trading Grid", sides:"ashby,northfield"}); };
+document.addEventListener("click", e => { const b = e.target.closest("[data-vmi]"); if (!b) return; const r = R.find(x => key(x) === b.dataset.k); if (!r) return; const k = b.dataset.k, a = b.dataset.vmi;
+  if (a === "acc") { r.state = "Accepted"; r.dcases = r.cases; logDec(r, `Refill proposal accepted · Store ${r.store} · ${n0(r.cases)} ${unit(r.sku, r.cases)}`); }
+  else if (a === "adj") V.adj[k] = r.cases;
+  else if (a === "up") V.adj[k] += 1;
+  else if (a === "dn") V.adj[k] = Math.max(1, V.adj[k] - 1);
+  else if (a === "adjok") { const n = V.adj[k]; delete V.adj[k]; if (n === r.cases) { r.state = "Accepted"; r.dcases = n; logDec(r, `Refill proposal accepted · Store ${r.store} · ${n0(n)} ${unit(r.sku, n)}`); } else { r.state = "Adjusted"; r.dcases = n; r.reason = "Quantity changed by Northfield"; logDec(r, `Refill proposal adjusted · Store ${r.store} · ${n0(r.cases)} to ${n0(n)} ${unit(r.sku, n)}`); } }
+  else if (a === "rej") V.rej[k] = 1;
+  else if (a === "rejwhy") { delete V.rej[k]; r.state = "Rejected"; r.reason = ["Transfer from another store planned", "Item leaving this store"][+b.dataset.i]; logDec(r, `Refill proposal rejected · Store ${r.store} · ${r.reason.toLowerCase()}`); }
+  else if (a === "back") { delete V.adj[k]; delete V.rej[k]; }
+  E.render(); });
 const RULE = "Recommended quantity: rate of sale × 4 weeks, minus store stock and open orders, rounded up to the case pack. Rate of sale: average weekly units sold in this quarter's store activity reports. Ashby proposes for store items under 1 week of supply; Northfield accepts, adjusts or rejects in Trading Grid, and its own system sends the purchase order.";
 function view(rs, key, head, cells){
-  return E.cap(key, head, rs.map(cells));
+  const t = document.createElement("template"); t.innerHTML = E.cap(key, head, rs.map(cells));
+  t.content.querySelectorAll("table").forEach(tb => { const r = tb.querySelector("tbody tr"); if (!r) return; const c = [...r.children]; tb.querySelectorAll("thead th").forEach((th, k) => { if (c[k] && c[k].classList.contains("num")) th.classList.add("num"); }); });
+  return t.innerHTML;
 }
+(() => { const st = document.createElement("style"); st.textContent = "table.ow th.num{text-align:right}.vmb{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.vmb .tb{min-height:32px;padding:0 var(--space-3)}.vmb .tb.pri{background:var(--color-primary);color:var(--text-on-dark);border-color:var(--color-primary)}"; document.head.appendChild(st); })();
 function record(id){
   const k = (id || "").replace(/^sec:/, "");
-  if (k === "wait") return {title:"Awaiting decision", chip:[`${n0(WAIT.length)} proposals`, WAIT.length ? "amber" : ""], meta:`Proposed by Ashby · Northfield accepts, adjusts or rejects · worst first`,
-    body:`<div class="fr"><div class="v"><b>${M(val(WAIT, cv))}</b> · ${n0(val(WAIT, r => r.cases))} cases proposed</div><div class="tags">${E.ev("wait", "Awaiting decision", evProp(WAIT), "")}</div></div>`
-      + view(WAIT, "wait", HEAD, r => row(r)) + `<p class="meta" style="margin-top:var(--space-2)">Northfield's own system sends the purchase order after acceptance.</p>`
+  if (k === "wait") return {title:"Awaiting decision", chip:[`${n0(WAITf().length)} ${WAITf().length === 1 ? "proposal" : "proposals"}`, WAITf().length ? "amber" : ""], meta:`Proposed by Ashby · Northfield accepts, adjusts or rejects · worst first`,
+    body:`<div class="fr"><div class="v"><b>${M(val(WAITf(), cv))}</b> · ${n0(val(WAITf(), r => r.cases))} cases proposed</div><div class="tags">${E.ev("wait", "Awaiting decision", evProp(WAITf()), "")}</div></div>`
+      + (WAITf().length ? view(WAITf(), "wait", HEAD.concat(["Decision"]), r => row(r, decide(r))) : `<p class="meta">Every proposal is decided.</p>`) + `<p class="meta" style="margin-top:var(--space-2)">Northfield's own system sends the purchase order after acceptance.</p>`
+      + (ash() ? `<span class="lab" style="margin-top:var(--space-4)">Ashby stock</span>` + E.cap("s846", ["Item", "Available"], Object.entries(D.s846).filter(([, v]) => v).map(([s, v]) => `<tr>${td(esc(NAME(s)))}${td(n0(v) + " cases", 1)}</tr>`)) + `<div class="tags">${E.ev("s846", "Ashby's inventory advice", D.ev846.map(d => [d[0], d[1], d[2], "Ashby Supplier", "Northfield Retailer"]), "")}</div>` : "")
       + E.details("d:wait", src(["stores", "rule"], RULE))};
-  if (k === "acc") { const rs = ACC.concat(ADJ);
-    return {title:"Accepted and adjusted", chip:[`${n0(rs.length)} proposals`, ""], meta:"Northfield's decisions · purchase order not yet received",
+  if (k === "acc") { const rs = ACCf().concat(ADJf());
+    return {title:"Accepted and adjusted", chip:[`${n0(rs.length)} ${rs.length === 1 ? "proposal" : "proposals"}`, ""], meta:"Northfield's decisions · purchase order not yet received",
       body:`<div class="fr"><div class="v"><b>${M(val(rs, cv))}</b> · ${n0(val(rs, r => r.dcases))} cases accepted</div><div class="tags">${E.ev("acc", "Accepted and adjusted", evProp(rs), "")}</div></div>`
         + view(rs, "acc", HEAD.concat(["Decision", "Purchase order"]), r => row(r, td(r.state === "Adjusted" ? `Adjusted to ${n0(r.dcases)} ${unit(r.sku, r.dcases)} · ${esc((r.reason || "").replace(/^./, c => c.toLowerCase()))}` : "Accepted") + td("Not yet received")))
         + (ash() ? `<a class="nextch" href="${NEXT}">Next: Early cash on a clean invoice</a>` : "")
         + E.details("d:acc", src(["stores", "rule", "orders"], RULE))}; }
-  if (k === "rej") return {title:"Rejected", chip:[`${n0(REJ.length)} proposals`, ""], meta:"Northfield's decisions with its reason",
-    body:`<div class="fr"><div class="v"><b>${n0(REJ.length)}</b> proposals rejected · ${n0(val(REJ, r => r.cases))} cases</div><div class="tags">${E.ev("rej", "Rejected", evProp(REJ), "")}</div></div>`
-      + view(REJ, "rej", HEAD.concat(["Reason"]), r => row(r, td(esc(r.reason || "Not given"))))
+  if (k === "rej") return {title:"Rejected", chip:[`${n0(REJ().length)} ${REJ().length === 1 ? "proposal" : "proposals"}`, ""], meta:"Northfield's decisions with its reason",
+    body:`<div class="fr"><div class="v"><b>${n0(REJ().length)}</b> proposals rejected · ${n0(val(REJ(), r => r.cases))} cases</div><div class="tags">${E.ev("rej", "Rejected", evProp(REJ()), "")}</div></div>`
+      + view(REJ(), "rej", HEAD.concat(["Reason"]), r => row(r, td(esc(r.reason || "Not given"))))
       + E.details("d:rej", src(["stores", "rule"], RULE))};
-  if (k === "rec") return {title:"Recommended, not proposed", chip:[`${n0(NOTP.length)} store items`, ""], meta:"Under 4 weeks of supply at the latest store activity report",
-    body:`<div class="fr"><div class="v"><b>${M(val(NOTP, cv))}</b> · ${n0(val(NOTP, r => r.cases))} cases recommended</div><div class="tags">${E.ev("rec", "Recommended, not proposed", evRep, "")}</div></div>`
-      + view(NOTP, "rec", ["Store", "Item", "Rate of sale", "Store stock", "Weeks of supply", "Recommended"], r => row(r))
-      + (ash() ? `<span class="lab" style="margin-top:var(--space-4)">Ashby stock</span>` + E.cap("s846", ["Item", "Available"], Object.entries(D.s846).filter(([, v]) => v).map(([s, v]) => `<tr>${td(esc(NAME(s)))}${td(n0(v) + " cases", 1)}</tr>`)) + `<div class="tags">${E.ev("s846", "Ashby's inventory advice", D.ev846.map(d => [d[0], d[1], d[2], "Ashby Supplier", "Northfield Retailer"]), "")}</div>` : "")
-      + E.details("d:rec", src(["stores", "rule"].concat(ash() ? ["inv"] : []), RULE))};
   if (k === "114") { const P = H.proposal || {}, Dd = H.decision || {};
     return {title:"Store 114's refill", chip:["Accepted", ""], meta:"Stoneware bowl set of 4 · the store reported zero stock",
       body:E.facts("Proposal and order", [
@@ -865,11 +887,14 @@ E.page = {
   onSwitch:id => { S.sel[id] = S.sel[id] || (id === "ashby" ? "sec:acc" : "sec:wait"); }
 };
 S.sel.northfield = "sec:wait"; S.sel.ashby = "sec:acc";
+/* #proposals opens Awaiting decision on either side (link from Store sales, 3 December 2026). */
+if (/^#proposals$/.test(location.hash)) S.sel.ashby = "sec:wait";
 E.tips({
   "Awaiting decision":"Ashby's refill proposals Northfield has not yet accepted, adjusted or rejected, at Ashby's case price.",
   "Accepted":"Proposals Northfield accepted or adjusted. Northfield's own system sends the purchase order. Source · EDI 850",
   "Rejected":"Proposals Northfield rejected, with its reason.",
-  "Recommended, not proposed":"Store items under 4 weeks of supply at the latest store activity report that Ashby has not proposed. Source · EDI 852",
+  "How the quantity is set":"Rate of sale × 4 weeks, minus store stock and units already on order, rounded up to whole cases. Source · EDI 852, 850",
+  "Decision":"Northfield accepts, adjusts or rejects each proposal in Trading Grid; its own system sends the purchase order. Source · Trading Grid",
   "Rate of sale":"Average weekly units sold this quarter at the store. Source · EDI 852",
   "Store stock":"Units on hand at the latest store activity report. Source · EDI 852",
   "Weeks of supply":"Store stock ÷ rate of sale. Source · EDI 852",

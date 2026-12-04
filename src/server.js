@@ -30,6 +30,7 @@ import { present, ruleSet, RULE_SETS } from './credit.js';
 import { LIMITS, windowLimit, modelBudget } from './limits.js';
 import * as S from './session.js';
 import * as Cards from './actions.js';
+import * as PageEvents from './events.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const TOKEN = process.env.MCP_TOKEN || randomBytes(18).toString('base64url');
@@ -594,6 +595,18 @@ app.get('/robots.txt', (req, res) => res.type('text').send('User-agent: *\nDisal
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 // The hosted pages with the sha256 of each file, so a deploy can be checked against the page the build chat committed. The test page is not listed.
 app.get('/p', (req, res) => res.set('X-Robots-Tag', 'noindex').json({ pages: Object.entries(PAGES).filter(([id]) => id !== '_test' && existsSync(new URL(`${id}.html`, PAGES_DIR))).map(([id, p]) => ({ page: `${BASE}/p/${id}`, prototype: p.calendar, sides: p.sides, sha256: createHash('sha256').update(readFileSync(new URL(`${id}.html`, PAGES_DIR))).digest('hex') })) }));
+
+// Page events (4 December 2026): the hosted Intelligence overview and its prototypes post role chosen, run started, run finished
+// and Aviator asked, so peer sessions show where cold viewers stop. Same origin only (the page policy allows connect-src 'self');
+// allow-listed fields, no personal data, 60 events per address per minute. GET /events/summary reads them back.
+const EVENTS_MINUTE = windowLimit(Number(process.env.EVENTS_PER_MINUTE) || 60, 60000);
+app.post('/events', express.text({ type: ['text/plain', 'application/json'], limit: '2kb' }), (req, res) => {
+  if (!EVENTS_MINUTE.hit(ipOf(req)).ok) return res.status(429).end();
+  let body = req.body; if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
+  const e = PageEvents.clean(body); if (!e) return res.status(400).end();
+  PageEvents.record(e); res.status(204).end();
+});
+app.get('/events/summary', (req, res) => res.set({ 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' }).json(PageEvents.summary()));
 
 // Labels for record kinds in the list of records an answer read (wms.load_scan reads Kinross load scan). Labels only:
 // the server never rewrites the model's answer.

@@ -1,0 +1,103 @@
+{
+ "p22": {
+  "page": "p22",
+  "roles": {
+   "northfield": "retailer",
+   "ashby": "supplier"
+  },
+  "hashTabs": {
+   "supplier-scorecard": [
+    "northfield",
+    "[data-tab=\"card\"]"
+   ],
+   "retailer-scorecard": [
+    "ashby",
+    "[data-tab=\"rsc\"]"
+   ]
+  },
+  "questions": {
+   "northfield:risk": [
+    "Which inbound orders will arrive late, and why?",
+    "Has the supplier sent a ship notice for the last order due Thursday?"
+   ],
+   "ashby:rsc": [
+    "Why is Ashby below Northfield's on-time, in-full target?",
+    "Why did Northfield pay Ashby short this quarter?"
+   ]
+  },
+  "runs": {
+   "suppliers-below-target": {
+    "name": "Suppliers below target",
+    "side": "northfield",
+    "open": [
+     "[data-tab=\"card\"]"
+    ],
+    "q": "Which suppliers are below the on-time, in-full target, and why?"
+   },
+   "orders-at-risk": {
+    "name": "Orders at risk this week",
+    "side": "northfield",
+    "open": [
+     "[data-tab=\"risk\"]"
+    ],
+    "q": "Which inbound orders will arrive late, and why?"
+   },
+   "score-by-retailer": {
+    "name": "Score by retailer",
+    "side": "ashby",
+    "open": [
+     "[data-tab=\"rsc\"]"
+    ],
+    "q": "Why is Ashby below Northfield's on-time, in-full target?"
+   }
+  }
+ },
+ "p9": {
+  "page": "p9",
+  "roles": {
+   "northfield": "retailer",
+   "ashby": "supplier"
+  },
+  "runs": {
+   "stores-at-zero-stock": {
+    "name": "Stores at zero stock",
+    "side": "northfield",
+    "open": [
+     "#figs [data-sel^=\"zi:\"]"
+    ],
+    "q": "Which stores report zero stock of Ashby's items, and for how long?"
+   },
+   "what-to-ship-first": {
+    "name": "What to ship first",
+    "side": "ashby",
+    "open": [
+     "#figs [data-sel=\"sec:outs\"]"
+    ],
+    "q": "Which outstanding orders should Ashby ship first?"
+   }
+  }
+ },
+ "p27": {
+  "page": "p27",
+  "roles": {
+   "ashby": "supplier"
+  },
+  "runs": {
+   "invoices-to-finance": {
+    "name": "Invoices to finance today",
+    "side": "ashby",
+    "open": [],
+    "q": "Which invoices can be financed today?"
+   },
+   "invoices-not-eligible": {
+    "name": "Invoices not eligible",
+    "side": "ashby",
+    "open": [
+     "[data-ectab=\"not\"]"
+    ],
+    "q": "Which invoices can't be financed, and why?"
+   }
+  },
+  "tabsClearTile": "[data-ectab]"
+ }
+}

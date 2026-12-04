@@ -1,0 +1,10 @@
+/* Travel without the presenter (4 December 2026): the Retailer | Supplier pill in the top bar and the run bar. */
+.tvr{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--action-text);border-radius:var(--radius-pill);background:var(--action-soft);flex:none}
+.tvr button{height:28px;padding:0 var(--space-3);border:0;border-radius:var(--radius-pill);background:transparent;color:var(--action-text);font:inherit;font-size:var(--ui-fs-small);font-weight:var(--ui-fw-semibold);cursor:pointer;white-space:nowrap;transition:background var(--ui-dur-fast) var(--ui-ease),color var(--ui-dur-fast) var(--ui-ease)}
+.tvr button[aria-pressed="true"]{background:var(--ot-blue-900);color:var(--text-on-dark)}
+.tvr button:focus-visible,.tvs button:focus-visible{outline:2px solid var(--action-text);outline-offset:2px}
+.tvs{position:fixed;left:var(--space-4);bottom:var(--space-4);z-index:40;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4);background:var(--surface-card);border:1px solid var(--action-text);border-radius:var(--radius-md);box-shadow:0 4px 16px rgba(15,27,45,.12);font-size:var(--ui-fs-small);color:var(--text-body);max-width:calc(100vw - 2 * var(--space-4))}
+.tvs b{color:var(--text-heading);white-space:nowrap}
+.tvs span{color:var(--text-muted);white-space:nowrap}
+.tvs .btn{height:32px}
+@media (prefers-reduced-motion: reduce){.tvr button{transition:none}}

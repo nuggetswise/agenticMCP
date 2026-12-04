@@ -1,0 +1,10 @@
+/* Travel without the presenter (4 December 2026): View for raised beside the hero buttons, runs under each use case, solid sources band. */
+.tvpick{display:inline-flex;margin-top:var(--space-4);padding:6px 8px 6px 14px;border:1px solid var(--action-text);border-radius:var(--radius-pill);background:var(--action-soft)}
+.tvpick .lbl{color:var(--action-text)}
+.tvruns{display:flex;flex-wrap:wrap;gap:8px;margin:0 var(--space-6) var(--space-3)}
+.tvruns[hidden]{display:none}
+.tvrun{display:inline-flex;align-items:center;gap:6px;font:600 13px/1.2 var(--font);color:var(--action-text);text-decoration:none;border:1px solid var(--border-strong);border-radius:var(--radius-pill);padding:6px 12px;background:var(--surface-card)}
+.tvrun:hover{border-color:var(--action-text);background:var(--action-soft)}
+.tvrun:focus-visible{outline:2px solid var(--action-text);outline-offset:2px}
+.tvr-tag{font-weight:500;color:var(--text-muted)}
+.rsrcw{border-style:solid}

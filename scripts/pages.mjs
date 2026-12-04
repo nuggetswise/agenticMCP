@@ -22,13 +22,16 @@ const stripData = (s) => s.replace(/data:[^"')\s]{200,}/g, 'data:…');
 export function checkPage(id, html) {
   const p = REG.pages[id]; if (!p) return [`${id}: not in pages/pages.json`];
   const out = []; const s = stripData(html);
-  if (!s.includes(p.token)) out.push('the page does not carry its own Aviator token');
+  // The Intelligence overview has no Aviator of its own: it links to the prototypes, which do.
+  const overview = id === 'intelligence';
+  if (!overview && !s.includes(p.token)) out.push('the page does not carry its own Aviator token');
   for (const [other, o] of Object.entries(REG.pages)) if (other !== id && s.includes(o.token)) out.push(`carries the token of ${other}`);
   if (/window\.claude/.test(s)) out.push('window.claude present');
-  if (/XMLHttpRequest|new WebSocket|EventSource|sendBeacon/.test(s)) out.push('XMLHttpRequest, WebSocket, EventSource or sendBeacon present');
+  // Page events (4 December 2026): the one beacon allowed posts to the relative /events route.
+  if (/XMLHttpRequest|new WebSocket|EventSource/.test(s) || /sendBeacon\s*\((?!"\/events")/.test(s)) out.push('XMLHttpRequest, WebSocket, EventSource or a sendBeacon not to /events present');
   const fetches = s.match(/\bfetch\s*\(([^,)]{0,80})/g) || [];
-  if (!fetches.length) out.push('no Aviator post found');
-  for (const f of fetches) if (!/fetch\s*\(\s*["'`]\/(aviator|public)\//.test(f) && !/fetch\s*\(\s*[A-Za-z_$][\w$.]*\s*$/.test(f)) out.push(`a fetch that is not to the relative /aviator/ or /public/ route: ${f}`);
+  if (!fetches.length && !overview) out.push('no Aviator post found');
+  for (const f of fetches) if (!/fetch\s*\(\s*["'`]\/(aviator\/|public\/|events["'`])/.test(f) && !/fetch\s*\(\s*[A-Za-z_$][\w$.]*\s*$/.test(f)) out.push(`a fetch that is not to the relative /aviator/ or /public/ route: ${f}`);
   if (/\/mcp\/|\/api\/[A-Za-z0-9_-]{8,}\/|\/admin\//.test(s)) out.push('an MCP, REST or admin route appears in the page');
   if (/<script[^>]+src=["']https?:|<link[^>]+rel=["']stylesheet["'][^>]+href=["']https?:\/\/(?!fonts\.googleapis\.com)|@import\s+url\(["']?https?:/.test(s)) out.push('loads a script or style from another host');
   if (/GEMINI|AIza[0-9A-Za-z_-]{20,}/.test(html)) out.push('a model key name or key appears');

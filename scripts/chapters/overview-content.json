@@ -180,7 +180,7 @@
    "url": "https://tg-retail-demo-mcp.onrender.com/p/p22",
    "problem": "Open orders, service levels, invoice holds and deductions sit in separate reports, so neither side sees what is late or owed until a payment comes up short.",
    "why": "Walmart fines suppliers 3% of the cost of goods on orders that miss its on-time, in-full goals. Source: Supply Chain Dive.",
-   "result": "The retailer sees open value by stage, its suppliers against the on-time, in-full target and inbound orders at risk; the supplier sees its orders to cash and how it performs against the retailer’s targets.",
+   "result": "The retailer sees open value by stage, its suppliers against the on-time, in-full target and inbound orders at risk; the supplier sees its orders to cash and its own on-time, in-full rate by retailer.",
    "viz": [
     [
      "Today",
@@ -224,7 +224,7 @@
    ],
    "base": "Data Platform · Inbound visibility for retailers",
    "lines": [
-    "Retailer tabs: purchase order visibility, supplier scorecard, inbound order risk. Supplier tabs: order to cash, retailer scorecard.",
+    "Retailer tabs: purchase order visibility, supplier scorecard, inbound order risk. Supplier tabs: order to cash, retailer scorecard by retailer.",
     "Periods: this quarter, previous quarter, compare, all trading."
    ],
    "inproto": "The retailer’s open orders by stage, with what falls due this week and the suppliers holding the most open value."
@@ -327,8 +327,8 @@
    ],
    "checks": "Sales and stock analytics need a store-level product activity and inventory feed; replenishment performance uses Trading Grid’s own orders, ship notices and receipts. No lost-sales or on-shelf figures. The retailer decides every order in its own system.",
    "questions": [
-    "Which stores ran out of stock this month, and on which items?",
-    "Which supplier items ship below ordered quantities, and to which DC?"
+    "Which items sell fastest against their stock?",
+    "Which stores report zero stock of Ashby’s items, and for how long?"
    ],
    "found": {
     "primary": "Data Platform",
@@ -343,7 +343,7 @@
     "Periods: this quarter, previous quarter, compare, all trading."
    ],
    "views": "Views for the retailer’s sales director and the supplier’s account manager",
-   "inproto": "Sales and stock by item, worst first: rate of sale, weeks of supply and stores at zero stock."
+   "inproto": "Sales across all 40 stores and the store items at zero stock, week by week, then sales and stock by item."
   },
   {
    "id": "vmi-refill",
@@ -449,7 +449,7 @@
    "checks": "Clean: receiving advice covers every order item in full and no application advice holds the invoice. Nothing goes to the retailer.",
    "questions": [
     "Which invoices can’t be financed, and why?",
-    "Which clean invoices can I request financing for?"
+    "Which invoices can be financed today?"
    ],
    "found": {
     "primary": "Trading Grid Essentials",

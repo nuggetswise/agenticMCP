@@ -84,10 +84,13 @@ function tiles(){
   if (!ash()) t.push(["Stock above 12 weeks", M(ST.over_v), "", "sec:over", `At retail · ${n0(ST.over_n)} store items`]);
   return t;
 }
+/* 3 December 2026 (owner): the heading covers all 40 stores, then where to act. One takeaway per side:
+   Northfield, add stock where items sell out; Ashby, ship what is selling out first. */
+const ZERO = () => LOW.filter(x => x.state === "Zero stock");
 function title(){
-  const w = `The ${WORST.name.toLowerCase()} reports zero stock in ${n0(WORST.zero)} ${ash() ? "Northfield " : ""}stores`;
-  if (ash()) return `${w}; ${M0(OU.v)} of Northfield's DC orders is still to ship`;
-  return `${w}; Ashby's items sold ${M0(salesNow)} at retail last week`;
+  const w = `Ashby's items sold ${M0(salesNow)} across ${n0(ROS.stores)} ${ash() ? "Northfield " : ""}stores last week`;
+  if (ash()) return `${w}; ${n0(ZERO().length)} store items are at zero stock and ${M0(OU.v)} of DC orders is still to ship`;
+  return `${w}; ${n0(ZERO().length)} store items are at zero stock`;
 }
 
 /* ---------- list ---------- */
@@ -103,22 +106,43 @@ function groups(){
     {id:"sec:peak", title:"Holiday peak", line:`Last year's holiday weeks against today's stock · ${esc(D.HOL.rows[0].name.toLowerCase())} first`}]).concat([
     {id:"sec:new", title:"New items", line:"Bowl set and tablecloth against their categories"}]));
   return [{label:"", rows:views.map(r => ({...r, text:r.title + " " + r.line}))},
-    {label:"Stores to act on", count:LOW.length, rows:LOW.map(x => { const id = `${x.store}-${x.sku}`;
-      return {id:"low:" + id, title:`Store ${x.store} · ${x.item}`, text:`Store ${x.store} ${x.item} ${x.state}`, line:lowLine(x),
-        chip:x.zero_reports > 1 ? [runOut(x) + " at zero", "amber"] : null}; })}];
+    {label:"Zero stock by item", count:ZG().length, rows:ZG().map(g => ({id:"zi:" + g.sku, title:g.item,
+      text:`${g.item} ${g.rows.map(x => "Store " + x.store).join(" ")}`, line:`Zero stock in ${n0(g.rows.length)} ${g.rows.length === 1 ? "store" : "stores"} · ${g.rows.map(x => x.store).join(", ")}`,
+      chip:g.rows.some(x => x.zero_reports > 1) ? [runOut(g.rows.reduce((a, x) => x.zero_reports > a.zero_reports ? x : a)) + " at zero", "amber"] : null}))}];
 }
+
+/* Store items at zero stock grouped by item, most stores first (3 December 2026). */
+const ZG = () => { const m = {}; LOW.forEach(x => { (m[x.sku] = m[x.sku] || {sku:x.sku, item:x.item, cat:x.cat, rows:[]}).rows.push(x); });
+  return Object.values(m).sort((a, b) => b.rows.length - a.rows.length || Math.max(...b.rows.map(x => x.zero_reports)) - Math.max(...a.rows.map(x => x.zero_reports))); };
 
 /* ---------- records ---------- */
 const td = (v, r) => `<td${r ? ' class="num"' : ""}>${v}</td>`;
-const tbl = (key, head, rows, n) => E.cap(key, head, rows, n);
+/* Numeric headers sit over their numbers (3 December 2026): a header takes the num class when its column's first cell has it. */
+const alignHeads = html => { const t = document.createElement("template"); t.innerHTML = html;
+  t.content.querySelectorAll("table").forEach(tb => { const r = tb.querySelector("tbody tr"); if (!r) return;
+    const c = [...r.children]; tb.querySelectorAll("thead th").forEach((th, k) => { if (c[k] && c[k].classList.contains("num")) th.classList.add("num"); }); });
+  return t.innerHTML; };
+const tbl = (key, head, rows, n) => alignHeads(E.cap(key, head, rows, n));
+(() => { const st = document.createElement("style"); st.textContent = `table.ow th.num{text-align:right}
+.wkt{margin:var(--space-3) 0 var(--space-2);color:var(--text-heading);font-weight:var(--ui-fw-medium)}
+.wkr{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-bottom:var(--space-3)}
+.wkc{margin:0;padding:var(--space-3);border:1px solid var(--border-default);border-radius:var(--radius-md, 8px)}
+.wkc figcaption{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--ui-fs-small);color:var(--text-muted)}
+.wkc figcaption b{color:var(--text-heading);font-size:var(--ui-fs-body)}
+.wkb{display:flex;align-items:flex-end;gap:2px;height:72px;margin-top:var(--space-2)}
+.wkcol{flex:1;height:100%;display:flex;align-items:flex-end;cursor:default}
+.wkcol i{display:block;width:100%;background:var(--color-primary);opacity:.45;border-radius:4px 4px 0 0}
+.wkcol i.on{opacity:1}.wkcol:hover i{opacity:.8}
+.wkx{display:flex;gap:2px;margin-top:var(--space-1);font-size:var(--ui-fs-small);color:var(--text-muted)}.wkx span{flex:1;white-space:nowrap}.wkx span:last-child{text-align:right}`; document.head.appendChild(st); })();
 const bar = (label, v, max, sub) => `<div class="stg"><div class="stl"><b>${esc(label)}</b><span>${sub}</span></div><div class="stb"><i style="width:${max ? Math.max(2, 100 * v / max) : 0}%"></i></div></div>`;
 const DOS_RULE = `Days of supply: reported stock ÷ the store's average weekly sales over its last 4 reports × 7. Low stock: under ${D.low_days} days. Only store items selling at least 1 unit a week are listed.`;
 
 function lowRec(x){
   const id = `${x.store}-${x.sku}`, is114 = id === "114-ASH-BWL-4";
   const W = D.weeks, lab = W.map((w, k) => k === W.length - 1 ? "Last week" : W.length - 1 - k === 1 ? "1 week earlier" : `${W.length - 1 - k} weeks earlier`);
-  const tr = `<table class="ow"><thead><tr><th>Week</th>${lab.map(l => `<th class="num">${esc(l)}</th>`).join("")}</tr></thead><tbody>`
-    + [["Sold", 0], ["Reported stock", 1], ["Received", 2]].map(([n, k]) => `<tr>${td(n)}${x.trend.map(t => td(t == null || t[k] == null ? "Not reported" : n0(t[k]), 1)).join("")}</tr>`).join("") + `</tbody></table>`;
+  const keep = W.map((w, k) => x.trend[k] != null); /* only the weeks the store reported the item (3 December 2026) */
+  const tr = `<table class="ow"><thead><tr><th>Week</th>${lab.filter((l, k) => keep[k]).map(l => `<th class="num">${esc(l)}</th>`).join("")}</tr></thead><tbody>`
+    + [["Sold", 0], ["Reported stock", 1], ["Received", 2]].map(([n, k]) => `<tr>${td(n)}${x.trend.filter((t, j) => keep[j]).map(t => td(t[k] == null ? "0" : n0(t[k]), 1)).join("")}</tr>`).join("") + `</tbody></table>`;
   const it = DC.item_all[x.sku];
   const dc = !it ? "No DC orders this quarter" : it.short ? `${n0(it.short)} cases received short · fill rate ${pct(it.fill)} · ${n0(it.pending)} cases ordered, not yet shipped` : `Orders shipped in full · ${n0(it.pending)} cases ordered, not yet shipped`;
   const rf = is114 ? REF.find(d => d.type === "861") : null;
@@ -133,8 +157,32 @@ function lowRec(x){
   return {title:`Store ${x.store} · ${x.item}`, chip:[x.state, "amber"], meta:`${esc(x.cat)} · store activity reports, last ${W.length} weeks`, body};
 }
 
+/* Weekly sales at retail and store items at zero stock, last 5 reports: two single-series panels on one row, never a
+   dual axis; each column carries its value on hover and the latest is labelled (3 December 2026). */
+function weekly(){
+  const wk = D.WK || [], n = wk.length; if (!n) return "";
+  const lab = k => k === n - 1 ? "Last week" : `${n - 1 - k} wk earlier`;
+  const panel = (name, vals, fmt, max) => `<figure class="wkc" aria-label="${esc(name)} by week"><figcaption><span>${esc(name)}</span><b>${fmt(vals[n - 1])}</b></figcaption><div class="wkb">`
+    + vals.map((v, k) => `<div class="wkcol" title="${esc(lab(k))} · ${fmt(v)}"><i style="height:${max ? Math.max(v ? 4 : 0, 100 * v / max) : 0}%"${k === n - 1 ? ' class="on"' : ""}></i></div>`).join("")
+    + `</div><div class="wkx">${vals.map((v, k) => `<span>${k === 0 || k === n - 1 ? esc(lab(k)) : ""}</span>`).join("")}</div></figure>`;
+  const d = wk.map(w => w.dollars), z = wk.map(w => w.zero), up = d[0] ? 100 * (d[n - 1] - d[0]) / d[0] : 0;
+  return `<p class="wkt">Sales up ${up.toFixed(0)}% in ${n} weeks while store items at zero stock rose from ${n0(z[0])} to ${n0(z[n - 1])}.</p><div class="wkr">`
+    + panel("Sales at retail", d, M0, Math.max(...d)) + panel("Store items at zero stock", z, n0, Math.max(10, ...z)) + `</div>`;
+}
 function record(id){
   id = id || "";
+  if (id.startsWith("zi:")) { const g = ZG().find(r => "zi:" + r.sku === id); if (!g) return {title:"", body:""};
+    const it = DC.item_all[g.sku], one = ITEMS.find(i => i.sku === g.sku) || {};
+    const dc = !it ? "No DC orders this quarter" : it.short ? `${n0(it.short)} cases received short · ${n0(it.pending)} cases ordered, not yet shipped` : `Orders shipped in full · ${n0(it.pending)} cases ordered, not yet shipped`;
+    const ref = g.sku === "ASH-BWL-4" && g.rows.some(x => x.store === "114") ? REF.find(d => d.type === "861") : null;
+    return {title:g.item, chip:[`Zero stock in ${n0(g.rows.length)} ${g.rows.length === 1 ? "store" : "stores"}`, "amber"], meta:`${esc(g.cat)} · last week's store activity reports · ${n0(ROS.stores)} stores`,
+      body:`<div class="fr"><div class="v"><b>${n0(g.rows.length)} of ${n0(ROS.stores)} stores at zero stock</b>${one.hi ? ` · ${one.hi.wos.toFixed(1)} weeks of supply across the other stores` : ""}</div><div class="tags">${E.ev("zi-" + g.sku, g.item + " · zero stock", g.rows.flatMap(x => (x.ev || []).map(d => ["852", d[0], d[1], "Northfield Retailer", "Ashby Supplier"])), "")}</div></div>`
+        + tbl("zi-" + g.sku, ["Store", "Weeks at zero stock", "Sold a week before"], g.rows.map(x => `<tr>${td("Store " + esc(x.store))}${td(n0(x.zero_reports), 1)}${td(x.before != null ? n0(Math.round(x.before)) : "Not reported", 1)}</tr>`))
+        + `<span class="lab" style="margin-top:var(--space-4)">DC supply</span><div class="fr"><div class="v">${dc}</div><div class="tags">${E.ev("zdc-" + g.sku, "DC orders · " + g.item, OU.rows.filter(o => o.sku === g.sku).map(o => ["850", o.po, null, "Northfield Retailer", "Ashby Supplier"]), "No DC order for this item is open.")}</div></div>`
+        + (ash() ? `<div class="fr"><div class="v"><b>Ashby stock</b> · ${stockOf(g.sku)}</div><div class="tags">${E.tag(SRC.inv)}</div></div>` : "")
+        + (ref ? `<div class="fr"><div class="v">Store 114's refill received after this report · 4 cases</div><div class="tags">${E.tag("Receiving advice · EDI 861", ref.ref)}</div></div>` : "")
+        + `<p class="meta" style="margin-top:var(--space-2)">${ash() ? "Ship open DC orders for this item first." : "Northfield decides every store order in its own system."}</p>`
+        + E.details("d:zi-" + g.sku, src(["stores", "orders"].concat(ash() ? ["inv"] : []), DOS_RULE))}; }
   if (id.startsWith("low:")) { const x = LOW.find(r => "low:" + r.store + "-" + r.sku === id); return x ? lowRec(x) : {title:"", body:""}; }
   const k = id.replace(/^sec:/, "");
   if (k === "items") {
@@ -142,6 +190,7 @@ function record(id){
     const nx = ash() ? `<span class="lab" style="margin-top:var(--space-4)">Store 114's refill</span><div class="fr"><div class="v">Shipped, received and invoiced · ${inv ? M(inv.total) : ""} open on 30-day terms</div><div class="tags">${REF.map(d => E.tag(DOCN[d.type][0] + " · " + DOCN[d.type][1], d.ref)).join("")}</div></div>` : "";
     return {title:"Sales and stock by item", chip:[`${n0(ITEMS.filter(i => i.zero).length)} of ${n0(ITEMS.length)} items at zero stock in a store`, "amber"], meta:`Last week's store activity report · ${ROS.stores} stores · worst item first`,
       body:`<div class="fr"><div class="v"><b>${M(salesP())}</b> sold at retail · ${P() === "q" && !cmp() ? `last week · ${sgn(ROS.chg)} on the week before` : cmp() ? `last week · previous quarter's average week ${M(D.SP.prev.dollars)}` : perLine().toLowerCase()}</div><div class="tags">${P() === "q" ? ev852("items", "Sales and stock by item") : E.ev("items-" + P(), "Sales and stock by item", D.SP[P()].ev.map(d => [d[0], d[1], d[2], "Northfield Retailer", "Ashby Supplier"]), "")}</div></div>`
+        + (P() === "q" && !cmp() ? weekly() : "")
         + tbl("items", ["Item", "Sales at retail", "Rate of sale"].concat(P() === "q" && !cmp() ? ["Change"] : []).concat(["Sell-through", "Weeks of supply", "Stores at zero stock"]), ITEMS.map(i => { const p = SPX(i.sku), pv = D.SP.prev.items[i.sku];
           const rate = cmp() ? cmpLine(i.now.d_ps, pv.d_ps, M) : M(p ? p.d_ps : i.now.d_ps), sell = cmp() ? cmpLine(i.hi.st, pv.st, pct) : pct(p ? p.st : i.hi.st);
           return `<tr>${td(esc(i.name))}${td(M(p ? p.dollars : i.now.dollars), 1)}${td(rate, 1)}${P() === "q" && !cmp() ? td(sgn(i.chg), 1) : ""}${td(sell, 1)}${td(i.hi.wos.toFixed(1), 1)}${td(n0(i.zero), 1)}</tr>`; }))
@@ -194,7 +243,7 @@ function record(id){
 }
 
 E.page = {
-  head:() => ({title:title(), event:"Store 114's refill arrived.", goal:ash() ? "Which items run out first, and which orders Ashby ships first." : "Which items sell against their stock, and where to act first.",
+  head:() => ({title:title(), event:`Last week's store activity reports from ${n0(ROS.stores)} stores are in.`, goal:ash() ? "Demand is outrunning store stock: ship what's selling out first." : "Demand is outrunning store stock: add stock where items sell out.",
     figs:tiles().map(t => [t[0], t[1], t[2], t[3], t[4]]), period:{options:ash() ? PERIODS : PERIODS.concat([HOLP]), value:V.per}}),
   setPeriod:v => { V.per = v; if (v === "hol") S.sel.northfield = "sec:peak"; else if (S.sel.northfield === "sec:peak" && V.was === "hol") S.sel.northfield = OPEN; V.was = v; },
   groups, record,

@@ -246,7 +246,9 @@ for sku in SKUS:
 HOL.sort(key=lambda x: x['cover'] if x['cover'] is not None else 99)
 HOLX = {'weeks': len(HW), 'ev': ev852_of('2025-11-01T00:00:00.000Z', '2026-01-05T00:00:00.000Z'), 'rows': HOL}
 
-out_ = {'ev846': EV846, 'ev852': EV852L, 'T': T, 'L': L, 'P': P, 'weeks': weeks, 'low_days': LOW_DAYS, 'items': items, 'cats': cats, 'ROS': ROS, 'STOCK': STOCK, 'low': low, 'track': track,
+# 3 December 2026 (owner: analytics on both sides): sales at retail and store items at zero stock for each reported week.
+WK = [{'w': w, 'dollars': r2(sum(ros(s, w)['dollars'] for s in SKUS)), 'zero': sum(1 for k in R if w in R[k] and R[k][w]['on_hand'] == 0)} for w in weeks]
+out_ = {'WK': WK, 'ev846': EV846, 'ev852': EV852L, 'T': T, 'L': L, 'P': P, 'weeks': weeks, 'low_days': LOW_DAYS, 'items': items, 'cats': cats, 'ROS': ROS, 'STOCK': STOCK, 'low': low, 'track': track,
         'DC': DC, 'OUTS': OUTS, 'refill': REFILL, 'r114': REF114, 's846': STOCK846, 'DCP': DCP, 'SP': SP, 'AFTER': AFTER, 'HOL': HOLX}
 json.dump(out_, open(os.environ.get('OUT', 'ch3-data.json'), 'w'), separators=(',', ':'))
 print('AFTER', {k: (v['n'], v['units'], v['v']) for k, v in AFTER.items()}, 'SP', {k: v['dollars'] for k, v in SP.items()}, 'DCP', {k: v['all']['fill'] for k, v in DCP.items()})

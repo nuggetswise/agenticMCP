@@ -196,7 +196,7 @@ function record(id){
           return `<tr>${td(esc(i.name))}${td(M(p ? p.dollars : i.now.dollars), 1)}${td(rate, 1)}${P() === "q" && !cmp() ? td(sgn(i.chg), 1) : ""}${td(sell, 1)}${td(i.hi.wos.toFixed(1), 1)}${td(n0(i.zero), 1)}</tr>`; }))
         + (P() !== "q" ? "" : `<span class="lab" style="margin-top:var(--space-4)">By category</span>` + tbl("cat", ["Category", "Items", "Sales at retail", "Per store per week", "Change"], D.cats.slice().sort((a, b) => b.dollars - a.dollars).map(c => `<tr>${td(esc(c.cat))}${td(n0(c.items), 1)}${td(M(c.dollars), 1)}${td(M(c.d_ps), 1)}${td(sgn(c.chg), 1)}</tr>`)))
         + nx + `<a class="nextch" href="${NEXT}">Next: VMI refill</a>`
-        + E.details("d:items", src(["stores", "retail"], "Rate of sale: units sold last week ÷ stores carrying the item, at Northfield's retail price. Sell-through: units sold over the last 4 reports ÷ (units sold + reported stock). Weeks of supply: reported stock ÷ the 4-report weekly average. Worst item first: most stores at zero stock, then fewest weeks of supply."))}; }
+        + E.details("d:items", src(["stores", "retail"], "Rate of sale: units sold last week ÷ stores carrying the item, at Northfield's retail price. Sell-through: units sold over the last 4 reports ÷ (units sold + reported stock). Weeks of supply: reported stock ÷ last week's units sold. Worst item first: most stores at zero stock, then fewest weeks of supply."))}; }
   if (k === "dc") { const X = DCX(), PV = D.DCP.prev;
     const fillC = (cur, prev) => cmp() ? cmpLine(cur, prev, pctP) : pct(cur);
     return {title:"Replenishment by DC", chip:[`${n0(X.all.short_orders)} orders received short`, X.all.short_orders ? "amber" : ""], meta:`${({q:"This quarter", prev:"Previous quarter", all:"All trading"})[P()]} · ${n0(X.all.orders)} orders into DC 2 and DC 4`,
@@ -262,7 +262,7 @@ E.tips({
   "Sales at retail":"Units sold last week × Northfield's retail price, from Northfield's store activity reports. Source · EDI 852",
   "Sell-through":"Units sold over the last 4 weekly reports ÷ (units sold + reported stock). Ashby's healthy band is 40% to 80%. Source · EDI 852",
   "Rate of sale":"Units sold per store per week, valued at Northfield's retail price. Source · EDI 852",
-  "Weeks of supply":"Reported stock ÷ average weekly sales over the last 4 reports. Source · EDI 852",
+  "Weeks of supply":"By item: reported stock ÷ units sold last week. By store: reported stock ÷ the store's average over its last 4 reports. Source · EDI 852",
   "Stores at zero stock":"Stores whose latest report shows no stock of the item while it sold at least 1 unit a week before. Source · EDI 852",
   "Reported stock":"Stock on hand the store reported at the end of the week. Not proof of what is on the shelf. Source · EDI 852",
   "Fill rate":"Cases on Northfield's receiving advice ÷ cases ordered, on orders received, measured by DC. Source · EDI 850, 861",

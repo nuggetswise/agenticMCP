@@ -79,7 +79,7 @@ const moneyLine = (base, prevV) => cmp() ? `Previous quarter ${M(prevV)}` : base
 /* ---------- tabs ---------- */
 const TABS = {
   northfield:[["pov", "Purchase order visibility"], ["card", "Supplier scorecard"], ["risk", "Inbound order risk"]],
-  ashby:[["o2c", "Order to cash"], ["rsc", "Retailer scorecard"]]};
+  ashby:[["o2c", "Order to cash"]]}; /* 3 December 2026: Ashby's side is a cash view only; fill rate stays on Store sales */
 const FIRST = {pov:"money", card:"svc", risk:"noack", o2c:"cash", rsc:"perf"};
 document.head.insertAdjacentHTML("beforeend", `<style>
 .tabs{display:flex;gap:var(--space-1);margin:0 auto 0 var(--space-5);align-self:flex-end}
@@ -136,7 +136,7 @@ function problem(){
     pov:`${M(NF.open_v)} is open across ${n0(NF.suppliers.length)} suppliers; ${M(dueV)} falls due this week.`,
     card:`On time, in full is ${pct(r.otif)} against a ${NF.target}% target; ${w.length} of ${svcRows().length} rated suppliers are below it.`,
     risk:`${n0(atRisk.length)} of ${n0(NF.risk.due_n)} orders due this week, worth ${M(atRisk.reduce((a, v) => a + v, 0))}, have no acknowledgment, a shortfall or no ship notice.`,
-    o2c:`${M(cashV)} of Ashby's Northfield invoices is unpaid; ${M(heldNow().reduce((a, h) => a + h.v, 0))} is still held.`,
+    o2c:`${M(cashV)} of Ashby's Northfield invoices is unpaid; ${M(heldNow().reduce((a, h) => a + h.v, 0))} is still held${A().paid_short ? ` and ${M(A().paid_short)} was paid short ${perPhrase()}` : ""}.`,
     rsc:`Ashby filled ${pct(A().fill)} of Northfield's cases ${perPhrase()}; on time, in full is ${pct(A().otif)} against ${NF.target}%.`})[tab()];
 }
 
@@ -293,7 +293,8 @@ function record(id){
         + evp("aheld", "Invoices held") + E.details("d:held", src(["intel", "orders"], "Built from Northfield's application advice on each invoice. Held until Ashby's corrected invoice arrives."))}; }
   if (tb === "o2c" && k === "short") return {title:"Paid short", chip:[perName(), ""], meta:"Remittances that paid less than the invoice",
       body:cmpNote() + `<div class="fr"><div class="v"><b>${M(A().paid_short || 0)}</b> · ${n0(A().paid_short_n)} invoices ${perPhrase()}${cmp() ? ` · previous quarter ${M(A("prev").paid_short || 0)}` : ""}</div></div>`
-        + evp("ashort", "Paid short") + nextTab("rsc", "Retailer scorecard") + E.details("d:short", src(["orders", "intel"], "Each gap traces to a deduction case in Trading Grid · Intelligence."))};
+        + ((A().ps_rows || []).length ? tbl("ashort-rows", ["Cause", "Invoiced", "Paid short", "Case"], A().ps_rows.map(x => `<tr>${td(esc(x.cause))}${td(M(x.inv), 1)}${td(M(x.short), 1)}${td(esc(x.state))}</tr>`)) : "")
+        + evp("ashort", "Paid short") + nextLink() + E.details("d:short", src(["orders", "intel"], "Each gap traces to a deduction case in Trading Grid · Intelligence."))};
   /* Ashby · Retailer scorecard */
   if (tb === "rsc" && k === "perf") { const a = A(), ar = aRates(), ap = aRates("prev");
     return {title:"Fill rate and on time, in full", chip:[perName(), ""], meta:"Ashby's orders from Northfield, against Northfield's target",
@@ -389,7 +390,7 @@ E.page = {
     {src:"Northfield guide", text:`On time, in full target: ${NF.target}% of orders.`},
     {src:"Trading Grid", text:"Fill rate: cases on Northfield's receiving advice against cases ordered, on orders received in the period."},
     {src:"Trading Grid", text:"Flag an order due this week with no ship notice."}],
-  questions:() => nf() ? ["Which suppliers are below the on-time, in-full target, and why?", "What falls due this week, and from which suppliers?"] : ["Why did Ashby ship short this quarter?", "Which invoices has Northfield held, and why?"],
+  questions:() => nf() ? ["Which suppliers are below the on-time, in-full target, and why?", "What falls due this week, and from which suppliers?"] : ["Why did Northfield pay Ashby short this quarter?", "Which invoices has Northfield held, and why?"],
   onSwitch:id => { S.sel[id] = S.sel[id] || "sec:" + FIRST[V.tab[id]]; }
 };
 S.sel.northfield = "sec:money"; S.sel.ashby = "sec:cash";

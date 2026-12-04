@@ -20,6 +20,7 @@ export default function ({ db, ok, eq }) {
   eq('p21.agreements_not_northfields', RD.extractRules(db, 'northfield', { document: 'AGR-ASHBY-KINROSS' }).found, false);
   // P8, Ashby side, at 9 December 17:30: paid short reconciles to the remittance, stages to the open orders.
   const m = RD.ashbyMoney(db, new Date('2026-12-09T22:30:00.000Z'));
-  eq('p8.ashby_paid_short', [m.paid_short.invoices, m.paid_short.gap], [5, 586.8]);
+  // 3 December 2026: plus the four September-trade short payments on Northfield's October remittances.
+  eq('p8.ashby_paid_short', [m.paid_short.invoices, m.paid_short.gap], [9, 1486.8]);
   eq('p8.ashby_stages_reconcile', m.reconciles.stage_total, m.reconciles.open_value);
 }

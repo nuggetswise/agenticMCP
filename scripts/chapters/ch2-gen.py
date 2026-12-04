@@ -1,3 +1,4 @@
+import re
 import sqlite3, json, datetime as dt
 c=sqlite3.connect('' + __import__('os').environ.get('TG_DB','build/tg.db') + ''); c.row_factory=sqlite3.Row
 q=lambda s,*a:[dict(r) for r in c.execute(s,a)]
@@ -81,7 +82,20 @@ def ashby(per):
     # 2 December 2026 (owner decision): one fill rate on both sides, on Northfield's receiving advice (EDI 861): cases received
     # against cases ordered, on orders received in the period. The same figure Northfield's scorecard shows for Ashby.
     return {'fill':round(100*ot[3]/ot[2],1) if ot[2] else None,'cases_o':ot[2],'cases_s':ot[3],'short_orders':ot[4],'otif':round(100*ot[1]/ot[0],1) if ot[0] else None,'otif_n':ot[0],
-            'ded':money(-sum(d['amount'] for d in ded)),'ded_n':len(ded),'paid_short':money(sum(p['invoice_amount']-p['paid'] for p in ps)),'paid_short_n':len(ps)}
+            'ded':money(-sum(d['amount'] for d in ded)),'ded_n':len(ded),'paid_short':money(sum(p['invoice_amount']-p['paid'] for p in ps)),'paid_short_n':len(ps),
+            'ps_rows':[short_row(p) for p in sorted(ps,key=lambda p:p['paid_at'],reverse=True)]}
+# 3 December 2026 (owner decision: Ashby's Trading view is a cash view with real short payments): each short payment with the
+# deduction Northfield took and where its case stands at the page's moment.
+def short_row(p):
+    adj=q("select amount, note from adjustments where payee_id='ASHBY' and invoice=? and amount<0",p['invoice'])
+    note=(adj[0]['note'] if adj else '') or ''
+    m=re.search(r'(\d+) carton',note); cause=('Shortage at receipt, %s carton%s'%(m.group(1),'' if m.group(1)=='1' else 's')) if note.startswith('SH01') and m else ('Shortage at receipt' if note.startswith('SH01') else 'Compliance charge')
+    cs=re.search(r'case (DC-\d+)',note); state='No case'
+    if cs:
+        evs=q("select kind, data from events where kind like 'case.%' and json_extract(data,'$.case')=? and at<=? order by at",cs.group(1),T)
+        last=evs[-1] if evs else None
+        if last: state={'case.opened':'Case open','case.dispute':'Disputed, awaiting Northfield','case.accepted':'Accepted by Ashby'}.get(last['kind'], json.loads(last['data']).get('decision','Decided'))
+    return {'short':money(p['invoice_amount']-p['paid']),'inv':money(p['invoice_amount']),'cause':cause,'state':state}
 # Invoices held: Ashby invoices Northfield rejected (application advice, action TR: the whole invoice) or held in part
 # (action TE: the held value it states), by the advice's date. Open at T while no corrected invoice has followed.
 import re as _re

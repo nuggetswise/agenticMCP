@@ -25,7 +25,7 @@ export default function ({ db, ash, nf, ok, eq, none, n }) {
   { const bad = db.prepare('SELECT DISTINCT c.shipment_id, c.lot, c.best_before, s.shipped_at FROM carton_lots c JOIN shipments s ON s.shipment_id = c.shipment_id').all().filter((r) => { const x = lotOf('ASH-HNY-340', r.shipped_at); return x.lot !== r.lot || x.best_before !== r.best_before; });
     eq('p26.lot_follows_the_ship_date', bad.map((r) => r.shipment_id), []); }
   // No quantity, order or charge moved: the lot rides on documents that already existed.
-  eq('p26.quarter_honey_volume_unchanged', db.prepare("SELECT count(DISTINCT s.shipment_id) ships, sum(l.qty) cases FROM shipments s JOIN shipment_lines l ON l.shipment_id = s.shipment_id WHERE l.sku = 'ASH-HNY-340' AND s.sent_at <= ?").get(LAST), { ships: 1160, cases: 17196 });
+  eq('p26.quarter_honey_volume_unchanged', db.prepare("SELECT count(DISTINCT s.shipment_id) ships, sum(l.qty) cases FROM shipments s JOIN shipment_lines l ON l.shipment_id = s.shipment_id WHERE l.sku = 'ASH-HNY-340' AND s.sent_at <= ?").get(LAST), { ships: 1175, cases: 17406 }); // 3 December 2026: plus the September trade's honey shipments
 
   // The rule: in Northfield's guide, invented charge.
   eq('p26.lot_rule', db.prepare("SELECT charge_code, charge, basis, doc_type FROM rules WHERE id = 'NF-4.17'").get(), { charge_code: 'LT01', charge: '$150 per ship notice plus $5 per carton without a lot', basis: 'invented', doc_type: '856' });

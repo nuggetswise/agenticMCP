@@ -32,6 +32,17 @@ MOMENTS = {  # the approved moment of truth per run, as the page shows it
     'invoices-not-eligible': ['No receiving advice yet', 'Billed 60 cases'],
 }
 ROLE_SIDE = {'retailer': 'northfield', 'supplier': 'ashby'}
+# What a live answer must say to reach the run's moment of truth (any one of `any`), and what it must never say. A refusal
+# ("Not in the records", "not calculated") or a figure the page contradicts fails the run, so a reply alone never passes.
+ANSWER = {
+    'suppliers-below-target': {'any': ['Calder', '12 of 14', 'below the 95%'], 'never': ['Not in the records', 'not calculated', "isn't calculated"]},
+    'orders-at-risk': {'any': ['acknowledg'], 'never': ['Not in the records']},
+    'score-by-retailer': {'any': ['91.0%', '91%'], 'never': ['Not in the records', 'not calculated', "isn't calculated"]},
+    'stores-at-zero-stock': {'any': ['zero stock'], 'never': ['Not in the records']},
+    'what-to-ship-first': {'any': ['still to ship', '$37,542'], 'never': ['Not in the records', 'No order needs']},
+    'invoices-to-finance': {'any': ['$445,611.60', '319'], 'never': ['Not in the records', 'fee']},
+    'invoices-not-eligible': {'any': ['Three', 'three', '3 of'], 'never': ['Not in the records', 'fee', 'Four', 'four']},
+}
 
 results, events = [], []
 
@@ -133,8 +144,9 @@ async def walk_run(b, w, h, role, url):
             busy = await pg.evaluate("(document.querySelector('#avc-log')||{}).getAttribute && document.querySelector('#avc-log').getAttribute('aria-busy')")
             ans = await pg.evaluate("(document.querySelector('#avc-log')||{}).innerText||''")
             if busy != 'true' and ans.strip(): break
-        good = bool(ans.strip()) and "couldn't answer" not in ans
-        check(f'{tag} · Aviator answers the run question live', good, ans.strip().replace('\n', ' ')[:400])
+        exp = ANSWER.get(run, {'any': [''], 'never': []})
+        good = bool(ans.strip()) and "couldn't answer" not in ans and any(t in ans for t in exp['any']) and not any(t in ans for t in exp['never'])
+        check(f'{tag} · Aviator answers the run question live and reaches the moment of truth', good, ans.strip().replace('\n', ' ')[:1200])
     await pg.screenshot(path=str(OUT / f'{w}x{h}-{role}-{run}.png'))
     await pg.locator('#avclose').click(); await pg.wait_for_timeout(300)
     check(f'{tag} · Aviator Close returns', not await pg.evaluate("document.querySelector('#avp').classList.contains('on')"))

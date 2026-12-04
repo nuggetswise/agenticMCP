@@ -1,0 +1,1205 @@
+{
+ "summary": {
+  "base": "https://tg-retail-demo-mcp.onrender.com",
+  "local_pages": null,
+  "checks": 233,
+  "failed": 5,
+  "events_captured": 0,
+  "event_kinds": [],
+  "failures": [
+   {
+    "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 Aviator answers the run question live and reaches the moment of truth",
+    "ok": false,
+    "detail": "Which suppliers are below the on-time, in-full target, and why? Not in the records on this page: the on-time, in-full rates for this quarter aren't calculated yet. Trading Grid calculates them only once the quarter's last receiving advice arrives. So I can't say which suppliers are below target or why. The records on this page stop at the moment this page shows. What Aviator read: Supplier on-time, in-full rates, calculated by Trading Grid"
+   },
+   {
+    "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 Aviator answers the run question live and reaches the moment of truth",
+    "ok": false,
+    "detail": "Which inbound orders will arrive late, and why? Not in the records on this page. They hold no expected arrival dates or delay forecasts, so I can't say which inbound orders will arrive late. The on-time, in-full rate isn't calculated until the quarter's last receiving advice arrives.  The records do show 15 orders at the shipped stage, worth $2,468,257.10, and 12 at the ordered stage, worth $2,271,785.80. Twelve orders were acknowledged for less than was ordered, a combined $196,254.90 unfilled. Those are shortfalls, not lateness. A promised delivery date from the supplier or the carrier would show lateness. What Aviator read: Supplier on-time, in-full rates, calculated by Trading Grid, Open-order value by stage, and invoices falling due"
+   },
+   {
+    "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 Aviator answers the run question live and reaches the moment of truth",
+    "ok": false,
+    "detail": "Why is Ashby below Northfield's on-time, in-full target? Not in the records on this page. Trading Grid calculates the quarter's on-time, in-full rate only after the quarter's last receiving advice arrives, and that hasn't happened yet. So the records can't show whether Ashby is below Northfield's target, or why.  The records also don't hold Northfield's own published scorecard. That is Northfield's record and isn't available to Ashby. Once the rate is calculated, it will list the failing order lines by reason and by warehouse. What Aviator read: On-time, in-full rate, calculated by Trading Grid"
+   },
+   {
+    "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 Aviator answers the run question live and reaches the moment of truth",
+    "ok": false,
+    "detail": "Which invoices can be financed today? 320 of Ashby's 324 unpaid invoices can be financed today. They are worth $458,571.60, and funding all of them today would cost a fee of $3,407.35. That fee is Kanmon's 1.5% per 30 days, prorated by day to each due date.  Four invoices are not clean. One for $22,932.00 bills 120 cases on item 2, and Northfield received 119. One for $3,240.00 bills 60 cases on item 1, and Northfield received 58. Two small invoices, $1,447.20 and $1,942.80, have no receiving advice from Northfield yet.  The two short-received invoices can be financed once Northfield's receiving advice covers the full billed quantity. The other two can be financed once that advice arrives. What Aviator read: Clean invoices for early funding"
+   },
+   {
+    "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 Aviator answers the run question live and reaches the moment of truth",
+    "ok": false,
+    "detail": "Which invoices can't be financed, and why? Four unpaid invoices can't be financed, and each one fails Kanmon's clean test for a different reason.  The invoice for $22,932.00 billed 120 cases on order item 2, and Northfield received 119. The invoice for $3,240.00 billed 60 cases on order item 1, and Northfield received 58.  The invoices for $1,447.20 and $1,942.80 have no receiving advice from Northfield yet.  The other 320 unpaid invoices are clean. The two short-received invoices pass once the billed quantity matches what Northfield received. The other two pass once Northfield sends its receiving advice. What Aviator read: Clean invoices for early funding"
+   }
+  ]
+ },
+ "results": [
+  {
+   "check": "1280x720 retailer \u00b7 overview opens in the chosen view",
+   "ok": true,
+   "detail": "Retailer"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 View for pill visible without a menu",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 spine box #uc-aviator-and-mcp opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1587 -> 1587"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 spine box #uc-see-the-relationship opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1587 -> 1587"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 spine box #uc-inbound-order-risk opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1587 -> 1587"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 spine box #uc-keep-shelves-full opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1587 -> 1587"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 spine box #uc-get-paid-sooner opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1587 -> 1587"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 overview lists every run for this view, and only those",
+   "ok": true,
+   "detail": "orders-at-risk, stores-at-zero-stock, suppliers-below-target"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 overview console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 opens as the retailer",
+   "ok": true,
+   "detail": "northfield"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 Retailer | Supplier pill on screen",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 moment of truth visible: \"12 of 14 below the 95% target\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=retailer#uc-see-the-relationship"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which suppliers are below the on-time, in-full target, and why? | What falls due this week, and from which suppliers?"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 pill switches company and All use cases follows",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Suppliers below target \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 opens as the retailer",
+   "ok": true,
+   "detail": "northfield"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 Retailer | Supplier pill on screen",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 moment of truth visible: \"$447,149.90\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=retailer#uc-see-the-relationship"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which inbound orders will arrive late, and why? | Has the supplier sent a ship notice for the last order due Thursday?"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 pill switches company and All use cases follows",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Orders at risk this week \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 opens as the retailer",
+   "ok": true,
+   "detail": "northfield"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 Retailer | Supplier pill on screen",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 moment of truth visible: \"Zero stock in 3 stores\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=retailer#uc-keep-shelves-full"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which stores report zero stock of Ashby's items, and for how long? | Which items sell fastest against their stock?"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 pill switches company and All use cases follows",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1280x720 retailer \u00b7 Stores at zero stock \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 overview opens in the chosen view",
+   "ok": true,
+   "detail": "Supplier"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 View for pill visible without a menu",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 spine box #uc-aviator-and-mcp opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1587 -> 1587"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 spine box #uc-see-the-relationship opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1587 -> 1587"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 spine box #uc-inbound-order-risk opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1587 -> 1587"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 spine box #uc-keep-shelves-full opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1587 -> 1587"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 spine box #uc-get-paid-sooner opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1587 -> 1587"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 overview lists every run for this view, and only those",
+   "ok": true,
+   "detail": "invoices-not-eligible, invoices-to-finance, score-by-retailer, what-to-ship-first"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 overview console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 opens as the supplier",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 Retailer | Supplier pill on screen",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 moment of truth visible: \"On time, in full 91.0%\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=supplier#uc-see-the-relationship"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Why is Ashby below Northfield's on-time, in-full target? | Why did Northfield pay Ashby short this quarter?"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 pill switches company and All use cases follows",
+   "ok": true,
+   "detail": "northfield"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Score by retailer \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 opens as the supplier",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 Retailer | Supplier pill on screen",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 moment of truth visible: \"$37,542.00\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=supplier#uc-keep-shelves-full"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which outstanding orders should Ashby ship first? | Which items will run out first in Northfield's stores?"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 pill switches company and All use cases follows",
+   "ok": true,
+   "detail": "northfield"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 What to ship first \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 opens as the supplier",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 moment of truth visible: \"$445,611.60\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=supplier#uc-get-paid-sooner"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which invoices can be financed today? | Which invoices can't be financed, and why?"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices to finance today \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 opens as the supplier",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 moment of truth visible: \"No receiving advice yet\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 moment of truth visible: \"Billed 60 cases\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=supplier#uc-get-paid-sooner"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which invoices can't be financed, and why? | Which invoices can be financed today?"
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1280x720 supplier \u00b7 Invoices not eligible \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 overview opens in the chosen view",
+   "ok": true,
+   "detail": "Retailer"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 View for pill visible without a menu",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 spine box #uc-aviator-and-mcp opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1423 -> 1423"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 spine box #uc-see-the-relationship opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1423 -> 1423"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 spine box #uc-inbound-order-risk opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1423 -> 1423"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 spine box #uc-keep-shelves-full opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1423 -> 1423"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 spine box #uc-get-paid-sooner opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1423 -> 1423"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 overview lists every run for this view, and only those",
+   "ok": true,
+   "detail": "orders-at-risk, stores-at-zero-stock, suppliers-below-target"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 overview console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 opens as the retailer",
+   "ok": true,
+   "detail": "northfield"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 Retailer | Supplier pill on screen",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 moment of truth visible: \"12 of 14 below the 95% target\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=retailer#uc-see-the-relationship"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which suppliers are below the on-time, in-full target, and why? | What falls due this week, and from which suppliers?"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 Aviator answers the run question live and reaches the moment of truth",
+   "ok": false,
+   "detail": "Which suppliers are below the on-time, in-full target, and why? Not in the records on this page: the on-time, in-full rates for this quarter aren't calculated yet. Trading Grid calculates them only once the quarter's last receiving advice arrives. So I can't say which suppliers are below target or why. The records on this page stop at the moment this page shows. What Aviator read: Supplier on-time, in-full rates, calculated by Trading Grid"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 pill switches company and All use cases follows",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Suppliers below target \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 opens as the retailer",
+   "ok": true,
+   "detail": "northfield"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 Retailer | Supplier pill on screen",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 moment of truth visible: \"$447,149.90\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=retailer#uc-see-the-relationship"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which inbound orders will arrive late, and why? | Has the supplier sent a ship notice for the last order due Thursday?"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 Aviator answers the run question live and reaches the moment of truth",
+   "ok": false,
+   "detail": "Which inbound orders will arrive late, and why? Not in the records on this page. They hold no expected arrival dates or delay forecasts, so I can't say which inbound orders will arrive late. The on-time, in-full rate isn't calculated until the quarter's last receiving advice arrives.  The records do show 15 orders at the shipped stage, worth $2,468,257.10, and 12 at the ordered stage, worth $2,271,785.80. Twelve orders were acknowledged for less than was ordered, a combined $196,254.90 unfilled. Those are shortfalls, not lateness. A promised delivery date from the supplier or the carrier would show lateness. What Aviator read: Supplier on-time, in-full rates, calculated by Trading Grid, Open-order value by stage, and invoices falling due"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 pill switches company and All use cases follows",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Orders at risk this week \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 opens as the retailer",
+   "ok": true,
+   "detail": "northfield"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 Retailer | Supplier pill on screen",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 moment of truth visible: \"Zero stock in 3 stores\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=retailer#uc-keep-shelves-full"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which stores report zero stock of Ashby's items, and for how long? | Which items sell fastest against their stock?"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 Aviator answers the run question live and reaches the moment of truth",
+   "ok": true,
+   "detail": "Which stores report zero stock of Ashby's items, and for how long? Three stores report zero stoneware bowl sets (ASH-BWL-4) on hand: 114, 204 and 216. Each shows zero in the latest weekly report, which covers the most recent full week. That is one week on record, and none received a delivery in it.  Each had stock the week before: 11 in store 114, 13 in store 204 and 10 in store 216. They sold 11, 13 and 10 in the zero-stock week.  The reports are weekly, so the records can't show on which day within the week each store ran out. Nothing newer than that report is on this page, so I can't say whether the stores are still at zero. The records on this page stop at the moment this page shows. What Aviator read: ASH-BWL-4"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 pill switches company and All use cases follows",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1440x860 retailer \u00b7 Stores at zero stock \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 overview opens in the chosen view",
+   "ok": true,
+   "detail": "Supplier"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 View for pill visible without a menu",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 spine box #uc-aviator-and-mcp opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1423 -> 1423"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 spine box #uc-see-the-relationship opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1423 -> 1423"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 spine box #uc-inbound-order-risk opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1423 -> 1423"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 spine box #uc-keep-shelves-full opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1423 -> 1423"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 spine box #uc-get-paid-sooner opens and Close returns to the spine",
+   "ok": true,
+   "detail": "1423 -> 1423"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 overview lists every run for this view, and only those",
+   "ok": true,
+   "detail": "invoices-not-eligible, invoices-to-finance, score-by-retailer, what-to-ship-first"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 overview console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 opens as the supplier",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 Retailer | Supplier pill on screen",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 moment of truth visible: \"On time, in full 91.0%\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=supplier#uc-see-the-relationship"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Why is Ashby below Northfield's on-time, in-full target? | Why did Northfield pay Ashby short this quarter?"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 Aviator answers the run question live and reaches the moment of truth",
+   "ok": false,
+   "detail": "Why is Ashby below Northfield's on-time, in-full target? Not in the records on this page. Trading Grid calculates the quarter's on-time, in-full rate only after the quarter's last receiving advice arrives, and that hasn't happened yet. So the records can't show whether Ashby is below Northfield's target, or why.  The records also don't hold Northfield's own published scorecard. That is Northfield's record and isn't available to Ashby. Once the rate is calculated, it will list the failing order lines by reason and by warehouse. What Aviator read: On-time, in-full rate, calculated by Trading Grid"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 pill switches company and All use cases follows",
+   "ok": true,
+   "detail": "northfield"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Score by retailer \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 opens as the supplier",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 Retailer | Supplier pill on screen",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 moment of truth visible: \"$37,542.00\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=supplier#uc-keep-shelves-full"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which outstanding orders should Ashby ship first? | Which items will run out first in Northfield's stores?"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 Aviator answers the run question live and reaches the moment of truth",
+   "ok": true,
+   "detail": "Which outstanding orders should Ashby ship first? No order needs urgent action right now. Six orders are waiting on the shipping advice from Ashby's 3PL warehouse, and none is inside the final 2 hours of its window.  Here they are in the order the windows close: 1. NR-45923: 11 hours left. 2. NR-45925: 13 hours left. 3. NR-45929: 15 hours left. 4. NR-45924: 17 hours left. 5. NR-45928: 20 hours left. 6. NR-45930: 20 hours left.  The windows are Ashby's own 24-hour setting. The agreement with the warehouse allows 48 hours. The warehouse status on all six is unknown, so I'd chase NR-45923 first.  I did not check delivery dates or store stock, so this ranking is by deadline only. What Aviator read: Purchase order NR-45923, Purchase order NR-45925, Purchase order NR-45929, Purchase order NR-45924, Purchase order NR-45928, Purchase order NR-45930"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 pill switches company and All use cases follows",
+   "ok": true,
+   "detail": "northfield"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 What to ship first \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 opens as the supplier",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 moment of truth visible: \"$445,611.60\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=supplier#uc-get-paid-sooner"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which invoices can be financed today? | Which invoices can't be financed, and why?"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 Aviator answers the run question live and reaches the moment of truth",
+   "ok": false,
+   "detail": "Which invoices can be financed today? 320 of Ashby's 324 unpaid invoices can be financed today. They are worth $458,571.60, and funding all of them today would cost a fee of $3,407.35. That fee is Kanmon's 1.5% per 30 days, prorated by day to each due date.  Four invoices are not clean. One for $22,932.00 bills 120 cases on item 2, and Northfield received 119. One for $3,240.00 bills 60 cases on item 1, and Northfield received 58. Two small invoices, $1,447.20 and $1,942.80, have no receiving advice from Northfield yet.  The two short-received invoices can be financed once Northfield's receiving advice covers the full billed quantity. The other two can be financed once that advice arrives. What Aviator read: Clean invoices for early funding"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices to finance today \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 opens as the supplier",
+   "ok": true,
+   "detail": "ashby"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 History and Rules gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 run bar Next on screen and not covered",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 moment of truth visible: \"No receiving advice yet\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 moment of truth visible: \"Billed 60 cases\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 All use cases returns with the view",
+   "ok": true,
+   "detail": "/p/intelligence?side=supplier#uc-get-paid-sooner"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 evidence drawer opens and Close returns to its control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 Details opens and hides in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 Next opens Aviator with the run question first",
+   "ok": true,
+   "detail": "Which invoices can't be financed, and why? | Which invoices can be financed today?"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 run bar shows the last step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 Aviator answers the run question live and reaches the moment of truth",
+   "ok": false,
+   "detail": "Which invoices can't be financed, and why? Four unpaid invoices can't be financed, and each one fails Kanmon's clean test for a different reason.  The invoice for $22,932.00 billed 120 cases on order item 2, and Northfield received 119. The invoice for $3,240.00 billed 60 cases on order item 1, and Northfield received 58.  The invoices for $1,447.20 and $1,942.80 have no receiving advice from Northfield yet.  The other 320 unpaid invoices are clean. The two short-received invoices pass once the billed quantity matches what Northfield received. The other two pass once Northfield sends its receiving advice. What Aviator read: Clean invoices for early funding"
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 Aviator Close returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 run bar Close",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "1440x860 supplier \u00b7 Invoices not eligible \u00b7 console clean",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "events": []
+}

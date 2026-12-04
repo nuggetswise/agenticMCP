@@ -79,7 +79,9 @@ none('time.997_two_to_nine_minutes_after', `SELECT f.doc_id, (julianday(f.sent_a
   const asn1 = db.prepare("SELECT doc_id FROM documents WHERE doc_type = '856' AND reference = 'ASN-450118-1'").get().doc_id; const asn1Fa = db.prepare("SELECT doc_id FROM documents WHERE doc_type = '997' AND answers_doc_id = ?").get(asn1).doc_id;
   // 18 November 2026: application advice AA-INV-7731 moved to 10 November and keeps its number, as does its 997.
   const aa = '824:AA-INV-7731'; const aaFa = db.prepare("SELECT doc_id FROM documents WHERE doc_type = '997' AND answers_doc_id = ?").get(aa).doc_id;
-  const late = [...['460207', '460219', '460233', '460241', '460262', '460274'].flatMap((n) => moved('855', `NR-${n}`)), ...moved('861', 'NR-46215'), ...moved('856', 'NR-46220'), asn1, asn1Fa, aa, aaFa].sort();
+  const late = [...['460207', '460219', '460233', '460241', '460262', '460274'].flatMap((n) => moved('855', `NR-${n}`)), ...moved('861', 'NR-46215'), ...moved('856', 'NR-46220'), asn1, asn1Fa, aa, aaFa,
+    // 3 December 2026: two September-trade 997s carry their documents' own acknowledgment delays, so each answers a few minutes after the next one.
+    ...db.prepare("SELECT doc_id FROM documents WHERE doc_type = '997' AND reference IN ('FA-AH470000069', 'FA-NH470000072')").all().map((r) => r.doc_id)].sort();
   eq('time.control_numbers_unique', dup, 0); eq('time.control_numbers_rise_with_time_except_p5_lead_acks_and_rcv_46215', bad.sort(), late); }
 none('time.envelope_matches_body_control_numbers', "SELECT doc_id FROM documents WHERE json_extract(body, '$.isa_ctl') <> isa_ctl OR json_extract(body, '$.se_count') <> json_extract(body, '$.segments') AND status = 'Delivered' AND doc_id NOT IN (SELECT doc_id FROM errors)");
 // NF-4.2: in the current period a ship notice goes within 1 hour of departure; the only late ones are the records the story names. History before it carries late ship notices on purpose.
@@ -133,7 +135,8 @@ ok('isolation.main_db_holds_others', n("SELECT count(*) n FROM orders WHERE supp
 const a10 = D.attention(ash, D.storyClock(), {});
 eq('p10.attention', a10.items.map((i) => [i.po, i.time_left]), [['NR-46151', '40 minutes left'], ['NR-46142', '5 hours left'], ['NR-46156', '19 hours left'], ['NR-46133', '1 day left']]);
 const h = D.health(ash, 30, D.storyClock());
-eq('p10.health', [h.documents, h.failures, h.top_causes.map((c) => c.failures), h.rejected_by], [3486, 42, [11, 6, 4], { application_advice_824: 32, technical_acknowledgment_997: 10 }]); // 1 December: the item thread's two rejected and corrected invoices (P10 retired)
+// 3 December 2026: plus the VMI store orders of 28 and 29 October (6 orders and acknowledgments, with their 997s); P10 is retired.
+eq('p10.health', [h.documents, h.failures, h.top_causes.map((c) => c.failures), h.rejected_by], [3510, 42, [11, 6, 4], { application_advice_824: 32, technical_acknowledgment_997: 10 }]); // 1 December: the item thread's two rejected and corrected invoices (P10 retired)
 const rj = D.explainRejection(ash, 'ASN-46118').rejections[0];
 eq('p10.rejection', [rj.sent_value, rj.sent_length, rj.allowed.slice(0, 13), rj.rule.id, rj.same_cause_later.map((x) => x.reference)], ['NR-46118-ASHBY-WHSL-REL-02', '26 characters', '22 characters', 'NF-4.10', ['ASN-46124', 'ASN-46129', 'INV-46133']]);
 const dl = D.deliveries(ash, ['NR-46101', 'NR-46102', 'NR-46103', 'NR-46104', 'NR-46105', 'NR-46108']);

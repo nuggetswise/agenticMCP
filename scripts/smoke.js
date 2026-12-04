@@ -42,7 +42,7 @@ await withServer({ WRITES: 'off' }, 3971, async ({ base, client, tool, rest }) =
     ok('Watch session leaves the recorded world unchanged', w0 === w1 && w0.length > 1000, `${w0.length} vs ${w1.length}`); }
   const a = await tool('orders_needing_attention'); ok('attention via MCP', a.items?.map((i) => i.po).join() === 'NR-46151,NR-46142,NR-46156,NR-46133', JSON.stringify(a).slice(0, 200));
   const r = await rest('/v1/orders/attention'); ok('REST twin equals MCP', JSON.stringify(r.items) === JSON.stringify(a.items));
-  const h = await rest('/v1/health?days=30'); ok('health via REST', h.documents === 3486 && h.failures === 42);
+  const h = await rest('/v1/health?days=30'); ok('health via REST', h.documents === 3510 && h.failures === 42);
   const later = await tool('orders_needing_attention', { as_of: '2026-11-18T09:00:00-05:00', include_warehouse: true }); ok('as_of moves the answer', later.items?.[0]?.po === 'NR-46215');
   const o = await tool('get_order', { po: 'NR-450118' }); ok('order by number', o.found && o.shipments.length === 2);
   const d = await tool('get_document', { reference: 'ASN-450118-2' }); ok('document carries X12', /ISA\*/.test(JSON.stringify(d)));
@@ -79,7 +79,7 @@ await withServer({}, 3973, async ({ base, nfClient, tool, nf }) => {
   const x = (await tool('get_document', { reference: 'ASN-450118-2' })).x12, y = (await nf('get_document', { reference: 'ASN-450118-2' })).x12; ok('shared X12 is the same on both sides', !!x && x === y);
   { const pre = await nf('supplier_document_trail', { po: 'NR-460207' }), post = await nf('supplier_document_trail', { po: 'NR-460207', as_of: '2026-12-04T10:00:00-05:00' });
     ok('Northfield trail: no such order before it is sent', pre.found === false && /^No such order as of/.test(pre.message) && !('order_value' in pre) && !('requested_delivery' in pre) && post.found === true && post.documents.length >= 1, JSON.stringify(pre).slice(0, 120)); }
-  const t = await nf('supplier_document_trail', { supplier: 'Ashby Supplier' }); ok('Northfield trail equals Ashby health', t.documents === 3486 && t.failures === 42, JSON.stringify(t).slice(0, 120));
+  const t = await nf('supplier_document_trail', { supplier: 'Ashby Supplier' }); ok('Northfield trail equals Ashby health', t.documents === 3510 && t.failures === 42, JSON.stringify(t).slice(0, 120));
   const refusalsNf = [await nf('get_document', { reference: 'WSA-45620' }), await nf('read_supplier_records', { question: 'Kinross load scans' }), await nf('run_readonly_sql', { sql: 'SELECT * FROM warehouse_orders' }), await nf('lookup_rules', { rule_id: 'AP-4.1' })];
   ok('Northfield refuses the 945', /Not available to Northfield/.test(JSON.stringify(refusalsNf[0]))); ok('Northfield refuses supplier records', /Not available to Northfield/.test(JSON.stringify(refusalsNf[1])));
   ok('Northfield SQL refuses the warehouse', /Not available to Northfield/.test(JSON.stringify(refusalsNf[2]))); ok('Northfield does not see Ashby policies', refusalsNf[3].count === 0);

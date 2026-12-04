@@ -163,7 +163,8 @@ function derive(files, events) {
   for (const d of docs) if (d.type === '860' && !d.rejected && d.seq < lastChange.get(d.po)) d.status = 'Superseded';
 
   const order = new Map(); const lineKey = (po, line) => `${po}|${line}`; const line = new Map();
-  const shipByRef = new Map(); const loc = (gln) => ref.locByGln[gln]?.id || gln;
+  const shipByRef = new Map(); const moreByGln = Object.fromEntries(ref.moreLocations.map((l) => [l.gln, l.id])); // store ship-tos on the VMI store orders (3 December 2026)
+  const loc = (gln) => ref.locByGln[gln]?.id || moreByGln[gln] || gln;
   const ctx = { docs, byCtl, byRef, loc, T, events };
   for (const d of docs) {
     const body = { ...d }; for (const k of ['raw', 'cartons', 'source', 'sender', 'receiver', 'partner', 'supplier', 'doc_id', 'status', 'answers', 'rejected', 'held', 'isa_sender', 'isa_receiver', 'test']) delete body[k];

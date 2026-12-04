@@ -6,9 +6,10 @@
 //      received in full, invoiced and paid 30 days later, so their store sales trace to supply.
 //   3. Last year's holiday weeks (22 November to 26 December 2025): store activity reports at each item's current weekly rate of
 //      sale times a per-item uplift between 1.5 and 2.5. Actual store reports, no forecast (Peak readiness, Northfield only).
-//   4. VMI refill (P28, Thursday 29 October): Ashby's proposals for the store items under one week of supply at the store
-//      activity report of 25 October, and Northfield's decisions. A proposal never creates an order: Northfield's purchase order
-//      (EDI 850) follows from its own system. Store 114's bowl-set refill is the accepted proposal shown in History.
+//   4. VMI refill (P28, Thursday 29 October): the VMI agreement of 1 October, Ashby's refills for the store items under one week
+//      of supply at the store activity report of 25 October, sent as orders inside the agreement (Northfield's system creates the
+//      purchase order, EDI 850; Ashby acknowledges, EDI 855), and the exceptions Northfield reviews. Store 114's bowl-set refill,
+//      a new item, is the reviewed refill shown in History.
 // Documents take their own control range (400,000,000 up; acknowledgments 420,000,000 up) and events their own id range, so
 // nothing already in the world is renumbered.
 import { rng, et, addH, addD, etDay } from '../lib.js';
@@ -104,14 +105,44 @@ export default {
       props.push({ store, sku, rate: r, on_hand: v.on_hand, open: 0, cases: Math.ceil(need / UNITS[sku]), units: Math.ceil(need / UNITS[sku]) * UNITS[sku] });
     }
     props.sort((a, b) => a.on_hand / a.rate - b.on_hand / b.rate || a.store.localeCompare(b.store) || a.sku.localeCompare(b.sku));
+    // VMI agreement (owner decision, 3 December 2026: "make it real VMI"). Northfield and Ashby agreed the terms on 1 October:
+    // Ashby refills any store item under 1 week of supply, up to 4 weeks, in case packs. Inside the terms Ashby decides and the
+    // refill goes as an order: Northfield's system creates the purchase order (EDI 850) from it, with no buyer step, and Ashby
+    // acknowledges (EDI 855). Northfield reviews only exceptions: an item in its first 8 weeks in stores, or a refill over $600.
+    const TERMS = { trigger_weeks: 1, order_up_to_weeks: 4, unit: 'case pack', review_new_item_weeks: 8, review_over_value: 600, new_items: ['ASH-BWL-4', 'ASH-TBC-1'] };
+    L.event({ at: et('2026-10-01', '09:00'), kind: 'vmi.agreement', po: null, system: 'Trading Grid', party: 'NORTHFIELD', channel: 'API', data: { ...TERMS, retailer: 'Northfield Retailer', supplier: 'Ashby Supplier', agreed_by: ['Jordan Ellis', 'Priya Raman'] } });
+    let poN = 452101; const later = [];
+    const order = (p, cases, at) => {
+      const po = `NR-${poN++}`;
+      const O = { po, supplier: 'ASHBY', shipTo: `STORE${p.store}`, site: 'ASH-WH1', programme: 'STORE', requested: '2026-10-31', poDate: at.toISOString(), stream: 'store', lines: [{ line: 1, sku: p.sku, qty: cases, price: ITEM[p.sku].case_price, uom: 'CA' }] };
+      D.po(L, O, addH(at, 0.33)); D.ack(L, O, addH(at, 1));
+      return po;
+    };
     props.forEach((p, i) => {
       const at = addH(et('2026-10-28', '15:00'), i * 0.05);
-      L.event({ at, kind: 'vmi.proposal', po: null, system: 'Trading Grid', party: 'ASHBY', channel: 'API', data: { ...p, by: 'Priya Raman', rule: 'Rate of sale x 4 weeks, less store stock and open orders, in case packs', report_period_end: '2026-10-24' } });
-      // Northfield decides all but the last three by 09:30 on 29 October: the third adjusted down a case, the fifth rejected.
-      if (i >= props.length - 3) return;
-      const dAt = addH(et('2026-10-29', '08:00'), i * 0.03);
-      const decision = i === 4 ? 'Rejected' : i === 2 && p.cases > 1 ? 'Adjusted' : 'Accepted';
-      L.event({ at: dAt, kind: 'vmi.decision', po: null, system: 'Trading Grid', party: 'NORTHFIELD', channel: 'API', data: { store: p.store, sku: p.sku, decision, cases: decision === 'Rejected' ? 0 : decision === 'Adjusted' ? p.cases - 1 : p.cases, by: 'Jordan Ellis', ...(decision === 'Rejected' ? { reason: 'Store reset planned' } : decision === 'Adjusted' ? { reason: 'Shelf capacity' } : {}) } });
+      const value = p.cases * ITEM[p.sku].case_price;
+      const why = TERMS.new_items.includes(p.sku) ? (value > TERMS.review_over_value ? 'New item and over $600' : 'New item, first 8 weeks in stores') : value > TERMS.review_over_value ? 'Over $600' : null;
+      const base = { ...p, value, by: 'Priya Raman', rule: 'Under 1 week of supply: refill to 4 weeks, less store stock and open orders, in case packs', report_period_end: '2026-10-24' };
+      if (!why) { // inside the agreement: Ashby's refill goes as an order
+        L.event({ at, kind: 'vmi.order', po: null, system: 'Trading Grid', party: 'ASHBY', channel: 'API', data: base });
+        const po = order(p, p.cases, at);
+        L.event({ at: addH(at, 0.33), kind: 'vmi.order_created', po, system: "Northfield's system", party: 'NORTHFIELD', channel: 'EDI', data: { store: p.store, sku: p.sku, cases: p.cases } });
+        return;
+      }
+      L.event({ at, kind: 'vmi.proposal', po: null, system: 'Trading Grid', party: 'ASHBY', channel: 'API', data: { ...base, review: why } });
+      // Northfield reviews the exceptions on Thursday morning: it accepts the larger bowl-set refill, trims the tablecloth by a case
+      // for shelf capacity, and leaves the last one open at the page's moment.
+      const k = props.filter((x, j) => j < i && (TERMS.new_items.includes(x.sku) || x.cases * ITEM[x.sku].case_price > TERMS.review_over_value)).length;
+      if (k >= 2) return;
+      later.push({ p, k });
+    });
+    // Reviewed exceptions after every Wednesday refill, so control numbers keep rising with time.
+    later.forEach(({ p, k }) => {
+      const dAt = addH(et('2026-10-29', '08:00'), k * 0.1);
+      const adjust = p.sku === 'ASH-TBC-1' && p.cases > 1;
+      const cases = adjust ? p.cases - 1 : p.cases;
+      const po = order(p, cases, dAt);
+      L.event({ at: dAt, kind: 'vmi.decision', po, system: 'Trading Grid', party: 'NORTHFIELD', channel: 'API', data: { store: p.store, sku: p.sku, decision: adjust ? 'Adjusted' : 'Accepted', cases, by: 'Jordan Ellis', ...(adjust ? { reason: 'Shelf capacity' } : {}) } });
     });
   },
 };

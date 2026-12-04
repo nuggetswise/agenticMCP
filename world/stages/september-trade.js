@@ -5,7 +5,7 @@
 // Four receipts are short; Northfield withholds each shortage on the remittance that pays its invoice (charge SH01) and opens a
 // deduction case seven days after receipt. Two cases are accepted, one is disputed and upheld, one is disputed and still open at
 // 26 October (upheld on 3 November). Every remittance lands before 18 October, outside P10's 30-day document window.
-// Documents take their own control range (430,000,000 up; acknowledgments 440,000,000 up) and events their own id range.
+// Documents take their own control range (450,000,000 up; acknowledgments 470,000,000 up) and events their own id range.
 import { rng, et, addH, addD, etDay } from '../lib.js';
 import { D } from '../log.js';
 import { ITEM } from '../ref.js';

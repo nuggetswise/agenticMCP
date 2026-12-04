@@ -1,12 +1,13 @@
 // The event log builder. Streams add business documents and non-EDI events; emit() assigns control numbers,
 // adds the technical acknowledgment each receiver returns, and renders every document to X12 text.
 import { writeInterchange } from './x12.js';
-import { PARTY, ITEM, locations } from './ref.js';
+import { PARTY, ITEM, locations, moreLocations } from './ref.js';
 import { lotOf } from './lots.js';
 import { carriesTrip, tripIdOf } from './stages/guide-change.js';
 
 export const iso = (d) => { const x = new Date(d); x.setMilliseconds(0); return x.toISOString(); };
-const LOC = Object.fromEntries(locations.map((l) => [l.id, l]));
+// Store locations (moreLocations) resolve too, for the VMI store orders (3 December 2026); no existing document changes.
+const LOC = Object.fromEntries([...moreLocations, ...locations].map((l) => [l.id, l]));
 
 /** Syntax faults: each changes the X12 text so the file really carries the fault the 997 reports. */
 export const FAULTS = {
@@ -68,8 +69,8 @@ export class Log {
     // acknowledgments 970,000,000 up), so they renumber nothing on a pair other stages share.
     // Records added on 20 November 2026 (stage `lot-trace`, P26) likewise: 880,000,000 up; acknowledgments 980,000,000 up.
     // Records added on 23 November 2026 (stage `disputes-week`, P6) likewise: 890,000,000 up; acknowledgments 990,000,000 up.
-    // Records added on 3 December 2026 (stage `september-trade`) take their own range: 430,000,000 up; acknowledgments 440,000,000 up.
-    const nextCtl = (d, k, base) => (d.stage === 'september-trade' ? next(`${k}:ST`, /:FA/.test(k) ? 440000000 : 430000000) : d.stage === 'shelf-history' ? next(`${k}:SH`, /:FA/.test(k) ? 420000000 : 400000000) : d.stage === 'disputes-week' ? next(`${k}:DW`, /:FA/.test(k) ? 990000000 : 890000000) : d.stage === 'lot-trace' ? next(`${k}:LT`, /:FA/.test(k) ? 980000000 : 880000000) : d.stage === 'item-accuracy' ? next(`${k}:IA`, /:FA/.test(k) ? 970000000 : 870000000) : d.batch === 2 ? next(`${k}:R2`, /:FA/.test(k) ? 950000000 : 850000000) : d.stage === 'records' ? next(`${k}:R`, /:FA/.test(k) ? 900000000 : 800000000) : d.stage ? next(`${k}:S`, k.endsWith(':FA') ? 600000000 : 700000000) : d.hist ? next(`${k}:H`, base - histN.get(k)) : next(k, base));
+    // Records added on 3 December 2026 (stage `september-trade`) take their own range: 450,000,000 up; acknowledgments 470,000,000 up (a block of their own, so control numbers rise with time).
+    const nextCtl = (d, k, base) => (d.stage === 'september-trade' ? next(`${k}:ST`, /:FA/.test(k) ? 470000000 : 450000000) : d.stage === 'shelf-history' ? next(`${k}:SH`, /:FA/.test(k) ? 420000000 : 400000000) : d.stage === 'disputes-week' ? next(`${k}:DW`, /:FA/.test(k) ? 990000000 : 890000000) : d.stage === 'lot-trace' ? next(`${k}:LT`, /:FA/.test(k) ? 980000000 : 880000000) : d.stage === 'item-accuracy' ? next(`${k}:IA`, /:FA/.test(k) ? 970000000 : 870000000) : d.batch === 2 ? next(`${k}:R2`, /:FA/.test(k) ? 950000000 : 850000000) : d.stage === 'records' ? next(`${k}:R`, /:FA/.test(k) ? 900000000 : 800000000) : d.stage ? next(`${k}:S`, k.endsWith(':FA') ? 600000000 : 700000000) : d.hist ? next(`${k}:H`, base - histN.get(k)) : next(k, base));
     const out = []; const acks = [];
     for (const d of docs) {
       const from = PARTY[d.from], to = PARTY[d.to];

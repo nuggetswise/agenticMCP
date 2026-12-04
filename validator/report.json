@@ -3,12 +3,12 @@
  "validator_published": "2026-11-08",
  "jar_bytes": 323801,
  "corpus": {
-  "sha256": "0d92fc165ca7756414d7637da920ccc7af5f9ed4a5227adcce05b67cbd3395f6",
+  "sha256": "2eba33146782c81efeb92d80e4f364b24135d26b27adc504be34da0ca4d85e3e",
   "files": 4498
  },
  "passed": true,
  "files": 4498,
- "transaction_sets": 39448,
+ "transaction_sets": 39472,
  "faulted_files": 10,
  "rejections_matched": 12,
  "injected": [

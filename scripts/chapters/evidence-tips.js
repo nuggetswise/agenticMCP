@@ -1,3 +1,9 @@
+/* Numeric headers sit over their numbers on every table (4 December 2026): a header right-aligns when the first cell under it
+   is right-aligned. Runs on every render, so any table on any view is covered. */
+(() => { const fix = () => document.querySelectorAll("table").forEach(tb => { const r = tb.querySelector("tbody tr"); if (!r) return; const c = [...r.children];
+    tb.querySelectorAll("thead th").forEach((th, k) => { const td = c[k]; if (!td) return; const a = getComputedStyle(td).textAlign; if ((a === "right" || a === "end") && getComputedStyle(th).textAlign !== a) th.style.textAlign = "right"; }); });
+  const go = () => { fix(); new MutationObserver(() => { clearTimeout(go.t); go.t = setTimeout(fix, 0); }).observe(document.body, {childList:true, subtree:true}); };
+  if (document.body) go(); else document.addEventListener("DOMContentLoaded", go); })();
 /* Hidden tooltips take no space (3 December 2026): an invisible tooltip box near the pane's edge made the right pane
    scroll sideways and down on every screen size. The box now exists only while it shows. Under 1400px the page name
    beside All use cases hides so the account button fits a projector (3 December 2026). */

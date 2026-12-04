@@ -18,7 +18,8 @@ const WEEK0 = Date.parse("2026-10-26T12:00:00Z"), DAYN = ["Sun","Mon","Tue","Wed
 /* No dates on screen: a day name this week, then "Next week", "In 2 weeks"; overdue reads Overdue. */
 const when = iso => { const t = Date.parse(iso + "T12:00:00Z"), w = Math.floor((t - WEEK0) / (7 * 864e5)); return t < Date.parse(D.T) - 864e5 ? "Overdue" : w <= 0 ? DAYN[new Date(t).getUTCDay()] : w === 1 ? "Next week" : `In ${w} weeks`; };
 const days = v => v == null ? "Not calculated" : v.toFixed(1) + " days";
-const NEXT = "https://tg-retail-demo-mcp.onrender.com/p/p28";
+/* VMI refill is off the overview until its base is confirmed (owner decision, 4 December 2026): Next goes to Early cash. */
+const NEXT = "https://tg-retail-demo-mcp.onrender.com/p/p27";
 /* Period switch (2 December 2026): This quarter, Previous quarter (29 March to 27 June), Compare, All trading. Store sales,
    sell-through, fill rate, short-shipped and sales after restock follow the period; stock, stores at zero stock and orders
    still to ship are the current position. Compare marks rates only (rate of sale, sell-through, fill rate). */
@@ -181,7 +182,6 @@ function record(id){
         + (ash() ? `<div class="fr"><div class="v"><b>Ashby stock</b> · ${stockOf(g.sku)}</div><div class="tags">${E.tag(SRC.inv)}</div></div>` : "")
         + (ref ? `<div class="fr"><div class="v">Store 114's refill received after this report · 4 cases</div><div class="tags">${E.tag("Receiving advice · EDI 861", ref.ref)}</div></div>` : "")
         + `<p class="meta" style="margin-top:var(--space-2)">${ash() ? "Ship open DC orders for this item first." : "Northfield decides every store order in its own system."}</p>`
-        + `<a class="nextch" href="${NEXT}#proposals">Refill proposals</a>`
         + E.details("d:zi-" + g.sku, src(["stores", "orders"].concat(ash() ? ["inv"] : []), DOS_RULE))}; }
   if (id.startsWith("low:")) { const x = LOW.find(r => "low:" + r.store + "-" + r.sku === id); return x ? lowRec(x) : {title:"", body:""}; }
   const k = id.replace(/^sec:/, "");
@@ -195,7 +195,7 @@ function record(id){
           const rate = cmp() ? cmpLine(i.now.d_ps, pv.d_ps, M) : M(p ? p.d_ps : i.now.d_ps), sell = cmp() ? cmpLine(i.hi.st, pv.st, pct) : pct(p ? p.st : i.hi.st);
           return `<tr>${td(esc(i.name))}${td(M(p ? p.dollars : i.now.dollars), 1)}${td(rate, 1)}${P() === "q" && !cmp() ? td(sgn(i.chg), 1) : ""}${td(sell, 1)}${td(i.hi.wos.toFixed(1), 1)}${td(n0(i.zero), 1)}</tr>`; }))
         + (P() !== "q" ? "" : `<span class="lab" style="margin-top:var(--space-4)">By category</span>` + tbl("cat", ["Category", "Items", "Sales at retail", "Per store per week", "Change"], D.cats.slice().sort((a, b) => b.dollars - a.dollars).map(c => `<tr>${td(esc(c.cat))}${td(n0(c.items), 1)}${td(M(c.dollars), 1)}${td(M(c.d_ps), 1)}${td(sgn(c.chg), 1)}</tr>`)))
-        + nx + `<a class="nextch" href="${NEXT}">Next: VMI refill</a>`
+        + nx + (ash() ? `<a class="nextch" href="${NEXT}">Next: Early cash on a clean invoice</a>` : "")
         + E.details("d:items", src(["stores", "retail"], "Rate of sale: units sold last week ÷ stores carrying the item, at Northfield's retail price. Sell-through: units sold over the last 4 reports ÷ (units sold + reported stock). Weeks of supply: reported stock ÷ last week's units sold. Worst item first: most stores at zero stock, then fewest weeks of supply."))}; }
   if (k === "dc") { const X = DCX(), PV = D.DCP.prev;
     const fillC = (cur, prev) => cmp() ? cmpLine(cur, prev, pctP) : pct(cur);

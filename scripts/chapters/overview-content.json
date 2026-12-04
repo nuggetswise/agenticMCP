@@ -3,7 +3,7 @@
  "hero": {
   "eyebrow": "Trading Grid for Retail",
   "title": "TG for Retail: from connectivity to intelligence",
-  "lead": "One supplier and one retailer, one quarter of trade. New items move from Marketplace into Wholesale, sell through the retailer's stores, run out at a store, are refilled and paid for early. Each use case is a working prototype on Trading Grid records.",
+  "lead": "One supplier and one retailer, one quarter of trade. New items move from Marketplace into Wholesale, sell through the retailer's stores, run out at a store, and are paid for early. Each use case is a working prototype on Trading Grid records.",
   "buttons": [
    [
     "View the stages",
@@ -42,7 +42,7 @@
   {
    "key": "c3",
    "name": "Stage 3 · Sell and replenish",
-   "question": "Where is replenishment falling short, and what should we refill?"
+   "question": "Where are stores running out, and is replenishment keeping up?"
   },
   {
    "key": "c4",
@@ -346,64 +346,6 @@
    "inproto": "Sales across all 40 stores and the store items at zero stock, week by week, then sales and stock by item."
   },
   {
-   "id": "vmi-refill",
-   "area": "c3",
-   "title": "VMI refill",
-   "side": [
-    "sup",
-    "ret"
-   ],
-   "url": "https://tg-retail-demo-mcp.onrender.com/p/p28",
-   "problem": "Low stock is visible, but the supplier and the retailer still need to decide how much to replenish.",
-   "why": "When a regular item is out of stock, 45% of shoppers buy from another retailer. Source: DOSS survey of 1,000 US consumers, via Chain Store Age.",
-   "result": "The supplier proposes a refill quantity from the retailer’s sales, stock and open orders; the retailer accepts, adjusts or rejects it and raises the purchase order in its own process.",
-   "viz": [
-    [
-     "Today",
-     "Low stock is spotted and the refill quantity is worked out by hand",
-     "gap"
-    ],
-    [
-     "Trading Grid",
-     "Reads sales (EDI 852), inventory (EDI 846) and open orders",
-     "rule"
-    ],
-    [
-     "Trading Grid",
-     "Recommends a quantity",
-     "rule"
-    ],
-    [
-     "Decision",
-     "The supplier proposes, the retailer approves",
-     "per"
-    ],
-    [
-     "Result",
-     "The retailer’s purchase order (EDI 850) linked to the accepted proposal",
-     "res"
-    ]
-   ],
-   "checks": "Open orders already supplying the item are counted before a quantity is proposed. Accepting a proposal never creates the purchase order.",
-   "questions": [
-    "Which items need a refill this week, and how much?",
-    "Which proposals has the retailer still to decide?"
-   ],
-   "found": {
-    "primary": "Trading Grid Supplier Hub VMI and Data Platform",
-    "supporting": "None",
-    "increment": "A recommended replenishment quantity based on sales, inventory and open orders, reviewed and approved by people."
-   },
-   "prods": [
-    "Supplier Hub",
-    "Data Platform"
-   ],
-   "base": "Supplier Hub VMI and Data Platform · Collaborative replenishment",
-   "inproto": "A recommended refill quantity for each store item, and the retailer’s decision on each proposal.",
-   "scope": "Co-managed inventory: the supplier proposes each refill; the retailer approves it and raises the purchase order. The supplier never places orders.",
-   "lines": []
-  },
-  {
    "id": "get-paid-sooner",
    "area": "c4",
    "title": "Early cash on a clean invoice",
@@ -517,10 +459,6 @@
    "lines": []
   }
  ],
- "next": {
-  "label": "Next ideas",
-  "text": "A buyer action queue, and packaging EPR and Scope 3 reporting, offered to Command Center as Retail use cases."
- },
  "usecases": {
   "eyebrow": "Four stages",
   "title": "One trading relationship, from first item to early cash"

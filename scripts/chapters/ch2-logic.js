@@ -79,7 +79,15 @@ const moneyLine = (base, prevV) => cmp() ? `Previous quarter ${M(prevV)}` : base
 /* ---------- tabs ---------- */
 const TABS = {
   northfield:[["pov", "Purchase order visibility"], ["card", "Supplier scorecard"], ["risk", "Inbound order risk"]],
-  ashby:[["o2c", "Order to cash"]]}; /* 3 December 2026: Ashby's side is a cash view only; fill rate stays on Store sales */
+  ashby:[["o2c", "Order to cash"], ["rsc", "Retailer scorecard"]]};
+/* 3 December 2026 (owner decision): a supplier benchmarks its own measures across every retailer it trades with. Northfield's row
+   is the demo world; the other two retailers are illustrative rows on this page only, not in the demo world. */
+const OTHER_RETAILERS = {
+  q:   [{n:"Alder & Main", fill:97.8, otif:93.4, target:97, basis:"Order lines, 2-day window", ded:1240}, {n:"Brightwater Home", fill:99.1, otif:96.2, target:95, basis:"Cases, appointment date", ded:0}],
+  prev:[{n:"Alder & Main", fill:98.1, otif:95.0, target:97, basis:"Order lines, 2-day window", ded:860}, {n:"Brightwater Home", fill:98.6, otif:94.8, target:95, basis:"Cases, appointment date", ded:310}],
+  all: [{n:"Alder & Main", fill:97.9, otif:94.3, target:97, basis:"Order lines, 2-day window", ded:2100}, {n:"Brightwater Home", fill:98.8, otif:95.5, target:95, basis:"Cases, appointment date", ded:310}]};
+const retailerRows = () => { const a = A(), p = V.per === "cmp" ? "q" : V.per;
+  return [{n:"Northfield Retailer", fill:a.fill, otif:a.otif, target:NF.target, basis:"Cases, receiving advice", ded:a.ded || 0, own:true}, ...OTHER_RETAILERS[p]]; };
 const FIRST = {pov:"money", card:"svc", risk:"noack", o2c:"cash", rsc:"perf"};
 document.head.insertAdjacentHTML("beforeend", `<style>
 .tabs{display:flex;gap:var(--space-1);margin:0 auto 0 var(--space-5);align-self:flex-end}
@@ -137,7 +145,7 @@ function problem(){
     card:`On time, in full is ${pct(r.otif)} against a ${NF.target}% target; ${w.length} of ${svcRows().length} rated suppliers are below it.`,
     risk:`${n0(atRisk.length)} of ${n0(NF.risk.due_n)} orders due this week, worth ${M(atRisk.reduce((a, v) => a + v, 0))}, have no acknowledgment, a shortfall or no ship notice.`,
     o2c:`${M(cashV)} of Ashby's Northfield invoices is unpaid; ${M(heldNow().reduce((a, h) => a + h.v, 0))} is still held${A().paid_short ? ` and ${M(A().paid_short)} was paid short ${perPhrase()}` : ""}.`,
-    rsc:`Ashby filled ${pct(A().fill)} of Northfield's cases ${perPhrase()}; on time, in full is ${pct(A().otif)} against ${NF.target}%.`})[tab()];
+    rsc:`On time, in full is below target at ${retailerRows().filter(r => r.otif != null && r.otif < r.target).length} of ${retailerRows().length} retailers ${perPhrase()}; Northfield: ${pct(A().otif)} against ${NF.target}%.`})[tab()];
 }
 
 /* ---------- sections and tiles ---------- */
@@ -294,11 +302,12 @@ function record(id){
   if (tb === "o2c" && k === "short") return {title:"Paid short", chip:[perName(), ""], meta:"Remittances that paid less than the invoice",
       body:cmpNote() + `<div class="fr"><div class="v"><b>${M(A().paid_short || 0)}</b> · ${n0(A().paid_short_n)} invoices ${perPhrase()}${cmp() ? ` · previous quarter ${M(A("prev").paid_short || 0)}` : ""}</div></div>`
         + ((A().ps_rows || []).length ? tbl("ashort-rows", ["Cause", "Invoiced", "Paid short", "Case"], A().ps_rows.map(x => `<tr>${td(esc(x.cause))}${td(M(x.inv), 1)}${td(M(x.short), 1)}${td(esc(x.state))}</tr>`)) : "")
-        + evp("ashort", "Paid short") + nextLink() + E.details("d:short", src(["orders", "intel"], "Each gap traces to a deduction case in Trading Grid · Intelligence."))};
+        + evp("ashort", "Paid short") + nextTab("rsc", "Retailer scorecard") + E.details("d:short", src(["orders", "intel"], "Each gap traces to a deduction case in Trading Grid · Intelligence."))};
   /* Ashby · Retailer scorecard */
   if (tb === "rsc" && k === "perf") { const a = A(), ar = aRates(), ap = aRates("prev");
-    return {title:"Fill rate and on time, in full", chip:[perName(), ""], meta:"Ashby's orders from Northfield, against Northfield's target",
+    return {title:"Fill rate and on time, in full", chip:[perName(), ""], meta:"Ashby's own measures, by retailer, against each retailer's target",
       body:cmpNote() + `<div class="fr"><div class="v"><b>Fill rate ${rateCell(ar.fill, ap.fill, true)}</b> · ${n0(a.cases_s)} of ${n0(a.cases_o)} cases received by Northfield</div></div><div class="fr"><div class="v"><b>On time, in full ${rateCell(ar.otif, ap.otif, true)}</b> · ${n0(a.otif_n)} orders received by Northfield · target ${NF.target}%</div></div>`
+        + tbl("aperf-ret", ["Retailer", "Fill rate", "On time, in full", "Retailer's target", "Measured on", "Deductions taken"], retailerRows().map(r => `<tr>${td(esc(r.n))}${td(pct(r.fill), 1)}${td(r.otif != null && r.otif < r.target ? `<b>${pct(r.otif)}</b>` : pct(r.otif), 1)}${td(r.target + "%", 1)}${td(esc(r.basis))}${td(M(r.ded), 1)}</tr>`))
         + evp("aperf", "Fill rate and on time, in full") + nextLink()
         + E.details("d:perf", src("orders", "Fill rate: cases on Ashby's ship notices against cases ordered. On time, in full: from Northfield's receiving advice."))}; }
   if (tb === "rsc" && k === "ded") return {title:"Deductions taken", chip:[perName(), ""], meta:"Taken by Northfield on its remittances",

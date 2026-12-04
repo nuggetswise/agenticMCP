@@ -222,7 +222,7 @@
    ],
    "base": "Data Platform · Inbound visibility for retailers",
    "lines": [
-    "Retailer tabs: purchase order visibility, supplier scorecard, inbound order risk. Supplier tab: order to cash.",
+    "Retailer tabs: purchase order visibility, supplier scorecard, inbound order risk. Supplier tabs: order to cash, retailer scorecard.",
     "Periods: this quarter, previous quarter, compare, all trading."
    ],
    "inproto": "The retailer’s open orders by stage, with what falls due this week and the suppliers holding the most open value."

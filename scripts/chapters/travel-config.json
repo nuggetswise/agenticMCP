@@ -50,7 +50,8 @@
     ],
     "q": "Why is Ashby below Northfield's on-time, in-full target?"
    }
-  }
+  },
+  "dropHistoryRules": true
  },
  "p9": {
   "page": "p9",
@@ -75,7 +76,8 @@
     ],
     "q": "Which outstanding orders should Ashby ship first?"
    }
-  }
+  },
+  "dropHistoryRules": true
  },
  "p27": {
   "page": "p27",
@@ -98,6 +100,31 @@
     "q": "Which invoices can't be financed, and why?"
    }
   },
-  "tabsClearTile": "[data-ectab]"
+  "tabsClearTile": "[data-ectab]",
+  "dropHistoryRules": true
+ },
+ "p2": {
+  "page": "p2",
+  "roles": {
+   "northfield": "retailer",
+   "ashby": "supplier"
+  },
+  "runs": {}
+ },
+ "p4": {
+  "page": "p4",
+  "roles": {
+   "northfield": "retailer",
+   "ashby": "supplier"
+  },
+  "runs": {}
+ },
+ "p28": {
+  "page": "p28",
+  "roles": {
+   "northfield": "retailer",
+   "ashby": "supplier"
+  },
+  "runs": {}
  }
 }

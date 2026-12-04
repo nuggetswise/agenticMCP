@@ -8,3 +8,8 @@
 .tvs span{color:var(--text-muted);white-space:nowrap}
 .tvs .btn{height:32px}
 @media (prefers-reduced-motion: reduce){.tvr button{transition:none}}
+.tvr button:disabled{color:var(--text-muted);cursor:not-allowed;opacity:.55}
+/* The account control shows who is signed in; the pill is the only company switch. */
+.tv-onepill #acct,.tv-onepill #acctb{cursor:default}
+.tv-onepill #acct:hover,.tv-onepill #acctb:hover{background:transparent}
+.tv-onepill #acct .caret,.tv-onepill #acctb svg,.tv-onepill #menu{display:none}

@@ -106,8 +106,11 @@ async def walk_run(b, w, h, role, url):
     await pg.goto(url); await pg.wait_for_timeout(2500)
     side = await pg.evaluate('E.S.side')
     check(f'{tag} · opens as the {role}', side == ROLE_SIDE[role], side)
-    if len(CFG[pid]['roles']) > 1:
-        check(f'{tag} · Retailer | Supplier pill on screen', await on_screen(pg, '#tvr') == 'ok', await on_screen(pg, '#tvr'))
+    check(f'{tag} · Retailer | Supplier pill on screen', await on_screen(pg, '#tvr') == 'ok', await on_screen(pg, '#tvr'))
+    if len(CFG[pid]['roles']) == 1:
+        check(f'{tag} · the other company shows disabled on the pill', await pg.evaluate("document.querySelectorAll('#tvr button:disabled').length === 1"))
+    await pg.locator('#acct, #acctb').first.click(); await pg.wait_for_timeout(300)
+    check(f'{tag} · account menu does not open (the pill is the only switch)', not await pg.evaluate("!!document.querySelector('#menu.on')"))
     check(f'{tag} · History and Rules gone', not await pg.evaluate("!!(document.querySelector('#bHist')||document.querySelector('#bRules'))"))
     check(f'{tag} · run bar Next on screen and not covered', await on_screen(pg, '#tvs [data-tvs="next"]') == 'ok', await on_screen(pg, '#tvs [data-tvs="next"]'))
     for m in MOMENTS[run]:
@@ -160,10 +163,28 @@ async def walk_run(b, w, h, role, url):
     check(f'{tag} · console clean', not errs, '; '.join(errs[:2]))
     await pg.close()
 
+async def walk_pill_only(b, w, h, pid):
+    # The other two-company prototypes: the pill switches company and the account menu no longer does.
+    tag = f'{w}x{h} {pid}'
+    pg, errs = await new_page(b, w, h)
+    await pg.goto(f'{BASE}/p/{pid}'); await pg.wait_for_timeout(2500)
+    check(f'{tag} · Retailer | Supplier pill on screen', await on_screen(pg, '#tvr') == 'ok', await on_screen(pg, '#tvr'))
+    await pg.locator('#acct, #acctb').first.click(); await pg.wait_for_timeout(300)
+    check(f'{tag} · account menu does not open', not await pg.evaluate("!!document.querySelector('#menu.on')"))
+    cur = await pg.evaluate("document.querySelector('#tvr [aria-pressed=\"true\"]').dataset.tvr")
+    other = await pg.evaluate("[...document.querySelectorAll('#tvr [data-tvr]')].map(b => b.dataset.tvr).find(s => s !== document.querySelector('#tvr [aria-pressed=\"true\"]').dataset.tvr)")
+    await pg.locator(f'#tvr [data-tvr="{other}"]').click(); await pg.wait_for_timeout(700)
+    now = await pg.evaluate("document.querySelector('#menu [data-side][aria-checked=\"true\"]').dataset.side")
+    check(f'{tag} · pill switches company', now == other, f'{cur} -> {now}')
+    check(f'{tag} · console clean', not errs, '; '.join(errs[:2]))
+    await pg.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         for w, h in VIEWPORTS:
+            for pid in ('p2', 'p4', 'p28'):
+                await walk_pill_only(b, w, h, pid)
             for role in ('retailer', 'supplier'):
                 for url in await walk_overview(b, w, h, role):
                     await walk_run(b, w, h, role, url)

@@ -80,7 +80,8 @@ function tiles(){
   const dc = DCX();
   if (ash()) t.push(["Fill rate", pct(dc.all.fill), "", "sec:dc", cmp() ? `Previous quarter ${pctP(D.DCP.prev.all.fill)}${mark(DC.all.fill, D.DCP.prev.all.fill) ? " · " + mark(DC.all.fill, D.DCP.prev.all.fill) : ""}` : "Cases received against ordered · DC 2 and DC 4"], ["Still to ship", M(OU.v), "", "sec:outs", `${n0(OU.n)} orders · ${n0(OU.cases)} cases`]);
   else t.push(["Sell-through", pct(ST.st_all), "", "sec:health", "Last 4 weeks · Ashby's band 40% to 80%"]);
-  t.push(["Sales after restock", M(AF().v), "", "sec:after", cmp() ? `${n0(AF().n)} restocks · previous quarter ${M(D.AFTER.prev.v)}` : `${n0(AF().n)} restocks after zero stock · at retail`]);
+  /* 3 December 2026 (owner): Sales after restock and Holiday peak removed; the tile counts store items at zero stock. */
+  t.push(["Store items at zero stock", n0(ZERO().length), "", "zi:" + (ZG()[0] || {}).sku, `${n0(ZG().length)} items · ${n0(new Set(ZERO().map(x => x.store)).size)} stores · latest report`]);
   if (!ash()) t.push(["Stock above 12 weeks", M(ST.over_v), "", "sec:over", `At retail · ${n0(ST.over_n)} store items`]);
   return t;
 }
@@ -101,9 +102,7 @@ function groups(){
   const views = [{id:"sec:items", title:"Sales and stock by item", line:`${WORST.name} first · zero stock in ${n0(WORST.zero)} stores`}].concat(ash() ? [{id:"sec:outs", title:"Still to ship", line:`${M(OU.v)} · ${n0(OU.n)} orders`}] : []).concat([
     {id:"sec:dc", title:"Replenishment by DC", line:`Fill rate ${pct(DCX().all.fill)} · ${n0(DCX().all.short)} cases short`},
     {id:"sec:health", title:"Stock health", line:`${n0(ST.bands["Below 40%"])} store items below 40% sell-through`},
-    {id:"sec:over", title:"Stock above 12 weeks", line:`${M(ST.over_v)} at retail · ${n0(ST.over_n)} store items`},
-    {id:"sec:after", title:"Sales after restock", line:`${M(AF().v)} · ${n0(AF().n)} restocks after zero stock`}].concat(ash() ? [] : [
-    {id:"sec:peak", title:"Holiday peak", line:`Last year's holiday weeks against today's stock · ${esc(D.HOL.rows[0].name.toLowerCase())} first`}]).concat([
+    {id:"sec:over", title:"Stock above 12 weeks", line:`${M(ST.over_v)} at retail · ${n0(ST.over_n)} store items`}].concat([
     {id:"sec:new", title:"New items", line:"Bowl set and tablecloth against their categories"}]));
   return [{label:"", rows:views.map(r => ({...r, text:r.title + " " + r.line}))},
     {label:"Zero stock by item", count:ZG().length, rows:ZG().map(g => ({id:"zi:" + g.sku, title:g.item,
@@ -244,8 +243,8 @@ function record(id){
 
 E.page = {
   head:() => ({title:title(), event:`Last week's store activity reports from ${n0(ROS.stores)} stores are in.`, goal:ash() ? "Demand is outrunning store stock: ship what's selling out first." : "Demand is outrunning store stock: add stock where items sell out.",
-    figs:tiles().map(t => [t[0], t[1], t[2], t[3], t[4]]), period:{options:ash() ? PERIODS : PERIODS.concat([HOLP]), value:V.per}}),
-  setPeriod:v => { V.per = v; if (v === "hol") S.sel.northfield = "sec:peak"; else if (S.sel.northfield === "sec:peak" && V.was === "hol") S.sel.northfield = OPEN; V.was = v; },
+    figs:tiles().map(t => [t[0], t[1], t[2], t[3], t[4]]), period:{options:PERIODS, value:V.per}}),
+  setPeriod:v => { V.per = v; },
   groups, record,
   rules:() => (ash() ? [{src:"Ashby's replenishment rules", text:"More than 12 weeks of supply is overstock; a transfer leaves 8 weeks at the sending store."},
       {src:"Ashby's replenishment rules", text:"Sell-through target: 40% to 80% over 4 weeks."}] : [])
@@ -256,8 +255,7 @@ E.page = {
   onSwitch:id => { if (id === "ashby" && V.per === "hol") V.per = "q"; S.sel[id] = S.sel[id] || OPEN; }
 };
 S.sel.ashby = OPEN; S.sel.northfield = OPEN;
-/* #holiday-peak opens Northfield on the Holiday peak period (overview link, 3 December 2026). */
-if (/^#(holiday-peak|peak)$/.test(location.hash)) { V.per = V.was = "hol"; S.sel.northfield = "sec:peak"; }
+
 E.tips({
   "Sales at retail":"Units sold last week × Northfield's retail price, from Northfield's store activity reports. Source · EDI 852",
   "Sell-through":"Units sold over the last 4 weekly reports ÷ (units sold + reported stock). Ashby's healthy band is 40% to 80%. Source · EDI 852",

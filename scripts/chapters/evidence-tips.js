@@ -1,3 +1,6 @@
+/* Hidden tooltips take no space (3 December 2026): an invisible tooltip box near the pane's edge made the right pane
+   scroll sideways and down on every screen size. The box now exists only while it shows. */
+(() => { const st = document.createElement("style"); st.textContent = ".tipd::after{display:none}.tipd:hover::after,.tipd:focus-visible::after,.fig:focus-visible .tipd::after,button:focus-visible .tipd::after{display:block}"; document.head.appendChild(st); })();
 
 /* Evidence drawers and tooltips (plan, 2 December 2026), shared by the chapter pages.
    Every business finding opens the documents behind it, credited to Trading Grid · Insights as the transaction-evidence

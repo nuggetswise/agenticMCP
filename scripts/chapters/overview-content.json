@@ -42,7 +42,7 @@
   {
    "key": "c3",
    "name": "Stage 3 · Sell and replenish",
-   "question": "Where is replenishment falling short, what should we refill, and are we ready for the peak?"
+   "question": "Where is replenishment falling short, and what should we refill?"
   },
   {
    "key": "c4",
@@ -109,7 +109,8 @@
     "Trading Grid Catalogue"
    ],
    "base": "Trading Grid Catalogue",
-   "inproto": "The supplier’s invitation to Wholesale for two Marketplace items, with the retailer’s onboarding pipeline on its side."
+   "inproto": "The supplier’s invitation to Wholesale for two Marketplace items, with the retailer’s onboarding pipeline on its side.",
+   "lines": []
   },
   {
    "id": "programme-readiness",
@@ -165,7 +166,8 @@
     "Trading Grid Intelligence"
    ],
    "base": "Trading Grid Catalogue",
-   "inproto": "The supplier’s invitation to a second programme; beside it, the setup already marks 5 values reusable, 1 different and 3 missing."
+   "inproto": "The supplier’s invitation to a second programme; beside it, the setup already marks 5 values reusable, 1 different and 3 missing.",
+   "lines": []
   },
   {
    "id": "see-the-relationship",
@@ -281,7 +283,8 @@
    ],
    "note": "The retailer’s third tab in the Trading view",
    "base": "Data Platform · Inbound visibility for retailers",
-   "inproto": "Orders due this week with no acknowledgment, a shortfall or no ship notice; order changes not acknowledged; supplier stock below open orders; carrier delivery exceptions."
+   "inproto": "Orders due this week with no acknowledgment, a shortfall or no ship notice; order changes not acknowledged; supplier stock below open orders; carrier delivery exceptions.",
+   "lines": []
   },
   {
    "id": "keep-shelves-full",
@@ -337,7 +340,7 @@
    ],
    "base": "Data Platform · Sell-through and store stock",
    "lines": [
-    "Periods: this quarter, previous quarter, compare, all trading; Holiday peak for the retailer."
+    "Periods: this quarter, previous quarter, compare, all trading."
    ],
    "views": "Views for the retailer’s sales director and the supplier’s account manager",
    "inproto": "Sales and stock by item, worst first: rate of sale, weeks of supply and stores at zero stock."
@@ -397,62 +400,8 @@
    ],
    "base": "Supplier Hub VMI and Data Platform · Collaborative replenishment",
    "inproto": "A recommended refill quantity for each store item, and the retailer’s decision on each proposal.",
-   "scope": "Co-managed inventory: the supplier proposes each refill; the retailer approves it and raises the purchase order. The supplier never places orders."
-  },
-  {
-   "id": "peak-readiness",
-   "area": "c3",
-   "title": "Peak readiness",
-   "side": [
-    "ret"
-   ],
-   "url": "https://tg-retail-demo-mcp.onrender.com/p/p9#holiday-peak",
-   "problem": "The retailer sees orders and inventory but cannot tell whether stock and inbound supply are building fast enough for Holiday peak.",
-   "why": "Out-of-stock items top shoppers’ worst retail experiences, cited by 41%. Source: Alchemer 2026 Holiday Shopper Report.",
-   "result": "The retailer sees, by item and store, where stock and inbound supply trail last year’s peak sales, in time to act.",
-   "viz": [
-    [
-     "Today",
-     "Peak stock is checked order by order",
-     "gap"
-    ],
-    [
-     "Data Platform",
-     "Compares prior-year actual sales for the same weeks",
-     "rule"
-    ],
-    [
-     "Data Platform",
-     "Adds current stock, open orders, ship notices and shipment status",
-     "rule"
-    ],
-    [
-     "Decision",
-     "The retailer picks the items and stores needing replenishment or supplier follow-up",
-     "per"
-    ],
-    [
-     "Result",
-     "Replenishment and supplier follow-up raised before the peak",
-     "res"
-    ]
-   ],
-   "checks": "Prior-year sales are a comparison baseline, not a demand forecast. Store-level comparison needs matching item and store identifiers across sources.",
-   "questions": [
-    "Which items are furthest behind last year’s peak?",
-    "Which open orders must arrive before the peak?"
-   ],
-   "found": {
-    "primary": "Data Platform",
-    "supporting": "None",
-    "increment": "Prior-year actual sales for the same weeks against current sales, stock, open orders and shipment status. No forecast."
-   },
-   "prods": [
-    "Data Platform"
-   ],
-   "note": "The Holiday peak period on Store sales and replenishment",
-   "base": "Data Platform · Sell-through and store stock",
-   "inproto": "Last year’s holiday weeks against current sales, stock, open orders and shipments, by item."
+   "scope": "Co-managed inventory: the supplier proposes each refill; the retailer approves it and raises the purchase order. The supplier never places orders.",
+   "lines": []
   },
   {
    "id": "get-paid-sooner",
@@ -513,7 +462,8 @@
     "Trading Grid Intelligence"
    ],
    "base": "Trading Grid Essentials",
-   "inproto": "The supplier’s available financing limit and the clean invoices it can request financing for."
+   "inproto": "The supplier’s available financing limit and the clean invoices it can request financing for.",
+   "lines": []
   },
   {
    "id": "aviator-and-mcp",
@@ -563,7 +513,8 @@
     "Trading Grid Platform"
    ],
    "base": "Trading Grid Platform",
-   "inproto": "Aviator’s panel on every prototype: ask why, and see which records the answer came from."
+   "inproto": "Aviator’s panel on every prototype: ask why, and see which records the answer came from.",
+   "lines": []
   }
  ],
  "next": {
